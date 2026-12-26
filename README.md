@@ -49,8 +49,8 @@ Marin-MD es un bot multifunción para WhatsApp impulsado por la librería `Baile
 ### Creador y Colaboradores
 
 <div align="center">
-  <a href="https://github.com/yzhy3">
-    <img src="https://github.com/yzhy3.png" width="110" height="110" alt="lzzin.xyz" />
+  <a href="https://github.com/qwrt3">
+    <img src="https://github.com/qwrt3.png" width="110" height="110" alt="lzzin.xyz" />
   </a>
   <p><strong>yzhy3</strong> — Creador </p>
 </div>
