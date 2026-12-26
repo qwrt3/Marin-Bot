@@ -12,7 +12,7 @@ let handler = async (m, { conn }) => {
   const ranking = [...miembros]
     .filter(jid => !isBotJid(conn, jid) && users[jid]?.registered)
     .map(jid => [jid, (users[jid].coins || 0) + (users[jid].bank || 0)])
-    .filter(([, total]) => total > 0)
+    .filter(entry => entry[1] > 0)
     .sort((a, b) => b[1] - a[1])
     .slice(0, maximo)
 
