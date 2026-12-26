@@ -1,8 +1,6 @@
 import yts from 'yt-search'
 import { precios, mensajeSinDiamantes } from '../../lib/economia.js'
 
-const api = 'https://celestapi.qzz.io'
-const key = 'marin-bot'
 const videoApi = 'https://marin-api.cc.cd'
 const videoApiKey = 'marin-api'
 
@@ -54,7 +52,7 @@ let handler = async (m, { conn, args, text, command, user, usedPrefix }) => {
 
     const videoUrl = video.url || args[0]
     const dlEndpoint = isAudio
-      ? `${api}/api/download/ytaudio?url=${encodeURIComponent(videoUrl)}&apiKey=${encodeURIComponent(key)}`
+      ? `${videoApi}/api/download/ytaudio?url=${encodeURIComponent(videoUrl)}&apiKey=${encodeURIComponent(videoApiKey)}`
       : `${videoApi}/api/download/ytvideo?url=${encodeURIComponent(videoUrl)}&quality=720&apiKey=${encodeURIComponent(videoApiKey)}`
     const apiResponse = await fetch(dlEndpoint)
     if (!apiResponse.ok) throw new Error(`API HTTP ${apiResponse.status}`)
