@@ -18,9 +18,11 @@ let handler = async (m, { conn }) => {
 
   if (!ranking.length) return m.reply('_Nadie en este grupo tiene monedas todavía._')
 
+  const lineas = ranking.map(([jid, total], i) => `- _${i + 1}. *${tag(jid)}* 💰 *${total}* monedas_ ${medallas[i] || ''}`.trimEnd())
+  const caption = `_Los más ricos del grupo 💰 :_\\n\\n${lineas.join('\\n')}`
   const [primerJid, primerDinero] = ranking[0]
   const primerNombre = users[primerJid]?.name || tag(primerJid)
-  const base = global.api.marin.url.replace(/\/+$/, '')
+  const base = global.api.marin.url.replace(/\\/+$/, '')
   const imageUrl = new URL(`${base}/api/generate/rank`)
   imageUrl.searchParams.set('apiKey', global.api.marin.key)
   imageUrl.searchParams.set('name', primerNombre)
@@ -47,17 +49,18 @@ let handler = async (m, { conn }) => {
 
     if (!image.length) throw new Error('La imagen llegó vacía')
 
-    await conn.sendMessage(m.chat, {
+    return conn.sendMessage(m.chat, {
       image,
-      caption: `🏆 *TOP RICOS — PRIMER LUGAR*\\n\\n👑 *${primerNombre}*\\n💰 *${primerDinero.toLocaleString('en-US')}* monedas`
+      caption,
+      mentions: ranking.map(([jid]) => jid)
     }, { quoted: m })
   } catch (e) {
     console.error('❌ ricos rank:', e.message)
-    return m.reply('_No se pudo generar la imagen del primer lugar._')
+    return conn.sendMessage(m.chat, {
+      text: caption,
+      mentions: ranking.map(([jid]) => jid)
+    }, { quoted: m })
   }
-
-  const lineas = ranking.map(([jid, total], i) => `- _${i + 1}. *${tag(jid)}* 💰 *${total}* monedas_ ${medallas[i] || ''}`.trimEnd())
-  return m.reply(`_Los más ricos del grupo 💰 :_\\n\\n${lineas.join('\\n')}`, { mentions: ranking.map(([jid]) => jid) })
 }
 
 handler.command = ['leaderboard', 'lb', 'ricos', 'ranking']
