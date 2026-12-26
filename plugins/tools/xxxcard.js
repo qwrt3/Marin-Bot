@@ -18,7 +18,7 @@ const handler = async (m, { conn, text }) => {
   }
 
   const config = global.api?.marin
-  const baseUrl = (config?.url || 'https://marin-api.cc.cd').replace(/\\/+$/, '')
+  const baseUrl = (config?.url || 'https://marin-api.cc.cd').replace(/\/+$/, '')
   const apiKey = config?.key || 'marin-api'
 
   await m.espera('Preparando imagen y generando tarjeta...')
