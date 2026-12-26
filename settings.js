@@ -43,22 +43,7 @@ global.reacciones = {
   error: '❌'
 }
 
-
-global.ia = {
-  key: '', // <-- PON TU KEY DE GEMINI AQUÍ
-  modelos: ['gemini-3.5-flash-lite'],
-  groq: {
-    key: '',
-    modelos: ['openai/gpt-oss-120b', 'qwen/qwen3.8-27b']
-  },
-  cloudflare: {
-    cuenta: '',
-    token: ''
-  }
-}
-global.lolhuman = {
-key: 'f3d287226ae827c9504b6131'
-}
+// MARIN API EL BOT UTILIZA SU PROPIA API PARA LAS PETICIONES. ❤️
 
 global.api = {
  marin: { url: "https://marin-api.cc.cd", key: 'marin-bot'}
