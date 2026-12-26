@@ -19,7 +19,7 @@ let handler = async (m, { conn }) => {
   if (!ranking.length) return m.reply('_Nadie en este grupo tiene monedas todavía._')
 
   const lineas = ranking.map(([jid, total], i) => `- _${i + 1}. *${tag(jid)}* 💰 *${total}* monedas_ ${medallas[i] || ''}`.trimEnd())
-  const caption = `_Los más ricos del grupo 💰 :_\\n\\n${lineas.join('\\n')}`
+  const caption = `_Los más ricos del grupo 💰 :_\n\n${lineas.join('\n')}`
   const [primerJid, primerDinero] = ranking[0]
   const primerNombre = users[primerJid]?.name || tag(primerJid)
   const base = global.api.marin.url.replace(/\\/+$/, '')
