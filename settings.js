@@ -1,7 +1,7 @@
 import { watchFile, unwatchFile } from 'fs'
 import { fileURLToPath } from 'url'
 
-global.owner = ['50764866337','59164004235']
+global.owner = ['50764866337']
 
 global.botNumber = ''
 
