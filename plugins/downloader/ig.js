@@ -1,22 +1,12 @@
 import { precios, siHayTexto } from '../../lib/economia.js'
 
-let handler = async (m, { conn, args }) => {
+let handler = async (m, { args }) => {
   if (!/^https?:\/\/\S*instagram\.com\//i.test(args[0] || '')) {
     await m.reply('_Ingresa el link de la publicación o reel de Instagram que quieres descargar._')
     return false
   }
-
-  await m.espera()
-  try {
-    for (const { video, buffer } of await publicacion(args[0])) {
-      await conn.sendMessage(m.chat, video ? { video: buffer, mimetype: 'video/mp4' } : { image: buffer }, { quoted: m })
-    }
-  } catch (e) {
-    console.error('❌ instagram:', e.message)
-    if (e.privado) await m.reply(avisoPrivado('Instagram'))
-    else await m.reply(global.messages.error)
-    return false
-  }
+  await m.reply('_El soporte de Instagram se conectará a Marin API. Ya no se utiliza yt-dlp._')
+  return false
 }
 
 handler.command = ['ig', 'instagram']
