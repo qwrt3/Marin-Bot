@@ -20,19 +20,16 @@ let handler = async (m, { conn, args }) => {
 
   await m.espera()
   try {
-    const medios = await mediosTweet(id).catch(() => [])
-    if (medios.length) {
-      for (const { tipo, url } of medios) {
-        const buffer = await getBuffer(url, { timeout: 2 * 60_000 })
-        await conn.sendMessage(m.chat, tipo === 'foto'
-          ? { image: buffer }
-          : { video: buffer, mimetype: 'video/mp4', ...(tipo === 'gif' ? { gifPlayback: true } : {}) }, { quoted: m })
-      }
-      return
+    const medios = await mediosTweet(id)
+    if (!medios.length) {
+      await m.reply('_No se encontraron medios descargables en X._')
+      return false
     }
-
-    for (const { video, buffer } of await publicacion(args[0], { maximo: 4 })) {
-      await conn.sendMessage(m.chat, video ? { video: buffer, mimetype: 'video/mp4' } : { image: buffer }, { quoted: m })
+    for (const { tipo, url } of medios) {
+      const buffer = await getBuffer(url, { timeout: 2 * 60_000 })
+      await conn.sendMessage(m.chat, tipo === 'foto'
+        ? { image: buffer }
+        : { video: buffer, mimetype: 'video/mp4', ...(tipo === 'gif' ? { gifPlayback: true } : {}) }, { quoted: m })
     }
   } catch (e) {
     console.error('❌ twitter:', e.message)
