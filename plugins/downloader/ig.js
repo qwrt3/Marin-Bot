@@ -2,28 +2,21 @@ import { precios, siHayTexto } from '../../lib/economia.js'
 
 let handler = async (m, { conn, args }) => {
   const url = args[0]
-  if (!/^https?:\\/\\/\\S*instagram\\.com\\//i.test(url || '')) {
+  if (!/^https?:\/\/\S*instagram\.com\//i.test(url || '')) {
     await m.reply('_Ingresa el link de la publicación, reel o video de Instagram que quieres descargar._')
-    return false
-  }
-
-  const config = global.api?.marin
-  if (!config?.url || !config?.key) {
-    await m.reply('_Marin API no está configurada._')
     return false
   }
 
   await m.espera()
   try {
-    const endpoint = new URL(`${config.url.replace(/\\/+$/, '')}/api/download/instagram`)
+    const endpoint = new URL(`${global.api.marin.url.replace(/\/+$/, '')}/api/download/instagram`)
     endpoint.searchParams.set('url', url)
-    endpoint.searchParams.set('apiKey', config.key)
+    endpoint.searchParams.set('apiKey', global.api.marin.key)
 
     const response = await fetch(endpoint, { signal: AbortSignal.timeout(120000) })
-    const result = await response.json().catch(() => null)
+    const result = await response.json()
 
     if (!response.ok || !result?.status || !Array.isArray(result.data) || !result.data.length) {
-      console.error('Marin API Instagram:', result)
       await m.reply(result?.message || '_No se encontraron archivos descargables en esa publicación de Instagram._')
       return false
     }
@@ -38,7 +31,8 @@ let handler = async (m, { conn, args }) => {
       if (!buffer.length) throw new Error('Instagram devolvió un archivo vacío')
 
       const contentType = String(mediaResponse.headers.get('content-type') || '').toLowerCase()
-      const esImagen = contentType.startsWith('image/') || /\\.(jpe?g|png|webp)(?:\\?|$)/i.test(item.url)
+      const esImagen = contentType.startsWith('image/') || /\.(jpe?g|png|webp)(?:\?|$)/i.test(item.url)
+
       if (esImagen) {
         await conn.sendMessage(m.chat, { image: buffer, mimetype: contentType || 'image/jpeg', caption: 'Instagram' }, { quoted: m })
       } else {
