@@ -1,5 +1,4 @@
 import { precios, siHayTexto } from '../../lib/economia.js'
-import { descargar, avisoPrivado } from '../../lib/helpers/ytdlp.js'
 
 let handler = async (m, { conn, args }) => {
   if (!/^https?:\/\/\S*(facebook\.com|fb\.watch|fb\.com)\//i.test(args[0] || '')) {
