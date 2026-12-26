@@ -17,7 +17,7 @@ const handler = async (m, { conn, text }) => {
     return m.reply('Falta el título. Ejemplo: *.xxxcard Mi video*')
   }
 
-  await m.reply('⏳ *Procesando imagen...*\nEstoy esperando la respuesta de Marin API, puede tardar unos segundos.')
+  await m.espera()
   try {
     const buffer = await media.download()
     if (!buffer?.length) throw new Error('No se pudo descargar la imagen de WhatsApp.')
