@@ -17,9 +17,9 @@ const handler = async (m, { conn, text }) => {
     return m.reply('Falta el título. Ejemplo: *.xxxcard Mi video*')
   }
 
-  const config = global.api?.marin
-  const baseUrl = (config?.url || 'https://marin-api.cc.cd').replace(/\/+$/, '')
-  const apiKey = config?.key || 'marin-api'
+  const api = global.api.marin
+  const baseUrl = api.url.replace(/\/+$/, '')
+  const apiKey = api.key
 
   await m.espera('Preparando imagen y generando tarjeta...')
   try {
