@@ -1,6 +1,5 @@
 import { precios, siHayTexto } from '../../lib/economia.js'
 import { getJson, getBuffer } from '../../lib/helpers/http.js'
-import { publicacion, avisoPrivado } from '../../lib/helpers/ytdlp.js'
 
 const token = id => ((Number(id) / 1e15) * Math.PI).toString(36).replace(/(0+|\.)/g, '')
 
@@ -37,9 +36,7 @@ let handler = async (m, { conn, args }) => {
     }
   } catch (e) {
     console.error('❌ twitter:', e.message)
-    if (e.privado) await m.reply(avisoPrivado('X'))
-    else if (/ningún elemento/.test(e.message)) await m.reply('_Ese tweet no tiene fotos ni videos, ya no existe o tiene contenido +18 (X no deja descargarlo sin iniciar sesión)._')
-    else await m.reply(global.messages.error)
+    await m.reply(global.messages.error)
     return false
   }
 }
