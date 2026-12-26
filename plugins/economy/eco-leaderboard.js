@@ -30,6 +30,13 @@ let handler = async (m, { conn }) => {
   imageUrl.searchParams.set('rank', '1')
 
   try {
+    const avatar = await conn.profilePictureUrl(primerJid, 'image')
+    if (avatar) imageUrl.searchParams.set('avatar', avatar)
+  } catch {
+    // Si no tiene foto visible, la API usará su avatar predeterminado.
+  }
+
+  try {
     const response = await fetch(imageUrl, { signal: AbortSignal.timeout(60000) })
     if (!response.ok) throw new Error(`HTTP ${response.status}`)
 
