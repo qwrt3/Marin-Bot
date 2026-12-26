@@ -59,8 +59,7 @@ const handler = async (m, { conn, text }) => {
 
     return conn.sendMessage(m.chat, {
       image: result,
-      mimetype: 'image/png',
-      caption: `✅ *VIDEO CARD*\n\n${title}`
+      mimetype: 'image/png'
     }, { quoted: m })
   } catch (error) {
     console.error('xxxcard:', error)
