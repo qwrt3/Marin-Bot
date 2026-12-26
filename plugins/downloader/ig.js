@@ -1,5 +1,4 @@
 import { precios, siHayTexto } from '../../lib/economia.js'
-import { publicacion, avisoPrivado } from '../../lib/helpers/ytdlp.js'
 
 let handler = async (m, { conn, args }) => {
   if (!/^https?:\/\/\S*instagram\.com\//i.test(args[0] || '')) {
