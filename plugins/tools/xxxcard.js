@@ -17,11 +17,7 @@ const handler = async (m, { conn, text }) => {
     return m.reply('Falta el título. Ejemplo: *.xxxcard Mi video*')
   }
 
-  const api = global.api.marin
-  const baseUrl = api.url.replace(/\/+$/, '')
-  const apiKey = api.key
-
-  await m.espera('Preparando imagen y generando tarjeta...')
+  await m.espera('⏳ Preparando imagen y generando tarjeta...')
   try {
     const buffer = await media.download()
     if (!buffer?.length) throw new Error('No se pudo descargar la imagen de WhatsApp.')
@@ -31,8 +27,8 @@ const handler = async (m, { conn, text }) => {
     const extension = extensiones[tipo] || 'jpg'
     const nombre = media.fileName || media.msg?.fileName || `xxxcard-${Date.now()}.${extension}`
 
-    const endpoint = new URL('/api/generate/video-card', baseUrl)
-    endpoint.searchParams.set('apiKey', apiKey)
+    const endpoint = new URL('/api/generate/video-card', global.api.marin.url.replace(/\/+$/, ''))
+    endpoint.searchParams.set('apiKey', global.api.marin.key)
 
     const form = new FormData()
     form.append('image', new Blob([buffer], { type: tipo }), nombre)
@@ -64,11 +60,11 @@ const handler = async (m, { conn, text }) => {
     return conn.sendMessage(m.chat, {
       image: result,
       mimetype: 'image/png',
-      caption: `*VIDEO CARD*\\n\\n${title}`
+      caption: `✅ *VIDEO CARD*\\n\\n${title}`
     }, { quoted: m })
   } catch (error) {
     console.error('xxxcard:', error)
-    return m.reply(`No se pudo generar la tarjeta: ${error.message || 'error desconocido'}`)
+    return m.reply(`❌ No se pudo generar la tarjeta: ${error.message || 'error desconocido'}`)
   }
 }
 
