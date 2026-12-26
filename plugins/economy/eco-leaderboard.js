@@ -22,7 +22,7 @@ let handler = async (m, { conn }) => {
   const caption = `_Los más ricos del grupo 💰 :_\n\n${lineas.join('\n')}`
   const [primerJid, primerDinero] = ranking[0]
   const primerNombre = users[primerJid]?.name || tag(primerJid)
-  const base = global.api.marin.url.replace(/\\/+$/, '')
+  const base = global.api.marin.url.replace(/\/+$/, '')
   const imageUrl = new URL(`${base}/api/generate/rank`)
   imageUrl.searchParams.set('apiKey', global.api.marin.key)
   imageUrl.searchParams.set('name', primerNombre)
