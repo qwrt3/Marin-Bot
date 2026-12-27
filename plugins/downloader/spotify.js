@@ -3,85 +3,69 @@ import { precios, siHayTexto } from '../../lib/economia.js'
 let handler = async (m, { conn, args }) => {
   const input = args.join(' ').trim()
   if (!input) {
-    await m.reply('_Escribe el nombre de una canción o pega un enlace de Spotify._')
+    await m.reply('_Pega un enlace de una canción de Spotify._')
     return false
   }
 
-  const esUrl = /^https?:\/\/(?:open\.)?spotify\.com\/(?:track|album|playlist)\//i.test(input)
   await m.espera()
-
   try {
-    const base = global.api.marin.url.replace(/\/+$/, '')
+    const base = global.api.marin.url.replace(/\\/+$/, '')
     const endpoint = new URL(`${base}/api/download/spotify`)
-    endpoint.searchParams.set(esUrl ? 'url' : 'query', input)
-    endpoint.searchParams.set('apiKey', global.api.marin.key)
+    endpoint.searchParams.set('url', input)
+    endpoint.searchParams.set('apiKey', 'marin-api')
 
-    const response = await fetch(endpoint, { signal: AbortSignal.timeout(120000) })
-    const result = await response.json()
+    const response = await fetch(endpoint, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(120000) })
+    const result = await response.json().catch(() => ({}))
 
-    if (!response.ok || !result?.status || !Array.isArray(result.data) || !result.data.length) {
-      await m.reply(result?.message || '_No se encontró esa canción en Spotify._')
-      return false
+    if (!response.ok || result?.status !== true) {
+      throw new Error(result?.message || result?.error || `Spotify API respondió HTTP ${response.status}`)
     }
 
-    const track = result.data[0]
-    if (!track?.download_api) {
-      await m.reply('_La API no proporcionó el enlace de descarga de esta canción._')
-      return false
-    }
+    const track = result
+    const fileUrl = track?.download?.url
+    if (!fileUrl) throw new Error('La API no devolvió download.url')
 
-    const downloadUrl = new URL(track.download_api, base)
-    downloadUrl.searchParams.set('apiKey', global.api.marin.key)
+    const audioResponse = await fetch(fileUrl, {
+      headers: { accept: 'audio/mpeg, application/octet-stream, */*' },
+      signal: AbortSignal.timeout(180000)
+    })
+    if (!audioResponse.ok) throw new Error(`No se pudo descargar el MP3 (HTTP ${audioResponse.status})`)
 
-    const audioResponse = await fetch(downloadUrl, { signal: AbortSignal.timeout(180000) })
-    if (!audioResponse.ok) throw new Error(`Error al obtener el audio (HTTP ${audioResponse.status})`)
+    const audioBuffer = Buffer.from(await audioResponse.arrayBuffer())
+    if (!audioBuffer.length) throw new Error('El archivo de audio llegó vacío')
 
-    const contentType = String(audioResponse.headers.get('content-type') || '').toLowerCase()
-    let audioBuffer
-
-    if (contentType.includes('json')) {
-      const audioResult = await audioResponse.json()
-      const audioUrl = audioResult?.data?.url || audioResult?.data?.download || audioResult?.url || audioResult?.download || audioResult?.stream
-      if (!audioResult?.status || !audioUrl) {
-        throw new Error('La API devolvió metadatos, pero no un enlace de audio')
-      }
-
-      const streamResponse = await fetch(new URL(audioUrl, base), { signal: AbortSignal.timeout(180000) })
-      if (!streamResponse.ok) throw new Error(`Error al descargar el audio (HTTP ${streamResponse.status})`)
-      audioBuffer = Buffer.from(await streamResponse.arrayBuffer())
-    } else {
-      audioBuffer = Buffer.from(await audioResponse.arrayBuffer())
-    }
-
-    if (!audioBuffer?.length) throw new Error('El archivo de audio llegó vacío')
-
-    const duration = track.duration
-      ? `${Math.floor(track.duration / 60)}:${String(track.duration % 60).padStart(2, '0')}`
+    const duration = Number(track.duration_ms) > 0
+      ? `${Math.floor(track.duration_ms / 60000)}:${String(Math.floor(track.duration_ms / 1000) % 60).padStart(2, '0')}`
       : ''
     const caption = [
       `*Spotify • ${track.title || 'Canción'}*`,
       track.artist ? `Artista: ${track.artist}` : '',
       track.album ? `Álbum: ${track.album}` : '',
-      duration ? `Duración: ${duration}` : ''
-    ].filter(Boolean).join('\n')
+      duration ? `Duración: ${duration}` : '',
+      track.spotify_url || ''
+    ].filter(Boolean).join('\\n')
+
+    if (track.thumbnail) {
+      await conn.sendMessage(m.chat, { image: { url: track.thumbnail }, caption }, { quoted: m })
+    }
 
     await conn.sendMessage(m.chat, {
       audio: audioBuffer,
       mimetype: 'audio/mpeg',
-      fileName: `${(track.title || 'spotify').replace(/[\\/:*?"<>|]/g, '').slice(0, 80)}.mp3`,
-      caption
+      fileName: `${(track.title || 'spotify').replace(/[\\\\/:*?"<>|]/g, '').slice(0, 80)}.mp3`,
+      ptt: false
     }, { quoted: m })
 
     return true
   } catch (e) {
-    console.error('❌ spotify:', e.message)
-    await m.reply(global.messages?.error || '_No se pudo descargar esa canción de Spotify._')
+    console.error('Spotify download error:', e)
+    await m.reply(`_No se pudo descargar la canción._\\n${e.message || global.messages?.error || ''}`)
     return false
   }
 }
 
 handler.command = ['spotify', 'sp']
-handler.help = ['spotify <canción o enlace>']
+handler.help = ['spotify <enlace de Spotify>']
 handler.tags = ['dl']
 handler.registered = true
 handler.diamonds = siHayTexto(precios.descarga)
