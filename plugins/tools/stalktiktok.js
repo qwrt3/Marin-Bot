@@ -1,11 +1,3 @@
-function firstValue(obj, paths) {
-  for (const path of paths) {
-    const value = path.split('.').reduce((current, key) => current?.[key], obj)
-    if (value !== undefined && value !== null && value !== '') return value
-  }
-  return null
-}
-
 const handler = async (m, { conn, text }) => {
   const username = String(text || '').trim().replace(/^@/, '').split(/\s+/)[0]
   if (!username) return m.reply('Escribe un usuario de TikTok. Ejemplo: *.stalktiktok usuario*')
@@ -21,46 +13,42 @@ const handler = async (m, { conn, text }) => {
 
     const response = await fetch(endpoint, { signal: AbortSignal.timeout(60000) })
     const json = await response.json().catch(() => null)
-    if (!response.ok || !json || json.status === false || json.success === false) {
-      throw new Error(json?.message || json?.error || `Marin API respondió HTTP ${response.status}.`)
+    if (!response.ok || !json || json.status !== true || !json.profile) {
+      throw new Error(json?.message || json?.error || `Marin API respondió HTTP ${response.status} o devolvió un perfil inválido.`)
     }
 
-    const data = json.result?.user || json.result?.data || json.data?.user || json.data || json.result || json.user || json
-    const name = firstValue(data, ['nickname', 'nickName', 'name', 'user.nickname']) || username
-    const uniqueId = firstValue(data, ['uniqueId', 'username', 'user.uniqueId', 'user.username']) || username
-    const bio = firstValue(data, ['signature', 'bio', 'description']) || 'Sin biografía'
-    const followers = firstValue(data, ['followerCount', 'followers', 'stats.followerCount', 'userStats.followerCount'])
-    const following = firstValue(data, ['followingCount', 'following', 'stats.followingCount', 'userStats.followingCount'])
-    const likes = firstValue(data, ['heartCount', 'totalLikes', 'likes', 'stats.heartCount', 'userStats.heartCount'])
-    const videos = firstValue(data, ['videoCount', 'videos', 'stats.videoCount', 'userStats.videoCount'])
-    const avatar = firstValue(data, ['avatarLarger', 'avatarMedium', 'avatar', 'profilePicture', 'user.avatarLarger'])
-
+    const profile = json.profile
     const number = value => value == null ? 'No disponible' : Number(value).toLocaleString('es')
     const caption = [
       '*PERFIL DE TIKTOK*',
       '',
-      `Nombre: ${name}`,
-      `Usuario: @${uniqueId}`,
-      `Seguidores: ${number(followers)}`,
-      `Siguiendo: ${number(following)}`,
-      `Me gusta: ${number(likes)}`,
-      `Videos: ${number(videos)}`,
-      `Verificado: ${firstValue(data, ['verified', 'user.verified']) ? 'Sí' : 'No'}`,
+      `Nombre: ${profile.nickname || 'No disponible'}`,
+      `Usuario: @${profile.username || username}`,
+      `Seguidores: ${number(profile.followers)}`,
+      `Siguiendo: ${number(profile.following)}`,
+      `Amigos: ${number(profile.friends)}`,
+      `Me gusta: ${number(profile.likes)}`,
+      `Videos: ${number(profile.videos)}`,
+      `Verificado: ${profile.verified ? 'Sí' : 'No'}`,
+      `Cuenta privada: ${profile.private ? 'Sí' : 'No'}`,
       '',
-      `Biografía: ${bio}`,
+      `Biografía: ${profile.bio || 'Sin biografía'}`,
       '',
-      `https://www.tiktok.com/@${encodeURIComponent(uniqueId)}`
+      profile.profile_url || `https://www.tiktok.com/@${encodeURIComponent(profile.username || username)}`
     ].join('\n')
 
-    if (avatar && /^https?:\/\//i.test(String(avatar))) {
+    if (profile.avatar && /^https?:\/\//i.test(profile.avatar)) {
       try {
-        const image = await fetch(avatar, { signal: AbortSignal.timeout(30000) })
+        const image = await fetch(profile.avatar, { signal: AbortSignal.timeout(30000) })
         if (image.ok) {
           const buffer = Buffer.from(await image.arrayBuffer())
           if (buffer.length) return conn.sendMessage(m.chat, { image: buffer, caption }, { quoted: m })
         }
-      } catch {}
+      } catch (error) {
+        console.error('No se pudo cargar el avatar de TikTok:', error.message)
+      }
     }
+
     return m.reply(caption)
   } catch (error) {
     console.error('❌ stalktiktok:', error)
