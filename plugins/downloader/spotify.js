@@ -36,13 +36,19 @@ let handler = async (m, { conn, args }) => {
 
     const duration = Number(track.duration_ms) > 0
       ? `${Math.floor(track.duration_ms / 60000)}:${String(Math.floor(track.duration_ms / 1000) % 60).padStart(2, '0')}`
-      : ''
+      : 'En reproducción'
+    const title = track.title || 'Canción desconocida'
+    const artist = track.artist || 'Artista desconocido'
     const caption = [
-      `*Spotify • ${track.title || 'Canción'}*`,
-      track.artist ? `Artista: ${track.artist}` : '',
-      track.album ? `Álbum: ${track.album}` : '',
-      duration ? `Duración: ${duration}` : '',
-      track.spotify_url || ''
+      '𝗦𝗣𝗢𝗧𝗜𝗙𝗬 𝗗𝗢𝗪𝗡𝗟𝗢𝗔𝗗𝗘𝗥',
+      '━━━━━━━━━━━━━━━━━━',
+      '▶  ' + title,
+      '│  ' + artist,
+      '│',
+      '└───●────────  ' + duration,
+      track.album ? '♫  Álbum: ' + track.album : '',
+      '━━━━━━━━━━━━━━━━━━',
+      '𝗗𝗲𝘀𝗰𝗮𝗿𝗴𝗮 𝗰𝗼𝗺𝗽𝗹𝗲𝘁𝗮'
     ].filter(Boolean).join('\n')
 
     if (track.thumbnail) {
