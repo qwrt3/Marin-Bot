@@ -9,7 +9,7 @@ let handler = async (m, { conn, args }) => {
 
   await m.espera()
   try {
-    const base = global.api.marin.url.replace(/\\/+$/, '')
+    const base = global.api.marin.url.replace(/\/+$/, '')
     const endpoint = new URL(`${base}/api/download/spotify`)
     endpoint.searchParams.set('url', input)
     endpoint.searchParams.set('apiKey', 'marin-api')
@@ -43,7 +43,7 @@ let handler = async (m, { conn, args }) => {
       track.album ? `Álbum: ${track.album}` : '',
       duration ? `Duración: ${duration}` : '',
       track.spotify_url || ''
-    ].filter(Boolean).join('\\n')
+    ].filter(Boolean).join('\n')
 
     if (track.thumbnail) {
       await conn.sendMessage(m.chat, { image: { url: track.thumbnail }, caption }, { quoted: m })
@@ -52,14 +52,14 @@ let handler = async (m, { conn, args }) => {
     await conn.sendMessage(m.chat, {
       audio: audioBuffer,
       mimetype: 'audio/mpeg',
-      fileName: `${(track.title || 'spotify').replace(/[\\\\/:*?"<>|]/g, '').slice(0, 80)}.mp3`,
+      fileName: \`\${(track.title || 'spotify').replace(/[\\\/:*?"<>|]/g, '').slice(0, 80)}.mp3\`,
       ptt: false
     }, { quoted: m })
 
     return true
   } catch (e) {
     console.error('Spotify download error:', e)
-    await m.reply(`_No se pudo descargar la canción._\\n${e.message || global.messages?.error || ''}`)
+    await m.reply(\`_No se pudo descargar la canción._\n\${e.message || global.messages?.error || ''}\`)
     return false
   }
 }
