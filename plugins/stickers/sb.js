@@ -1,7 +1,23 @@
-import { autorSticker, createSticker } from '../../lib/sticker.js'
+import sharp from 'sharp'
+import { autorSticker, createSticker, addExif } from '../../lib/sticker.js'
 import { getBuffer } from '../../lib/helpers/http.js'
 
 const maxStickers = 6
+
+const crearSticker = async (buffer, options) => {
+  const isMp4 = buffer.length > 12 && buffer.toString('ascii', 4, 8) === 'ftyp'
+  if (isMp4) return createSticker(buffer, { ...options, isVideo: true })
+
+  const metadata = await sharp(buffer, { animated: true }).metadata()
+  if ((metadata.pages || 1) > 1) {
+    const webp = await sharp(buffer, { animated: true })
+      .resize(512, 512, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
+      .webp({ loop: 0, quality: 75, effort: 4 })
+      .toBuffer()
+    return addExif(webp, undefined, undefined)
+  }
+  return createSticker(buffer, options)
+}
 const apiUrl = 'https://marin-api.cc.cd'
 
 const getItems = (json) => {
@@ -81,7 +97,7 @@ let handler = async (m, { conn, text, user }) => {
       if (sent >= maxStickers) break
       try {
         const buffer = await getBuffer(url, { timeout: 20000 })
-        const sticker = await createSticker(buffer, options)
+        const sticker = await crearSticker(buffer, options)
         await conn.sendMessage(m.chat, { sticker }, { quoted: m })
         sent++
       } catch (error) {
