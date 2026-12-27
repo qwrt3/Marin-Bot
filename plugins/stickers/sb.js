@@ -1,45 +1,101 @@
 import { autorSticker, createSticker } from '../../lib/sticker.js'
-import { getBuffer, lolhuman, hayLolhuman } from '../../lib/helpers/http.js'
+import { getBuffer } from '../../lib/helpers/http.js'
 
 const maxStickers = 6
+const apiUrl = 'https://marin-api.cc.cd'
+
+const getItems = (json) => {
+  const value = json?.result ?? json?.data ?? json?.packs ?? json?.results ?? json
+  if (Array.isArray(value)) return value
+  if (Array.isArray(value?.packs)) return value.packs
+  if (Array.isArray(value?.results)) return value.results
+  if (Array.isArray(value?.items)) return value.items
+  if (Array.isArray(value?.stickers)) return value.stickers
+  return value && typeof value === 'object' ? [value] : []
+}
+
+const getPackId = (pack) =>
+  pack?.id ?? pack?.packId ?? pack?.pack_id ?? pack?.id_pack ?? pack?.pack?.id
+
+const getStickerUrls = (detail) => {
+  const candidates = [
+    detail?.stickers,
+    detail?.result?.stickers,
+    detail?.data?.stickers,
+    detail?.pack?.stickers,
+    detail?.result?.pack?.stickers,
+    detail?.data?.pack?.stickers,
+    detail?.items
+  ]
+  const stickers = candidates.find(Array.isArray) || []
+  return stickers.map(item =>
+    typeof item === 'string'
+      ? item
+      : item?.url ?? item?.image ?? item?.file ?? item?.src ?? item?.sticker
+  ).filter(url => typeof url === 'string' && /^https?:\\/\\//i.test(url))
+}
+
+const request = async (path, params) => {
+  const url = new URL(path, apiUrl)
+  url.search = new URLSearchParams({ apiKey: 'marin-api', ...params }).toString()
+  const response = await fetch(url, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(30000) })
+  const json = await response.json().catch(() => ({}))
+  if (!response.ok || json?.status === false) {
+    throw new Error(json?.message || json?.error || `API respondió HTTP ${response.status}`)
+  }
+  return json
+}
 
 let handler = async (m, { conn, text, user }) => {
-  const busqueda = (text || '').trim()
-  if (!busqueda) {
-    await m.reply('_Escribe qué stickers buscar._ 🧩')
-    return false
-  }
-  if (!hayLolhuman()) {
-    await m.reply('_Este comando todavía no está configurado._')
+  const query = (text || '').trim()
+  if (!query) {
+    await m.reply('_Escribe qué stickers quieres buscar._')
     return false
   }
 
   await m.espera('🧩')
   try {
-    const packs = (await lolhuman('stickerwa', { query: busqueda }, { timeout: 30_000 }).catch(() => [])).filter(p => p.stickers?.length)
+    const search = await request('/api/search/stickerly', {
+      query,
+      animated: '',
+      limit: '10'
+    })
+    const packs = getItems(search).filter(pack => getPackId(pack))
     if (!packs.length) {
-      await m.reply('_No encontré stickers de eso._ 🧩')
+      await m.reply('_No encontré paquetes de stickers con esa búsqueda._')
       return false
     }
-    const pack = packs[Math.floor(Math.random() * Math.min(3, packs.length))]
-    const opciones = autorSticker(m, user)
-    let enviados = 0
-    for (const url of pack.stickers.slice(0, maxStickers + 4)) {
-      if (enviados >= maxStickers) break
-      try {
-        const sticker = await createSticker(await getBuffer(url, { timeout: 20_000 }), opciones)
-        await conn.sendMessage(m.chat, { sticker }, { quoted: m })
-        enviados++
-      } catch {}
+
+    const pack = packs[Math.floor(Math.random() * packs.length)]
+    const packId = getPackId(pack)
+    const detail = await request('/api/search/stickerly/detail', { id: String(packId) })
+    const stickers = getStickerUrls(detail)
+    if (!stickers.length) {
+      await m.reply('_Encontré el paquete, pero no contiene stickers disponibles._')
+      return false
     }
-    if (!enviados) throw new Error('ningún sticker se pudo convertir')
-  } catch (e) {
-    console.error('❌ stickers:', e.message)
-    await m.reply(global.messages.error)
+
+    const options = autorSticker(m, user)
+    let sent = 0
+    for (const url of stickers.slice(0, maxStickers + 3)) {
+      if (sent >= maxStickers) break
+      try {
+        const buffer = await getBuffer(url, { timeout: 20000 })
+        const sticker = await createSticker(buffer, options)
+        await conn.sendMessage(m.chat, { sticker }, { quoted: m })
+        sent++
+      } catch (error) {
+        console.error('Stickerly sticker error:', error.message)
+      }
+    }
+
+    if (!sent) throw new Error('No se pudo descargar ni convertir ningún sticker.')
+  } catch (error) {
+    console.error('Stickerly search error:', error)
+    await m.reply(`_No se pudieron obtener los stickers._\\n\\n${error.message || global.messages.error}`)
     return false
   }
 }
 
 handler.command = ['stickers', 'stickerpack', 'buscarsticker', 'buscarstickers']
-
 export default handler
