@@ -27,7 +27,7 @@ const handler = async (m, { conn, text }) => {
     const extension = extensiones[tipo] || 'jpg'
     const nombre = media.fileName || media.msg?.fileName || `xxxcard-${Date.now()}.${extension}`
 
-    const endpoint = new URL('/api/generate/video-card', global.api.marin.url.replace(/\/+$/, ''))
+    const endpoint = new URL('/api/generate/xcard', global.api.marin.url.replace(/\/+$/, ''))
     endpoint.searchParams.set('apiKey', global.api.marin.key)
 
     const form = new FormData()
