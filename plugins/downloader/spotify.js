@@ -36,30 +36,39 @@ let handler = async (m, { conn, args }) => {
 
     const duration = Number(track.duration_ms) > 0
       ? `${Math.floor(track.duration_ms / 60000)}:${String(Math.floor(track.duration_ms / 1000) % 60).padStart(2, '0')}`
-      : 'En reproducción'
+      : '0:00'
     const title = track.title || 'Canción desconocida'
     const artist = track.artist || 'Artista desconocido'
-    const caption = [
-      '𝗦𝗣𝗢𝗧𝗜𝗙𝗬 𝗗𝗢𝗪𝗡𝗟𝗢𝗔𝗗𝗘𝗥',
-      '━━━━━━━━━━━━━━━━━━',
-      '▶  ' + title,
-      '│  ' + artist,
-      '│',
-      '└───●────────  ' + duration,
-      track.album ? '♫  Álbum: ' + track.album : '',
-      '━━━━━━━━━━━━━━━━━━',
-      '𝗗𝗲𝘀𝗰𝗮𝗿𝗴𝗮 𝗰𝗼𝗺𝗽𝗹𝗲𝘁𝗮'
-    ].filter(Boolean).join('\n')
+    const newsletterContext = {
+      forwardingScore: 999,
+      isForwarded: true,
+      forwardedNewsletterMessageInfo: {
+        newsletterJid: '120363415145211181@newsletter',
+        newsletterName: 'Marin Channel',
+        serverMessageId: 1
+      }
+    }
+    const caption = `00:00 ━━━━⬤─────── ${duration}
+
+» _${title}_
+» ${artist}
+» 𝗦𝗣𝗢𝗧𝗜𝗙𝗬 𝗗𝗢𝗪𝗡𝗟𝗢𝗔𝗗𝗘𝗥
+
+» 𝙀𝙉𝙑𝙄𝘼𝙉𝘿𝙊 𝘼𝙐𝘿𝙄𝙊
+» 𝘼𝙂𝙐𝘼𝙍𝘿𝙀 𝙐𝙉 𝙋𝙊𝘾𝙊 . . .
+
+*⇆‌ ㅤ ㅤ◁ㅤㅤ❚❚ㅤㅤ▷ㅤ ㅤㅤ↻*`
 
     if (track.thumbnail) {
-      await conn.sendMessage(m.chat, { image: { url: track.thumbnail }, caption }, { quoted: m })
+      await conn.sendMessage(m.chat, { image: { url: track.thumbnail }, caption, contextInfo: newsletterContext }, { quoted: m }).catch(() => m.reply(caption))
     }
 
     await conn.sendMessage(m.chat, {
       audio: audioBuffer,
       mimetype: 'audio/mpeg',
       fileName: (track.title || 'spotify').replaceAll('/', '').replaceAll('\\', '').replace(/[ :*?"<>|]/g, '').slice(0, 80) + '.mp3',
-      ptt: false
+      ptt: false,
+      contextInfo: newsletterContext
     }, { quoted: m })
 
     return true
