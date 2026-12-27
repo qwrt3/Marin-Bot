@@ -34,9 +34,13 @@ let handler = async (m, { conn, args }) => {
     const audioBuffer = Buffer.from(await audioResponse.arrayBuffer())
     if (!audioBuffer.length) throw new Error('El archivo de audio llegó vacío')
 
-    const duration = Number(track.duration_ms) > 0
-      ? `${Math.floor(track.duration_ms / 60000)}:${String(Math.floor(track.duration_ms / 1000) % 60).padStart(2, '0')}`
-      : '0:00'
+    const durationSeconds = Math.floor(Number(track.duration_ms) / 1000)
+    const formatTime = seconds => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
+    const duration = durationSeconds > 0 ? formatTime(durationSeconds) : '0:00'
+    const currentSeconds = durationSeconds > 1
+      ? Math.floor(Math.random() * (durationSeconds - 1))
+      : 0
+    const currentTime = formatTime(currentSeconds)
     const title = track.title || 'Canción desconocida'
     const artist = track.artist || 'Artista desconocido'
     const newsletterContext = {
@@ -48,7 +52,7 @@ let handler = async (m, { conn, args }) => {
         serverMessageId: 1
       }
     }
-    const caption = `00:00 ━━━━⬤─────── ${duration}
+    const caption = `${currentTime} ━━━━⬤─────── ${duration}
 
 » _${title}_
 » ${artist}
