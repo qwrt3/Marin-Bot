@@ -52,14 +52,14 @@ let handler = async (m, { conn, args }) => {
     await conn.sendMessage(m.chat, {
       audio: audioBuffer,
       mimetype: 'audio/mpeg',
-      fileName: \`\${(track.title || 'spotify').replace(/[\\\/:*?"<>|]/g, '').slice(0, 80)}.mp3\`,
+      fileName: (track.title || 'spotify').replaceAll('/', '').replaceAll('\\', '').replace(/[ :*?"<>|]/g, '').slice(0, 80) + '.mp3',
       ptt: false
     }, { quoted: m })
 
     return true
   } catch (e) {
     console.error('Spotify download error:', e)
-    await m.reply(\`_No se pudo descargar la canción._\n\${e.message || global.messages?.error || ''}\`)
+    await m.reply('_No se pudo descargar la canción._\n' + (e.message || global.messages?.error || ''))
     return false
   }
 }
