@@ -34,11 +34,37 @@ let handler = async (m, { conn, args }) => {
     const audioBuffer = Buffer.from(await audioResponse.arrayBuffer())
     if (!audioBuffer.length) throw new Error('El archivo de audio llegó vacío')
 
-    const durationSeconds = Math.floor(Number(track.duration_ms) / 1000)
+    const getMp3DurationSeconds = buffer => {
+      const bitrateTable = {
+        '1-3': [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320],
+        '2-3': [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160]
+      }
+      const sampleRates = [44100, 48000, 32000]
+      let seconds = 0
+      let offset = 0
+      while (offset + 4 < buffer.length) {
+        const header = buffer.readUInt32BE(offset)
+        if ((header & 0xffe00000) !== 0xffe00000) { offset++; continue }
+        const versionBits = (header >>> 19) & 3
+        const layerBits = (header >>> 17) & 3
+        const bitrateIndex = (header >>> 12) & 15
+        const sampleIndex = (header >>> 10) & 3
+        if (versionBits === 1 || layerBits !== 1 || bitrateIndex === 0 || bitrateIndex === 15 || sampleIndex === 3) { offset++; continue }
+        const version = versionBits === 3 ? 1 : 2
+        const bitrate = bitrateTable[`${version}-3`][bitrateIndex] * 1000
+        const sampleRate = sampleRates[sampleIndex] / (versionBits === 3 ? 1 : versionBits === 2 ? 2 : 4)
+        const frameLength = Math.floor((version === 1 ? 144 : 72) * bitrate / sampleRate) + ((header >>> 9) & 1)
+        if (frameLength < 24 || offset + frameLength > buffer.length) { offset++; continue }
+        seconds += (version === 1 ? 1152 : 576) / sampleRate
+        offset += frameLength
+      }
+      return Math.floor(seconds)
+    }
+    const durationSeconds = Math.floor(Number(track.duration_ms) / 1000) || getMp3DurationSeconds(audioBuffer)
     const formatTime = seconds => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
     const duration = durationSeconds > 0 ? formatTime(durationSeconds) : '0:00'
     const currentSeconds = durationSeconds > 1
-      ? Math.floor(Math.random() * (durationSeconds - 1))
+      ? 1 + Math.floor(Math.random() * (durationSeconds - 1))
       : 0
     const currentTime = formatTime(currentSeconds)
     const title = track.title || 'Canción desconocida'
