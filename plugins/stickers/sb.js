@@ -32,7 +32,7 @@ const getStickerUrls = (detail) => {
     typeof item === 'string'
       ? item
       : item?.url ?? item?.image ?? item?.file ?? item?.src ?? item?.sticker
-  ).filter(url => typeof url === 'string' && /^https?:\\/\\//i.test(url))
+  ).filter(url => typeof url === 'string' && (url.startsWith('https://') || url.startsWith('http://')))
 }
 
 const request = async (path, params) => {
