@@ -84,4 +84,7 @@ handler.command = ['code', 'qr', 'serbot', 'jadibot', 'serbotcode']
 handler.allowPrivate = true
 handler.exp = 0
 
+handler.help = ["code [número]","qr","serbot","jadibot","serbotcode"]
+handler.tags = ["socket"]
+
 export default handler
