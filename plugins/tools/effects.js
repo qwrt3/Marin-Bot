@@ -124,6 +124,22 @@ let handler = async (m, { conn, text, command, usedPrefix, user }) => {
 
   await m.espera('ð¨')
   try {
+    if (cmd === 'gay') {
+      const ejemplo = 'https://marin-api.cc.cd/templates/example.jpg'
+      let image = ejemplo
+      try {
+        image = await conn.profilePictureUrl(objetivo, 'image') || ejemplo
+      } catch {}
+
+      const endpoint = new URL('https://marin-api.cc.cd/api/generate/canvafy/filter')
+      endpoint.searchParams.set('apiKey', 'marin-api')
+      endpoint.searchParams.set('type', 'gay')
+      endpoint.searchParams.set('image', image)
+
+      const resultado = await getBuffer(endpoint.toString(), { timeout: 45_000 })
+      return conn.sendMessage(m.chat, { image: resultado }, { quoted: m })
+    }
+
     if (cmd === 'kiss') {
       const pareja = [...new Set((m.mentionedJid || []).filter(Boolean))]
       if (pareja.length < 2) {
@@ -171,7 +187,7 @@ let handler = async (m, { conn, text, command, usedPrefix, user }) => {
   }
 }
 
-handler.command = [...Object.keys(efectosFoto), ...Object.keys(aliasFoto), ...Object.keys(efectosTexto), ...Object.keys(aliasTexto), 'kiss']
+handler.command = [...Object.keys(efectosFoto), ...Object.keys(aliasFoto), ...Object.keys(efectosTexto), ...Object.keys(aliasTexto), 'kiss', 'gay']
 handler.registered = true
 
 handler.before = m => {
