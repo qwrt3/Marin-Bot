@@ -109,10 +109,6 @@ async function mandarFotos(conn, m, fotos) {
     const imagen = await sharp(await getBuffer(lista[i])).jpeg({ quality: 92 }).toBuffer()
     const payload = {
       image: imagen,
-      ...(i === 0 && numero ? {
-        caption: `Video/fotos descargados para @${numero}`,
-        mentions: [m.sender]
-      } : {}),
       contextInfo: newsletterContext
     }
     await conn.sendMessage(m.chat, payload, { quoted: fakeQuote(m.chat) })
@@ -148,15 +144,11 @@ let handler = async (m, { conn, args }) => {
     if (!targetUrl) throw new Error('No se encontró el enlace del video')
     const buffer = await descargarVideoDirecto(targetUrl)
     const numero = (m.sender || '').split('@')[0].split(':')[0]
-    const caption = [
-      data.title ? `🎄 *${data.title}* 🎁 Feliz Navidad ❄️` : '',
-      numero ? `Descargado para @${numero}` : ''
-    ].filter(Boolean).join('\n')
+    const caption = data.title ? `🎄 *${data.title}* 🎁 Feliz Navidad ❄️` : ''
     const payload = {
       video: buffer,
       mimetype: 'video/mp4',
       caption,
-      ...(m.sender ? { mentions: [m.sender] } : {}),
       contextInfo: newsletterContext
     }
 
