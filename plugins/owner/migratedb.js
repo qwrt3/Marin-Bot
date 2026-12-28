@@ -6,7 +6,7 @@ let handler = async (m, { args, usedPrefix, command }) => {
       '*Migración de database.json a MongoDB*',
       '',
       'Este comando importará el contenido del archivo JSON y reemplazará los datos actuales de MongoDB.',
-      'Antes de reemplazarlos, guardará una copia de seguridad de los datos actuales en la documento de respaldo.',
+      'Esta operación reemplazará los datos actuales de MongoDB. Haz una copia de seguridad antes de continuar.',
       '',
       `Para ejecutar la migración usa: *${usedPrefix + command} confirmar*`
     ].join('\n'))
