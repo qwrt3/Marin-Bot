@@ -2,6 +2,7 @@ import fs from 'fs'
 import path from 'path'
 import chalk from 'chalk'
 import { fileURLToPath, pathToFileURL } from 'url'
+import { downloadMediaMessage, extractMessageContent } from '@whiskeysockets/baileys'
 
 import { initUser, initChat, initSettings, cuentaVacia, guardarNombre } from './lib/database.js'
 import { smsg, formatTime, descargando, mensajeDescargando } from './lib/simple.js'
@@ -14,7 +15,62 @@ import { economia, processEconomy, refund, precioDe, mensajeCobro, mensajeCobroM
 import { storeMessage } from './lib/events/antidelete.js'
 import antilinkEvent from './lib/events/antilink.js'
 import antispamEvent from './lib/events/antispam.js'
-import { captureViewOnceRaw } from './plugins/tools/readviewonce.js'
+
+export const voBufferCache = new Map()
+let voHooked = false
+
+export function attachViewOnceBufferHook(sock) {
+  if (voHooked || !sock?.ev) return
+  voHooked = true
+
+  const mediaKeys = [
+    'imageMessage',
+    'videoMessage',
+    'ptvMessage',
+    'audioMessage',
+    'stickerMessage',
+    'documentMessage'
+  ]
+
+  sock.ev.on('messages.upsert', async ({ messages, type }) => {
+    if (type !== 'notify') return
+    for (const raw of messages || []) {
+      try {
+        const id = raw?.key?.id
+        if (!id || !raw?.message || raw?.key?.remoteJid === 'status@broadcast') continue
+
+        const inner = extractMessageContent(raw.message)
+        const vo =
+          raw.message?.viewOnceMessage?.message ||
+          raw.message?.viewOnceMessageV2?.message ||
+          raw.message?.viewOnceMessageV2Extension?.message ||
+          raw.message?.ephemeralMessage?.message?.viewOnceMessage?.message ||
+          raw.message?.ephemeralMessage?.message?.viewOnceMessageV2?.message ||
+          raw.message?.ephemeralMessage?.message?.viewOnceMessageV2Extension?.message ||
+          inner
+        if (!vo) continue
+
+        const mediaType = mediaKeys.find(k => vo[k])
+        if (!mediaType) continue
+
+        const buf = await downloadMediaMessage(raw, 'buffer', {}, { logger: sock.logger })
+        if (!buf?.length) continue
+
+        const media = vo[mediaType]
+        voBufferCache.set(id, {
+          buf,
+          type: mediaType,
+          mimetype: media.mimetype,
+          caption: media.caption || '',
+          ptt: !!media.ptt,
+          seconds: media.seconds,
+          gifPlayback: !!media.gifPlayback
+        })
+        setTimeout(() => voBufferCache.delete(id), 15 * 60 * 1000)
+      } catch {}
+    }
+  })
+}
 
 const escapar = s => s.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')
 const esOnBot = text => {
@@ -101,7 +157,6 @@ async function enviarImagenNivel(sock, m, user, lvl, texto) {
     nextLevel: user.level
   }
 
-  // Reintenta con el avatar de ejemplo si la foto del usuario causa el fallo.
   for (const imagePayload of [payload, { ...payload, avatar: ejemplo }]) {
     try {
       const response = await fetch('https://marin-api.cc.cd/api/generate/canvafy/levelup?apiKey=marin-api', {
@@ -124,7 +179,6 @@ async function enviarImagenNivel(sock, m, user, lvl, texto) {
     }
   }
 
-  // Último respaldo: envía una imagen directamente, sin depender del generador.
   for (const url of [avatar, ejemplo]) {
     try {
       await sock.sendMessage(m.chat, { image: { url }, caption: texto }, { quoted: m })
@@ -151,9 +205,9 @@ function maybeReact(m, chat) {
 
 export async function handler(sock, raw) {
   try {
-    if (!raw?.message || raw.key?.remoteJid === 'status@broadcast') return
+    attachViewOnceBufferHook(sock)
 
-    captureViewOnceRaw(raw)
+    if (!raw?.message || raw.key?.remoteJid === 'status@broadcast') return
 
     const m = await smsg(sock, raw)
     if (!m) return
@@ -162,8 +216,6 @@ export async function handler(sock, raw) {
     const settings = initSettings(botJid || normalizeJid(sock.user?.id))
     const chat = initChat(m.chat)
 
-    // setprimary solo lo procesa el bot principal para evitar respuestas duplicadas.
-    // El filtro se activa únicamente en los grupos donde se haya elegido un bot.
     if (m.isGroup) {
       const bodyForPrimary = (m.text || '').trim()
       const prefixForPrimary = global.config.prefixes.find(p => bodyForPrimary.startsWith(p))
