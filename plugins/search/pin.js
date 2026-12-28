@@ -41,7 +41,7 @@ async function searchPins(query) {
         item.images?.[0] || item.thumbnail || item.thumbnail_url || item.url
       const video = item.video_url || item.video
       const url = video || image
-      if (typeof url !== 'string' || !/^https?:\\/\\//i.test(url)) return null
+      if (typeof url !== 'string' || !/^https?:\/\//i.test(url)) return null
 
       const isVideo = Boolean(video)
       const title = item.grid_title || item.title || item.name || ''
@@ -56,7 +56,7 @@ async function searchPins(query) {
           title ? `𖣣ֶㅤ֯⌗ ☆  ⬭ *Título* › ${title}` : '',
           description ? `𖣣ֶㅤ֯⌗ ☆  ⬭ *Descripción* › ${description}` : '',
           author ? `𖣣ֶㅤ֯⌗ ☆  ⬭ *Autor* › ${author}` : ''
-        ].filter(Boolean).join('\\n\\n')
+        ].filter(Boolean).join('\n\n')
       }
     })
     .filter(Boolean)
@@ -91,7 +91,7 @@ let handler = async (m, { conn, text, args, usedPrefix, command }) => {
       await conn.sendMessage(m.chat, { image: { url: medias[0].url }, caption: medias[0].caption }, { quoted: m })
     } else {
       await conn.sendMessage(m.chat, {
-        albumMessage: medias.map(media => ({ image: { url: media.url } }))
+        albumMessage: medias.map((media, index) => ({ image: { url: media.url }, ...(index === 0 && media.caption ? { caption: media.caption } : {}) }))
       }, { quoted: m })
     }
   } catch (e) {
