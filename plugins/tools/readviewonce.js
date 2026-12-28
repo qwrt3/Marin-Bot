@@ -49,29 +49,38 @@ function hasMediaData(media) {
   )
 }
 
-function findViewOnce(node, depth = 0, wrapped = false) {
-  if (!isObject(node) || depth > 12) return null
+function collectMedia(node, depth = 0, wrapped = false, output = []) {
+  if (!isObject(node) || depth > 15) return output
 
   for (const type of MEDIA_TYPES) {
     const media = node[type]
-    if (!hasMediaData(media)) continue
-
-    if (wrapped || media.viewOnce === true || media.isViewOnce === true) {
-      return { type, media, viewOnce: true }
+    if (hasMediaData(media)) {
+      output.push({
+        type,
+        media,
+        viewOnce: wrapped || media.viewOnce === true || media.isViewOnce === true,
+        hasUrl: !!media.url,
+        hasDirectPath: !!media.directPath
+      })
     }
   }
 
   for (const [key, child] of Object.entries(node)) {
-    if (!isObject(child)) continue
+    if (!isObject(child) || key === 'contextInfo') continue
     const nextWrapped = wrapped || VIEW_ONCE_WRAPPERS.has(key)
-
     if (NEUTRAL_WRAPPERS.has(key) || nextWrapped) {
-      const found = findViewOnce(child, depth + 1, nextWrapped)
-      if (found) return found
+      collectMedia(child, depth + 1, nextWrapped, output)
     }
   }
 
-  return null
+  return output
+}
+
+function findViewOnce(node) {
+  const candidates = collectMedia(node).filter(item => item.viewOnce)
+  // Prioriza el objeto que sí conserva los datos de descarga.
+  return candidates.find(item => item.hasUrl || item.hasDirectPath) ||
+    candidates[0] || null
 }
 
 function getCache() {
@@ -126,12 +135,27 @@ async function downloadViewOnce(conn, message, quoted) {
     const source = message.rawMessage || quoted?.message || {
       [message.type]: message.media
     }
-    const content = extractMessageContent(source)
-    const contentType = content
-      ? MEDIA_TYPES.find(type => content[type])
-      : null
-    const mediaType = contentType || message.type
-    const mediaMessage = content?.[mediaType] || message.media
+    const extracted = extractMessageContent(source)
+    const candidates = [
+      ...collectMedia(source),
+      ...collectMedia(extracted)
+    ]
+    const candidate = candidates.find(item =>
+      item.type === message.type && (item.hasUrl || item.hasDirectPath)
+    ) || candidates.find(item => item.hasUrl || item.hasDirectPath) ||
+      candidates.find(item => item.type === message.type) || candidates[0]
+    const mediaType = candidate?.type || message.type
+    const mediaMessage = candidate?.media || message.media
+
+    if (!mediaMessage?.url && !mediaMessage?.directPath) {
+      throw new Error(
+        'El mensaje original llegó sin url/directPath. ' +
+        'Se conserva mediaKey: ' + Boolean(mediaMessage?.mediaKey) +
+        ', fileSha256: ' + Boolean(mediaMessage?.fileSha256) +
+        ', fileEncSha256: ' + Boolean(mediaMessage?.fileEncSha256)
+      )
+    }
+
     const stream = await downloadContentFromMessage(
       mediaMessage,
       getMediaType(mediaType)
