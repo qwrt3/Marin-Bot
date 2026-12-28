@@ -1,60 +1,63 @@
 import { tag, isBotJid } from '../../lib/simple.js'
 
-const maximo = 10
+const maximo = 3
 const medallas = ['🥇', '🥈', '🥉']
+const TOP_API = 'https://marin-api.cc.cd/api/generate/canvafy/top?apiKey=marin-api'
 
 let handler = async (m, { conn }) => {
   if (!m.isGroup) return m.reply(global.messages.group)
 
   const users = global.db.data.users
-  const miembros = new Set((m.participants || []).flatMap(p => [p.id, p.jid, p.phoneNumber]).filter(Boolean).map(j => m.pn(j)))
+  const miembros = new Set((m.participants || [])
+    .flatMap(p => [p.id, p.jid, p.phoneNumber])
+    .filter(Boolean)
+    .map(j => m.pn(j)))
 
   const ranking = [...miembros]
     .filter(jid => !isBotJid(conn, jid) && users[jid]?.registered)
     .map(jid => [jid, (users[jid].coins || 0) + (users[jid].bank || 0)])
-    .filter(entry => entry[1] > 0)
+    .filter(([, total]) => total > 0)
     .sort((a, b) => b[1] - a[1])
     .slice(0, maximo)
 
   if (!ranking.length) return m.reply('_Nadie en este grupo tiene monedas todavía._')
 
-  const lineas = ranking.map(([jid, total], i) => `- _${i + 1}. *${tag(jid)}* 💰 *${total}* monedas_ ${medallas[i] || ''}`.trimEnd())
-  const caption = `_Los más ricos del grupo 💰 :_\n\n${lineas.join('\n')}`
-  const [primerJid, primerDinero] = ranking[0]
-  const primerNombre = users[primerJid]?.name || tag(primerJid)
-  const base = global.api.marin.url.replace(/\/+$/, '')
-  const imageUrl = new URL(`${base}/api/generate/rank`)
-  imageUrl.searchParams.set('apiKey', global.api.marin.key)
-  imageUrl.searchParams.set('name', primerNombre)
-  imageUrl.searchParams.set('money', String(primerDinero))
-  imageUrl.searchParams.set('rank', '1')
+  const lineas = ranking.map(([jid, total], i) =>
+    `- _${i + 1}. *${tag(jid)}* 💰 *${total}* monedas_ ${medallas[i]}`
+  )
+  const caption = `_Los 3 más ricos del grupo 💰 :_\n\n${lineas.join('\n')}`
 
   try {
-    const avatar = await conn.profilePictureUrl(primerJid, 'image')
-    if (avatar) imageUrl.searchParams.set('avatar', avatar)
-  } catch {
-    // Si no tiene foto visible, la API usará su avatar predeterminado.
-  }
+    const topData = await Promise.all(ranking.map(async ([jid, total], i) => {
+      let avatar = 'https://marin-api.cc.cd/templates/icone.jpg'
+      try {
+        avatar = await conn.profilePictureUrl(jid, 'image') || avatar
+      } catch {}
+      return {
+        top: i + 1,
+        avatar,
+        tag: users[jid]?.name || tag(jid),
+        score: total
+      }
+    }))
 
-  try {
+    const imageUrl = new URL(TOP_API)
+    imageUrl.searchParams.set('topData', JSON.stringify(topData))
+    imageUrl.searchParams.set('scoreMessage', 'Monedas:')
+    imageUrl.searchParams.set('abbreviateNumber', 'false')
+
     const response = await fetch(imageUrl, { signal: AbortSignal.timeout(60000) })
-    if (!response.ok) throw new Error(`HTTP ${response.status}`)
-
-    const contentType = String(response.headers.get('content-type') || '').toLowerCase()
-    let image
-
-    if (contentType.includes('json')) {
-      const result = await response.json()
-      const url = result?.data?.url || result?.data?.image || result?.url || result?.image
-      if (!url) throw new Error('La API no devolvió la imagen del ranking')
-      const imageResponse = await fetch(new URL(url, base), { signal: AbortSignal.timeout(60000) })
-      if (!imageResponse.ok) throw new Error(`HTTP ${imageResponse.status}`)
-      image = Buffer.from(await imageResponse.arrayBuffer())
-    } else {
-      image = Buffer.from(await response.arrayBuffer())
+    if (!response.ok) {
+      const detail = response.headers.get('content-type')?.includes('json')
+        ? (await response.json()).error
+        : `HTTP ${response.status}`
+      throw new Error(detail || `HTTP ${response.status}`)
     }
 
-    if (!image.length) throw new Error('La imagen llegó vacía')
+    const image = Buffer.from(await response.arrayBuffer())
+    if (!image.length || !String(response.headers.get('content-type')).includes('image')) {
+      throw new Error('La API no devolvió una imagen válida')
+    }
 
     return conn.sendMessage(m.chat, {
       image,
@@ -62,7 +65,7 @@ let handler = async (m, { conn }) => {
       mentions: ranking.map(([jid]) => jid)
     }, { quoted: m })
   } catch (e) {
-    console.error('❌ ricos rank:', e.message)
+    console.error('❌ ricos canvafy:', e.message)
     return conn.sendMessage(m.chat, {
       text: caption,
       mentions: ranking.map(([jid]) => jid)
@@ -73,5 +76,6 @@ let handler = async (m, { conn }) => {
 handler.command = ['leaderboard', 'lb', 'ricos', 'ranking']
 handler.help = ['ricos']
 handler.tags = ['eco']
+handler.group = true
 
 export default handler
