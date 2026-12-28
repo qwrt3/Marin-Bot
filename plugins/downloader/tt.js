@@ -4,6 +4,22 @@ import { getBuffer } from '../../lib/helpers/http.js'
 
 const sharp = createRequire(import.meta.url)('sharp')
 const maxFotos = 20
+
+const thumb3 = await sharp(await getBuffer('https://marin-api.cc.cd/api/tools/tourl/f/7041686a.jpeg'))
+  .resize(300, 300, { fit: 'cover' })
+  .jpeg({ quality: 90 })
+  .toBuffer()
+
+const fkontak2 = {
+  key: { participants: '0@s.whatsapp.net', remoteJid: 'status@broadcast', fromMe: false, id: 'DESCARGANDO' },
+  message: {
+    imageMessage: {
+      caption: '𝗧𝗜𝗞𝗧𝗢𝗞',
+      jpegThumbnail: thumb3
+    }
+  }
+}
+
 const newsletterContext = {
   forwardingScore: 999,
   isForwarded: true,
@@ -82,6 +98,10 @@ async function obtenerDeRender(url) {
   }
 }
 
+function fakeQuote(chat) {
+  return { ...fkontak2, key: { ...fkontak2.key, remoteJid: chat } }
+}
+
 async function mandarFotos(conn, m, fotos) {
   const lista = fotos.slice(0, maxFotos)
   const numero = (m.sender || '').split('@')[0].split(':')[0]
@@ -95,7 +115,7 @@ async function mandarFotos(conn, m, fotos) {
       } : {}),
       contextInfo: newsletterContext
     }
-    await conn.sendMessage(m.chat, payload, { quoted: m })
+    await conn.sendMessage(m.chat, payload, { quoted: fakeQuote(m.chat) })
   }
 }
 
