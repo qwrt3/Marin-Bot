@@ -41,7 +41,9 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
     m.react('🍂')
     
     const p = usedPrefix
-    const name = user?.name || m.pushName || await conn.getName(m.sender)
+    const senderJid = m.key?.participant || m.participant || m.sender
+    const senderNumber = senderJid?.split('@')[0] || ''
+    const name = user?.name || m.pushName || await conn.getName(senderJid)
     const platform = os.platform()
     const uptime = clockString(process.uptime() * 1000)
     const totalfeatures = Object.values(global.plugins || {}).filter(v => v.help && v.tags).length
@@ -80,7 +82,7 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
     const before = `
 「 ${botName} ㊎ 」
 
-🍄 ${ucapan()} @${m.sender.split('@')[0]}
+🍄 ${ucapan()} @${senderNumber}
 
   乂 \`U  S  E  R\`
   
@@ -129,7 +131,7 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
     ].join('\n')
     
     const text = _text.trim()
-    const mentions = [m.sender]
+    const mentions = senderJid && senderJid.endsWith('@s.whatsapp.net') ? [senderJid] : []
     
     // Usar la configuración del canal si está disponible; fallback evita
     // que el menú falle si el plugin se ejecuta en otro contexto.
@@ -152,7 +154,7 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
       key: { participants: '0@s.whatsapp.net', remoteJid: 'status@broadcast', fromMe: false, id: 'Halo' },
       message: {
         contactMessage: {
-          vcard: `BEGIN:VCARD\nVERSION:3.0\nN:${botName};Bot;;;\nFN:${botName.replace(/[^a-zA-Z0-9]/g, '')}\nTEL;waid=${m.sender.split('@')[0]}:${m.sender.split('@')[0]}\nEND:VCARD`
+          vcard: `BEGIN:VCARD\nVERSION:3.0\nN:${botName};Bot;;;\nFN:${botName.replace(/[^a-zA-Z0-9]/g, '')}\nTEL;waid=${senderNumber}:${senderNumber}\nEND:VCARD`
         }
       }
     };
