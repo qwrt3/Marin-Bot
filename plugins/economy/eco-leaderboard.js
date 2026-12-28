@@ -37,7 +37,7 @@ let handler = async (m, { conn }) => {
       return {
         top: i + 1,
         avatar,
-        tag: users[jid]?.name || tag(jid),
+        tag: tag(jid),
         score: total
       }
     }))
