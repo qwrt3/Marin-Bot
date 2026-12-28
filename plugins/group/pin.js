@@ -40,4 +40,7 @@ handler.group = true
 handler.admin = true
 handler.botAdmin = true
 
+handler.help = ["fijar [24h|7d|30d]","desfijar"]
+handler.tags = ["group"]
+
 export default handler
