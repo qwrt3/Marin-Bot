@@ -152,7 +152,7 @@ let handler = async (m, { conn, args }) => {
       contextInfo: newsletterContext
     }
 
-    await conn.sendMessage(m.chat, payload, { quoted: m })
+    await conn.sendMessage(m.chat, payload, { quoted: fakeQuote(m.chat) })
     return true
   } catch (e) {
     console.error('tiktok:', e.message)
