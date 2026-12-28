@@ -12,7 +12,7 @@ let handler = async (m, { conn, args }) => {
   try {
     templateUrl = new URL(input)
     if (!['http:', 'https:'].includes(templateUrl.protocol)) throw new Error()
-    if (!/(^|\\.)capcut\\.(com|net)$/i.test(templateUrl.hostname)) throw new Error()
+    if (!/(^|\.)capcut\.(com|net)$/i.test(templateUrl.hostname)) throw new Error()
   } catch {
     return m.reply('_El enlace no parece ser una URL válida de CapCut._')
   }
@@ -43,7 +43,7 @@ let handler = async (m, { conn, args }) => {
     const videoUrl = result.video_url || result.download_url || result.videoUrl
     const capcutUrl = result.template_url || result.templateUrl || templateUrl.href
     if (!videoUrl) {
-      return m.reply(`_Se encontró la plantilla, pero la API no devolvió el video de vista previa._\\n\\nPlantilla: ${capcutUrl}`)
+      return m.reply(`_Se encontró la plantilla, pero la API no devolvió el video de vista previa._\n\nPlantilla: ${capcutUrl}`)
     }
 
     const mediaResponse = await fetch(videoUrl, {
@@ -77,7 +77,7 @@ ${capcutUrl}`
     return true
   } catch (error) {
     console.error('CapCut download error:', error)
-    await m.reply(`_No se pudo descargar la plantilla de CapCut._\\n${error.message || global.messages?.error || ''}`)
+    await m.reply(`_No se pudo descargar la plantilla de CapCut._\n${error.message || global.messages?.error || ''}`)
     return false
   }
 }
