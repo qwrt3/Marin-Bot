@@ -39,4 +39,7 @@ handler.command = ['ia', 'ai', 'gemini', 'chatgpt', 'gpt', 'test']
 
 handler.registered = true
 
+handler.help = ["ia <pregunta>","gemini <pregunta>","chatgpt <pregunta>"]
+handler.tags = ["tool"]
+
 export default handler
