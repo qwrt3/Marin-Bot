@@ -41,15 +41,10 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
     m.react('🍂')
     
     const p = usedPrefix
-    const senderJid = m.key?.participant || m.participant || m.sender
-    let mentionJid = senderJid
-    if (senderJid?.endsWith('@lid')) {
-      try {
-        mentionJid = await conn.signalRepository?.lidMapping?.getPNForLID(senderJid) || senderJid
-      } catch {}
-    }
+    // m.sender identifica al usuario que ejecutó el comando.
+    const mentionJid = m.sender
     const senderNumber = mentionJid?.split('@')[0] || ''
-    const name = user?.name || m.pushName || await conn.getName(senderJid)
+    const name = user?.name || m.pushName || await conn.getName(m.sender)
     const platform = os.platform()
     const uptime = clockString(process.uptime() * 1000)
     const totalfeatures = Object.values(global.plugins || {}).filter(v => v.help && v.tags).length
