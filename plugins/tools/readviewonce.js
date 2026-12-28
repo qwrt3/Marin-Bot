@@ -37,11 +37,17 @@ function isObject(value) {
     !Buffer.isBuffer(value) && !(value instanceof Uint8Array)
 }
 
+function hasDownloadableMedia(media) {
+  return isObject(media) && Boolean(
+    media.url ||
+    media.directPath ||
+    media.mediaKey
+  )
+}
+
 function hasMediaData(media) {
   return isObject(media) && (
-    !!media.url ||
-    !!media.directPath ||
-    !!media.mediaKey ||
+    hasDownloadableMedia(media) ||
     !!media.fileSha256 ||
     !!media.fileEncSha256 ||
     media.viewOnce === true ||
@@ -55,10 +61,12 @@ function collectMedia(node, depth = 0, wrapped = false, output = []) {
   for (const type of MEDIA_TYPES) {
     const media = node[type]
     if (hasMediaData(media)) {
+      const hasDownload = hasDownloadableMedia(media)
       output.push({
         type,
         media,
         viewOnce: wrapped || media.viewOnce === true || media.isViewOnce === true,
+        hasDownload,
         hasUrl: !!media.url,
         hasDirectPath: !!media.directPath
       })
@@ -78,8 +86,8 @@ function collectMedia(node, depth = 0, wrapped = false, output = []) {
 
 function findViewOnce(node) {
   const candidates = collectMedia(node).filter(item => item.viewOnce)
-  // Prioriza el objeto que sí conserva los datos de descarga.
-  return candidates.find(item => item.hasUrl || item.hasDirectPath) ||
+  return candidates.find(item => item.hasDownload) ||
+    candidates.find(item => item.hasUrl || item.hasDirectPath) ||
     candidates[0] || null
 }
 
@@ -100,16 +108,29 @@ function pruneCache(cache) {
   }
 }
 
-function captureViewOnce(message, messageId, key) {
+function captureViewOnce(message, messageId, key, chatJid) {
   if (!messageId) return false
   const found = findViewOnce(message)
   if (!found) return false
 
   const cache = getCache()
-  cache.set(String(messageId), {
+  const id = String(messageId)
+  const existing = cache.get(id)
+
+  const incomingHasDownload = hasDownloadableMedia(found.media)
+  const existingHasDownload = existing && hasDownloadableMedia(existing.media)
+
+  // Never overwrite a cached entry that still has download keys with a stripped one.
+  if (existingHasDownload && !incomingHasDownload) return false
+
+  const mergedKey = key?.remoteJid || key?.id
+    ? { ...existing?.key, ...key }
+    : existing?.key || (chatJid ? { remoteJid: chatJid, id } : null)
+
+  cache.set(id, {
     ...found,
-    rawMessage: message,
-    key: key ? { ...key } : null,
+    rawMessage: incomingHasDownload ? message : (existing?.rawMessage || message),
+    key: mergedKey,
     savedAt: Date.now()
   })
   pruneCache(cache)
@@ -130,11 +151,13 @@ async function downloadViewOnce(conn, message, quoted) {
     ? 'video'
     : type.replace(/Message$/i, '').toLowerCase()
 
-  // Método principal: extraer el contenido y descargarlo como stream.
+  const key = message.key || quoted?.key || null
+  const source = message.rawMessage || quoted?.message || {
+    [message.type]: message.media
+  }
+
+  // Primary: stream download from the best candidate with url/directPath.
   try {
-    const source = message.rawMessage || quoted?.message || {
-      [message.type]: message.media
-    }
     const extracted = extractMessageContent(source)
     const candidates = [
       ...collectMedia(source),
@@ -144,6 +167,7 @@ async function downloadViewOnce(conn, message, quoted) {
       item.type === message.type && (item.hasUrl || item.hasDirectPath)
     ) || candidates.find(item => item.hasUrl || item.hasDirectPath) ||
       candidates.find(item => item.type === message.type) || candidates[0]
+
     const mediaType = candidate?.type || message.type
     const mediaMessage = candidate?.media || message.media
 
@@ -173,8 +197,8 @@ async function downloadViewOnce(conn, message, quoted) {
     console.error('[readviewonce] downloadContentFromMessage:', error?.stack || error)
   }
 
-  // Respaldo del adaptador propio del bot.
-  if (typeof conn?.downloadM === 'function') {
+  // Fallback 1: bot adapter downloadM.
+  if (typeof conn?.downloadM === 'function' && hasDownloadableMedia(message.media)) {
     try {
       const buffer = await conn.downloadM(
         message.media,
@@ -187,25 +211,27 @@ async function downloadViewOnce(conn, message, quoted) {
     }
   }
 
-  // Último respaldo: descargar el mensaje original completo.
+  // Fallback 2: full message download (only if we have a real key and media locator/keys).
   try {
-    const key = message.key || quoted?.key
+    if (!key?.remoteJid || !key?.id) {
+      throw new Error('Faltan remoteJid o id del mensaje original')
+    }
+    if (!hasDownloadableMedia(message.media)) {
+      throw new Error('El mensaje no conserva url, directPath ni mediaKey para reuploadRequest')
+    }
+
     const originalMessage = message.rawMessage
       ? { key, message: message.rawMessage }
       : quoted?.key && quoted?.message
         ? { key: quoted.key, message: quoted.message }
         : { key, message: { [message.type]: message.media } }
 
-    if (!key?.remoteJid || !key?.id) {
-      throw new Error('Faltan remoteJid o id del mensaje original')
-    }
-
     const buffer = await downloadMediaMessage(
       originalMessage,
       'buffer',
       {},
       {
-        logger,
+        logger: conn?.logger || logger,
         reuploadRequest: typeof conn?.updateMediaMessage === 'function'
           ? conn.updateMediaMessage.bind(conn)
           : undefined
@@ -216,6 +242,7 @@ async function downloadViewOnce(conn, message, quoted) {
     console.error('[readviewonce] downloadMediaMessage:', error?.stack || error)
   }
 
+  // Fallback 3: quoted.download if available.
   if (typeof quoted?.download === 'function') {
     try {
       const buffer = await quoted.download()
@@ -272,8 +299,22 @@ function buildViewOncePayload(message, buffer) {
 }
 
 async function before(m) {
-  // Captura el mensaje raw antes de que el normalizador quite el wrapper.
-  captureViewOnce(m?.message, m?.key?.id, m?.key)
+  const chatJid = m?.key?.remoteJid || m?.chat
+  captureViewOnce(m?.message, m?.key?.id, m?.key, chatJid)
+
+  const ctx = m?.msg?.contextInfo
+  if (ctx?.quotedMessage && ctx?.stanzaId) {
+    captureViewOnce(
+      ctx.quotedMessage,
+      ctx.stanzaId,
+      {
+        remoteJid: chatJid,
+        id: ctx.stanzaId,
+        participant: ctx.participant
+      },
+      chatJid
+    )
+  }
   return false
 }
 
@@ -287,11 +328,16 @@ const handler = async (m, { conn, isAdmin, isOwner }) => {
     return m.reply('Responde directamente a una foto, video o audio de visualización única.')
   }
 
-  const stanzaId = m.msg?.contextInfo?.stanzaId || quoted.key?.id
-  const rawQuoted = m.msg?.contextInfo?.quotedMessage
+  const ctx = m.msg?.contextInfo
+  const stanzaId = ctx?.stanzaId || quoted.key?.id
+  const rawQuoted = ctx?.quotedMessage
   const fromQuote = findViewOnce(rawQuoted)
   const cached = getViewOnce(stanzaId)
-  const revealed = cached || fromQuote
+
+  // Prefer cached entry when it has downloadable media; otherwise fall back to quoted.
+  const revealed = hasDownloadableMedia(cached?.media)
+    ? cached
+    : (hasDownloadableMedia(fromQuote?.media) ? fromQuote : (cached || fromQuote))
 
   if (!revealed) {
     return m.reply('No pude reconocer el mensaje como View Once. Responde al mensaje original, no a una captura o reenvío.')
@@ -299,9 +345,13 @@ const handler = async (m, { conn, isAdmin, isOwner }) => {
 
   const downloadData = {
     ...revealed,
-    remoteJid: quoted.key?.remoteJid || m.chat,
-    id: stanzaId,
-    participant: quoted.key?.participant
+    key: quoted.key?.remoteJid && quoted.key?.id
+      ? quoted.key
+      : (revealed.key || {
+          remoteJid: m.chat,
+          id: stanzaId,
+          participant: ctx?.participant || quoted.key?.participant
+        })
   }
 
   const buffer = await downloadViewOnce(conn, downloadData, quoted)
