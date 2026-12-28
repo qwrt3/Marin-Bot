@@ -1,6 +1,5 @@
 import { nombreDe, isBotJid } from '../../lib/simple.js'
 
-const maximo = 10
 const medallas = ['🥇', '🥈', '🥉']
 const TOP_API = 'https://marin-api.cc.cd/api/generate/canvafy/top?apiKey=marin-api'
 
@@ -18,16 +17,15 @@ let handler = async (m, { conn }) => {
     .map(jid => [jid, (users[jid].coins || 0) + (users[jid].bank || 0)])
     .filter(([, total]) => total > 0)
     .sort((a, b) => b[1] - a[1])
-    .slice(0, maximo)
 
   if (!ranking.length) return m.reply('_Nadie en este grupo tiene monedas todavía._')
 
-  const descripcion = ranking
   const nombreVisible = jid => nombreDe(conn, m, jid) || users[jid]?.name || 'Usuario'
-  const lineas = descripcion.map(([jid, total], i) =>
-    `- _${i + 1}. *${nombreVisible(jid)}* 💰 *${total}* monedas_ ${medallas[i] || ''}`
+  const lineas = ranking.map(([jid, total], i) =>
+    `- _${i + 1}. @${jid.split('@')[0]} — *${total}* monedas_ ${medallas[i] || ''}`
   )
-  const caption = `_TOP 10 más ricos del grupo 💰:_\n\n${lineas.join('\n')}`
+  const caption = `_TOP RICOS DEL GRUPO 💰:_\n\n${lineas.join('\n')}`
+  const mentions = ranking.map(([jid]) => jid)
 
   try {
     const topData = await Promise.all(ranking.slice(0, 3).map(async ([jid, total], i) => {
@@ -64,13 +62,13 @@ let handler = async (m, { conn }) => {
     return conn.sendMessage(m.chat, {
       image,
       caption,
-      mentions: ranking.map(([jid]) => jid)
+      mentions
     }, { quoted: m })
   } catch (e) {
     console.error('❌ ricos canvafy:', e.message)
     return conn.sendMessage(m.chat, {
       text: caption,
-      mentions: ranking.map(([jid]) => jid)
+      mentions
     }, { quoted: m })
   }
 }
