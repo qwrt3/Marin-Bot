@@ -1,49 +1,75 @@
 import { downloadContentFromMessage } from '@whiskeysockets/baileys'
 
+const WRAPPERS = [
+  'viewOnceMessage',
+  'viewOnceMessageV2',
+  'viewOnceMessageV2Extension',
+  'ephemeralMessage',
+  'documentWithCaptionMessage',
+  'deviceSentMessage'
+]
+
+function extraerMedia(message) {
+  let current = message
+  let esViewOnce = false
+  let profundidad = 0
+
+  while (current && typeof current === 'object' && profundidad++ < 10) {
+    const wrapper = WRAPPERS.find(key => current[key]?.message)
+
+    if (wrapper) {
+      if (wrapper.startsWith('viewOnceMessage')) esViewOnce = true
+      current = current[wrapper].message
+      continue
+    }
+
+    const type = Object.keys(current).find(key =>
+      key === 'imageMessage' || key === 'videoMessage'
+    )
+
+    if (type) {
+      const media = current[type]
+      // Algunas variantes de Baileys entregan el flag en el propio mediaMessage.
+      if (media?.viewOnce === true || media?.isViewOnce === true) esViewOnce = true
+      return { type, media, esViewOnce }
+    }
+
+    return null
+  }
+
+  return null
+}
+
 const handler = async (m, { conn }) => {
   if (!m.quoted) {
     return m.reply('Responde a un mensaje de visualización única.')
   }
 
-  // Conserva el mensaje original: smsg normaliza algunos contenedores de Baileys.
-  let quoted = m.msg?.contextInfo?.quotedMessage || m.quoted.message
-  let viewOnce = false
+  // En Baileys 7, normalizeMessageContent puede desenvolver el wrapper.
+  // Revisamos primero el quotedMessage original y después las variantes normalizadas.
+  const contextInfo = m.msg?.contextInfo
+  const candidates = [
+    contextInfo?.quotedMessage,
+    m.quoted.message,
+    m.quoted.msg ? { [m.quoted.mtype]: m.quoted.msg } : null
+  ].filter(Boolean)
 
-  while (quoted) {
-    const key = Object.keys(quoted).find(k =>
-      ['viewOnceMessage', 'viewOnceMessageV2', 'viewOnceMessageV2Extension'].includes(k)
-    )
-
-    if (key) {
-      viewOnce = true
-      quoted = quoted[key]?.message
-      continue
+  let found = null
+  for (const candidate of candidates) {
+    const result = extraerMedia(candidate)
+    if (result?.esViewOnce) {
+      found = result
+      break
     }
-
-    const ephemeral = quoted.ephemeralMessage
-    if (ephemeral?.message) {
-      quoted = ephemeral.message
-      continue
-    }
-
-    break
   }
 
-  if (!viewOnce) {
-    return m.reply('Ese mensaje no es de visualización única.')
-  }
-
-  const type = quoted && Object.keys(quoted).find(k =>
-    k === 'imageMessage' || k === 'videoMessage'
-  )
-
-  if (!type) {
-    return m.reply('El mensaje de visualización única no contiene una imagen ni un video compatible.')
+  if (!found) {
+    return m.reply('No pude identificar el contenido como visualización única. Responde directamente a la foto o video original.')
   }
 
   try {
-    const mediaType = type === 'imageMessage' ? 'image' : 'video'
-    const stream = await downloadContentFromMessage(quoted[type], mediaType)
+    const mediaType = found.type === 'imageMessage' ? 'image' : 'video'
+    const stream = await downloadContentFromMessage(found.media, mediaType)
     const chunks = []
 
     for await (const chunk of stream) chunks.push(chunk)
@@ -51,18 +77,18 @@ const handler = async (m, { conn }) => {
     const buffer = Buffer.concat(chunks)
     if (!buffer.length) throw new Error('El archivo descargado está vacío.')
 
-    const isVideo = mediaType === 'video'
-    const media = isVideo ? { video: buffer } : { image: buffer }
-    const caption = quoted[type].caption || ''
+    const media = mediaType === 'image'
+      ? { image: buffer }
+      : { video: buffer }
 
     return conn.sendMessage(
       m.chat,
-      { ...media, caption },
+      { ...media, caption: found.media.caption || '' },
       { quoted: m }
     )
   } catch (error) {
     console.error('[readviewonce]:', error)
-    return m.reply('No pude recuperar ese archivo. Puede que haya expirado o que WhatsApp no permita descargarlo.')
+    return m.reply('No pude descargar ese archivo. Puede haber expirado o WhatsApp no permite recuperarlo.')
   }
 }
 
