@@ -11,20 +11,21 @@ const tags = {
   sticker: 'STICKERS ❄️',
   bs: 'BUSCADORES 🔍',
   eco: 'ECONOMÍA 🌱',
-  host: 'BOXMINE ℹ️',
   socket: 'SOCKET 🌸',
   tool: 'TOOLS 🔨'
 }
 
 const categoryAliases = {
   info: 'main',
+  host: 'main',
+  boxmine: 'main',
   infobot: 'main',
   api: 'main',
   tools: 'tool',
   utilities: 'tool'
 }
 
-const categoryOrder = ['main', 'dl', 'sticker', 'bs', 'eco', 'host', 'socket', 'tool']
+const categoryOrder = ['main', 'dl', 'sticker', 'bs', 'eco', 'socket', 'tool']
 
 
 function ucapan() {
