@@ -1,6 +1,8 @@
 import { resetDatabase } from '../../lib/database.js'
 
 let handler = async (m, { args, usedPrefix, command }) => {
+  if (!m.isOwner) return m.reply(global.messages.owner)
+
   if ((args[0] || '').toLowerCase() !== 'confirmar') {
     return m.reply([
       '- _Esto borra *toda* la memoria del bot: usuarios, registros, monedas, niveles, advertencias y la configuración de cada grupo._ ⚠️',
