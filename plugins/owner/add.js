@@ -90,13 +90,16 @@ let handler = async (m, { args, usedPrefix, command, chat, conn }) => {
 
   if (nombreTipo === 'xp') {
     let lineas
+    let resultadoNivel = null
+    let nivelAntes = user.level
     if (sumar && !chat.autolevelup) {
       user.exp += cantidad
       lineas = [`- _Se agregaron *${cantidad}* XP._ ✨`]
       if (user.exp >= getNeedExp(user.level)) lineas.push(`- _El autolevelup está desactivado, usa *${p}levelup* para subir de nivel._ ⚡`)
     } else if (sumar) {
-      const nivelAntes = user.level
+      nivelAntes = user.level
       const subio = addExp(user, cantidad)
+      resultadoNivel = subio
       lineas = [`- _Se agregaron *${cantidad}* XP._ ✨`]
       if (subio) {
         lineas.push(`- _Subió del nivel *${nivelAntes}* al *${user.level}*._ 🔥`)
@@ -111,7 +114,7 @@ let handler = async (m, { args, usedPrefix, command, chat, conn }) => {
     }
     lineas.push(`- _${quien}: nivel *${user.level}*, *${user.exp}/${getNeedExp(user.level)}* XP._`)
     const texto = lineas.join('\n')
-    if (sumar && typeof subio !== 'undefined' && subio) {
+    if (sumar && resultadoNivel) {
       return enviarImagenXP(conn, m, jid, user, texto, nivelAntes)
     }
     return m.reply(texto, { mentions: [jid] })
