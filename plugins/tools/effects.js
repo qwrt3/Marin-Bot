@@ -199,4 +199,7 @@ handler.before = m => {
   if (!m.fromMe && esImagen(m)) guardarReciente(m)
 }
 
+handler.help = [...Object.keys(efectosFoto), ...Object.keys(aliasFoto), ...Object.keys(efectosTexto), ...Object.keys(aliasTexto), 'kiss', 'gay']
+handler.tags = ['tool']
+
 export default handler
