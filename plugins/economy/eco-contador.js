@@ -86,4 +86,7 @@ handler.before = async function (m) {
 handler.command = /^(count|mensajes|messages|msgcount)$/i
 
 
+handler.help = ["count <@usuario>"]
+handler.tags = ["eco"]
+
 export default handler
