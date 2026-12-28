@@ -41,4 +41,7 @@ handler.group = true
 handler.admin = true
 handler.botAdmin = true
 
+handler.help = ["del","hidetag <texto>","tagall <texto>","resetlink"]
+handler.tags = ["group"]
+
 export default handler
