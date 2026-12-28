@@ -43,4 +43,7 @@ handler.group = true
 handler.admin = true
 handler.botAdmin = true
 
+handler.help = ["ruletarusa","rs","kickrandom"]
+handler.tags = ["group"]
+
 export default handler
