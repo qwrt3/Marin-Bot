@@ -17,4 +17,7 @@ handler.registered = false
 handler.group = true
 handler.admin = true
 
+handler.help = ["setwelcome <mensaje>","setbye <mensaje>"]
+handler.tags = ["group"]
+
 export default handler
