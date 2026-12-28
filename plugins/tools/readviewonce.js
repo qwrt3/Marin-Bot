@@ -1,5 +1,6 @@
 import {
   captureViewOnce,
+  detectViewOnce,
   getViewOnce,
   downloadViewOnce,
   buildViewOncePayload
@@ -26,9 +27,7 @@ const handler = async (m, { conn, isAdmin, isOwner }) => {
 
   // Primero se intenta reconocer el wrapper original; la caché cubre
   // los casos en los que Baileys ya normalizó el mensaje citado.
-  const fromQuote = captureViewOnce(rawQuoted, '__readviewonce_probe__')
-    ? getViewOnce('__readviewonce_probe__')
-    : null
+  const fromQuote = detectViewOnce(rawQuoted)
 
   const cached = getViewOnce(stanzaId)
   const revealed = fromQuote || cached
