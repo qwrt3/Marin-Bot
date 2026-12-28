@@ -91,4 +91,7 @@ let handler = async (m, { args }) => {
 handler.command = ['actividad']
 handler.owner = true
 
+handler.help = ["actividad [hoy|semana|mes]","actividad global"]
+handler.tags = ["main"]
+
 export default handler
