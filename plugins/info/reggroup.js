@@ -71,4 +71,7 @@ let handler = async (m, { conn }) => {
 handler.command = ['reggrupos', 'usuariosgrupos']
 handler.owner = true
 
+handler.help = ["reggrupos","usuariosgrupos"]
+handler.tags = ["main"]
+
 export default handler
