@@ -20,12 +20,13 @@ let handler = async (m, { conn }) => {
 
   if (!ranking.length) return m.reply('_Nadie en este grupo tiene monedas todavía._')
 
+  const top10 = ranking.slice(0, 10)
   const nombreVisible = jid => nombreDe(conn, m, jid) || users[jid]?.name || 'Usuario'
-  const lineas = ranking.map(([jid, total], i) =>
+  const lineas = top10.map(([jid, total], i) =>
     `- _${i + 1}. @${jid.split('@')[0]} — *${total}* monedas_ ${medallas[i] || ''}`
   )
   const caption = `_TOP RICOS DEL GRUPO 💰:_\n\n${lineas.join('\n')}`
-  const mentions = ranking.map(([jid]) => jid)
+  const mentions = top10.map(([jid]) => jid)
 
   try {
     const topData = await Promise.all(ranking.slice(0, 3).map(async ([jid, total], i) => {
