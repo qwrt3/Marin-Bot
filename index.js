@@ -23,6 +23,7 @@ import welcomeEvent from './lib/events/welcome.js'
 import { detectParticipants, detectGroup, detectStub } from './lib/events/detect.js'
 import { antideleteEvent } from './lib/events/antidelete.js'
 import { restoreAllSubs } from './lib/subbot.js'
+import { sendAlbumMessage } from './lib/helpers/media.js'
 
 // ==================== BANNER ====================
 const coloresBanner = ['#FCD116', '#2F6FDE', '#CE1126']
@@ -133,6 +134,8 @@ async function startBot() {
     syncFullHistory: false,
     generateHighQualityLinkPreview: true
   })
+
+  sock.sendAlbumMessage = (chat, medias, options = {}) => sendAlbumMessage(sock, chat, medias, options)
 
   global.client = sock
   let pairingRequested = false
