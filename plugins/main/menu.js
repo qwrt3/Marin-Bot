@@ -132,17 +132,17 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
 
         if (!commands.length) return ''
 
-        return header.replace(/%category/g, categoryLabels[tag]) + '\\n' + [
+        return header.replace(/%category/g, categoryLabels[tag]) + '\n' + [
           ...commands.map(item => body
             .replace(/%cmd/g, item.prefix ? item.command : p + item.command)
             .replace(/%isdiamond/g, item.diamond ? '💎' : '')
             .replace(/%isPremium/g, item.premium ? '🪙' : '')
             .trim()),
           footer
-        ].join('\\n')
+        ].join('\n')
       }).filter(Boolean),
       after
-    ].join('\\n')
+    ].join('\n')
     
     const text = _text.trim()
     const mentions = mentionJid ? [mentionJid] : []
