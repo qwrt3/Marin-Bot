@@ -1,4 +1,7 @@
-import { downloadContentFromMessage } from '@whiskeysockets/baileys'
+import { downloadMediaMessage } from '@whiskeysockets/baileys'
+import pino from 'pino'
+
+const logger = pino({ level: 'silent' })
 
 const WRAPPERS = [
   'viewOnceMessage',
@@ -9,12 +12,20 @@ const WRAPPERS = [
   'deviceSentMessage'
 ]
 
-function extraerMedia(message) {
+const MEDIA_TYPES = [
+  'imageMessage',
+  'videoMessage',
+  'audioMessage',
+  'documentMessage',
+  'stickerMessage'
+]
+
+function extraerContenido(message) {
   let current = message
   let esViewOnce = false
   let profundidad = 0
 
-  while (current && typeof current === 'object' && profundidad++ < 10) {
+  while (current && typeof current === 'object' && profundidad++ < 12) {
     const wrapper = WRAPPERS.find(key => current[key]?.message)
 
     if (wrapper) {
@@ -23,44 +34,51 @@ function extraerMedia(message) {
       continue
     }
 
-    const type = Object.keys(current).find(key =>
-      key === 'imageMessage' || key === 'videoMessage'
-    )
+    const type = MEDIA_TYPES.find(key => current[key])
+    if (!type) return null
 
-    if (type) {
-      const media = current[type]
-      if (media?.viewOnce === true || media?.isViewOnce === true) esViewOnce = true
-      return { type, media, esViewOnce }
+    const media = current[type]
+    if (media?.viewOnce === true || media?.isViewOnce === true) {
+      esViewOnce = true
     }
 
-    return null
+    return { message: current, type, media, esViewOnce }
   }
 
   return null
 }
 
-async function descargarStream(media, tipo) {
-  const stream = await downloadContentFromMessage(media, tipo)
-  const chunks = []
-  for await (const chunk of stream) chunks.push(chunk)
-  return Buffer.concat(chunks)
+async function descargar(message, conn) {
+  return downloadMediaMessage(
+    message,
+    'buffer',
+    {},
+    {
+      logger,
+      reuploadRequest: conn.updateMediaMessage?.bind(conn)
+    }
+  )
 }
 
 const handler = async (m, { conn }) => {
-  if (!m.quoted) {
-    return m.reply('Responde a un mensaje de visualización única.')
+  const quoted = m.quoted
+
+  if (!quoted) {
+    return m.reply('Responde directamente a una foto, video o audio de visualización única.')
   }
 
-  const contextInfo = m.msg?.contextInfo
+  // El mensaje original conserva los wrappers que smsg puede desenvolver al normalizarlo.
+  const rawQuoted = m.msg?.contextInfo?.quotedMessage
   const candidates = [
-    contextInfo?.quotedMessage,
-    m.quoted.message,
-    m.quoted.msg ? { [m.quoted.mtype]: m.quoted.msg } : null
+    rawQuoted,
+    quoted.message,
+    quoted.msg ? { [quoted.mtype]: quoted.msg } : null
   ].filter(Boolean)
 
   let found = null
+
   for (const candidate of candidates) {
-    const result = extraerMedia(candidate)
+    const result = extraerContenido(candidate)
     if (result?.esViewOnce) {
       found = result
       break
@@ -68,56 +86,84 @@ const handler = async (m, { conn }) => {
   }
 
   if (!found) {
-    return m.reply('No pude reconocer el formato de ese mensaje. Responde directamente a la foto o video original.')
+    return m.reply('No pude identificar ese mensaje como contenido de visualización única. Responde al mensaje original, no a un reenvío.')
   }
 
-  const mediaType = found.type === 'imageMessage' ? 'image' : 'video'
-  let buffer
-  let streamError
+  const downloadMessage = {
+    key: quoted.key,
+    message: found.message
+  }
 
-  // Método directo para Baileys 7.
+  let buffer = null
+  let downloadError = null
+
   try {
-    buffer = await descargarStream(found.media, mediaType)
+    buffer = await descargar(downloadMessage, conn)
   } catch (error) {
-    streamError = error
-    console.error('[readviewonce] downloadContentFromMessage:', error?.stack || error)
+    downloadError = error
+    console.error('[readviewonce] downloadMediaMessage:', error?.stack || error)
   }
 
-  // Respaldo con el descargador que ya utiliza el adaptador smsg del bot.
-  if (!buffer?.length && typeof m.quoted.download === 'function') {
+  // Respaldo con el método de descarga que expone el adaptador del bot.
+  if (!buffer?.length && typeof quoted.download === 'function') {
     try {
-      buffer = await m.quoted.download()
+      buffer = await quoted.download()
     } catch (error) {
+      downloadError = error
       console.error('[readviewonce] quoted.download:', error?.stack || error)
     }
   }
 
   if (!buffer?.length) {
-    console.error('[readviewonce] No se obtuvo contenido multimedia.', {
-      tipo: mediaType,
-      id: m.quoted.key?.id,
-      error: streamError?.message
+    console.error('[readviewonce] Descarga no disponible:', {
+      type: found.type,
+      messageId: quoted.key?.id,
+      error: downloadError?.message || 'No se recibió contenido'
     })
-    return m.reply('Baileys no pudo descifrar el archivo. Reenvía el mensaje de visualización única y vuelve a responderlo.')
+
+    return m.reply('WhatsApp/Baileys no entregó el archivo multimedia. Puede haber llegado como no disponible, haber expirado o no estar accesible desde este dispositivo vinculado.')
   }
 
-  try {
-    const media = mediaType === 'image'
-      ? { image: buffer }
-      : { video: buffer }
+  const mime = found.media?.mimetype || quoted.mimetype || 'application/octet-stream'
+  const caption = found.media?.caption || ''
 
-    return await conn.sendMessage(
-      m.chat,
-      { ...media, caption: found.media.caption || '' },
-      { quoted: m }
-    )
+  try {
+    let payload
+
+    switch (found.type) {
+      case 'imageMessage':
+        payload = { image: buffer, caption }
+        break
+      case 'videoMessage':
+        payload = { video: buffer, caption, mimetype: mime }
+        break
+      case 'audioMessage':
+        payload = {
+          audio: buffer,
+          mimetype: mime,
+          ptt: Boolean(found.media?.ptt)
+        }
+        break
+      case 'stickerMessage':
+        payload = { sticker: buffer }
+        break
+      default:
+        payload = {
+          document: buffer,
+          mimetype: mime,
+          fileName: found.media?.fileName || `viewonce_${Date.now()}`
+        }
+        break
+    }
+
+    return await conn.sendMessage(m.chat, payload, { quoted: m })
   } catch (error) {
-    console.error('[readviewonce] Error enviando el archivo:', error?.stack || error)
-    return m.reply('El archivo se descargó, pero WhatsApp no permitió enviarlo.')
+    console.error('[readviewonce] Error al reenviar:', error?.stack || error)
+    return m.reply('El archivo se descargó, pero no se pudo reenviar.')
   }
 }
 
-handler.command = ['readviewonce', 'read', 'ver', 'readvo']
+handler.command = ['readviewonce', 'read', 'ver', 'readvo', 'reveal', 'viewonce']
 handler.help = ['readvo']
 handler.tags = ['tool']
 handler.registered = true
