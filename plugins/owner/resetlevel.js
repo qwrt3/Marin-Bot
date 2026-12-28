@@ -1,24 +1,43 @@
 import { getTarget, tag } from '../../lib/simple.js'
 import { initUser } from '../../lib/database.js'
-import { getRole } from '../../lib/level.js'
+import { getNeedExp, getRole } from '../../lib/level.js'
 
-let handler = async (m, { text }) => {
+let handler = async (m, { text, args }) => {
   const jid = m.pn(getTarget(m, text)) || m.sender
   const user = initUser(jid)
+  const cantidad = Number((args || []).find(arg => /^\\d+$/.test(arg)))
 
-  user.exp = 0
-  user.level = 1
-  user.role = getRole(1)
+  if (!Number.isSafeInteger(cantidad) || cantidad < 1) {
+    return m.reply('Indica cuántos niveles quieres bajar. Ejemplo: .resetlevel 3')
+  }
+
+  const nivelAnterior = user.level || 1
+  const nivelesBajados = Math.min(cantidad, Math.max(0, nivelAnterior - 1))
+
+  if (!nivelesBajados) {
+    return m.reply(`@\${jid.split('@')[0]} ya está en el nivel mínimo (1). No se puede bajar más.`, { mentions: [jid] })
+  }
+
+  const rolAnterior = user.role || getRole(nivelAnterior)
+  const nivelNuevo = nivelAnterior - nivelesBajados
+  let xpEliminada = 0
+
+  for (let nivel = nivelNuevo; nivel < nivelAnterior; nivel++) {
+    xpEliminada += getNeedExp(nivel)
+  }
+
+  user.level = nivelNuevo
+  user.role = getRole(nivelNuevo)
 
   return m.reply(
-    `- _Se reinició el progreso de nivel de *${tag(jid)}*._\n- _Nivel: *1*._\n- _XP: *0*._\n- _Rol: *${user.role}*._\n- _Sus monedas, diamantes y registro se conservaron._`,
+    `- _Se bajaron *\${nivelesBajados}* niveles a *@\${jid.split('@')[0]}*._\n- _Nivel: *\${nivelAnterior}* → *\${nivelNuevo}*._\n- _XP histórica descontada: *\${xpEliminada}*._\n- _XP actual conservada: *\${user.exp || 0}*._\n- _Rango: *\${rolAnterior}* → *\${user.role}*._`,
     { mentions: [jid] }
   )
 }
 
 handler.command = ['resetlevel', 'resetnivel']
 handler.owner = true
-handler.help = ['resetlevel [@usuario]']
+handler.help = ['resetlevel <niveles> [@usuario]']
 handler.tags = ['owner']
 handler.exp = 0
 
