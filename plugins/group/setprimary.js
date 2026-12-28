@@ -49,4 +49,7 @@ handler.command = ['setprimary']
 handler.group = true
 handler.owner = true
 
+handler.help = ["setprimary @bot","setprimary status","setprimary off"]
+handler.tags = ["group"]
+
 export default handler
