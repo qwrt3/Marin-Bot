@@ -32,4 +32,7 @@ let handler = async (m, { conn, command }) => {
 
 handler.command = ['meme', 'momo', 'cristiano', 'ronaldo', 'cr7', 'messi']
 
+handler.help = ["meme","momo","cristiano","ronaldo","cr7","messi"]
+handler.tags = ["main"]
+
 export default handler
