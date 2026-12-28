@@ -114,4 +114,7 @@ let handler = async (m, { conn, text, user }) => {
 }
 
 handler.command = ['stickers', 'stickerpack', 'buscarsticker', 'buscarstickers']
+handler.help = ["stickers <búsqueda>","stickerpack <búsqueda>"]
+handler.tags = ["sticker"]
+
 export default handler
