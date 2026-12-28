@@ -81,11 +81,11 @@ let handler = async (m, { conn, text, args, usedPrefix, command }) => {
       await m.reply(`_No encontré imágenes para *${busqueda}*._`)
       return false
     }
-    if (medias.length === 1) {
-      await conn.sendMessage(m.chat, { image: { url: medias[0].url }, caption: medias[0].caption }, { quoted: m })
-    } else {
+    for (let index = 0; index < medias.length; index++) {
+      const media = medias[index]
       await conn.sendMessage(m.chat, {
-        albumMessage: medias.map((media, index) => ({ image: { url: media.url }, ...(index === 0 && media.caption ? { caption: media.caption } : {}) }))
+        image: { url: media.url },
+        ...(index === 0 && media.caption ? { caption: media.caption } : {})
       }, { quoted: m })
     }
   } catch (e) {
