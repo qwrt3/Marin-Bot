@@ -105,5 +105,8 @@ handler.before = async function (m, { chat }) {
   user.total += 1
 }
 
+handler.help = ["topcomandos","topcmd"]
+handler.tags = ["main"]
+
 export default handler
   
