@@ -84,4 +84,7 @@ handler.owner = true
 handler.allowPrivate = true
 handler.exp = 0
 
+handler.help = ["add","remove","addmonedas","adddiamantes","addxp","quitarmonedas","quitardiamantes","quitarxp"]
+handler.tags = ["owner"]
+
 export default handler
