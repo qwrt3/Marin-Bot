@@ -52,4 +52,7 @@ const handler = async (m, { conn, text, usedPrefix, command }) => {
 };
 
 handler.command = /^(stickerly|buscarsticker|searchsticker)$/i;
+handler.help = ["stickerly <búsqueda>","searchsticker <búsqueda>"]
+handler.tags = ["sticker"]
+
 export default handler;
