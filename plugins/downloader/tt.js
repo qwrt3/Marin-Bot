@@ -97,21 +97,20 @@ async function obtenerDeRender(url) {
   }
 }
 
-function fakeQuote(chat) {
-  return { ...fkontak2, key: { ...fkontak2.key, remoteJid: chat } }
-}
-
 async function mandarFotos(conn, m, fotos) {
   const lista = fotos.slice(0, maxFotos)
-  for (const link of lista) {
-    const imagen = await sharp(await getBuffer(link)).jpeg({ quality: 92 }).toBuffer()
-    const payload = { image: imagen, contextInfo: newsletterContext }
-    try {
-      await conn.sendMessage(m.chat, payload, { quoted: fakeQuote(m.chat) })
-    } catch (error) {
-      console.error('TikTok: error con mensaje citado falso, usando mensaje original:', error.message)
-      await conn.sendMessage(m.chat, payload, { quoted: m })
+  const numero = (m.sender || '').split('@')[0].split(':')[0]
+  for (let i = 0; i < lista.length; i++) {
+    const imagen = await sharp(await getBuffer(lista[i])).jpeg({ quality: 92 }).toBuffer()
+    const payload = {
+      image: imagen,
+      ...(i === 0 && numero ? {
+        caption: `Video/fotos descargados para @${numero}`,
+        mentions: [m.sender]
+      } : {}),
+      contextInfo: newsletterContext
     }
+    await conn.sendMessage(m.chat, payload, { quoted: m })
   }
 }
 
@@ -143,19 +142,20 @@ let handler = async (m, { conn, args }) => {
     const targetUrl = data.media?.hd || data.media?.no_watermark
     if (!targetUrl) throw new Error('No se encontró el enlace del video')
     const buffer = await descargarVideoDirecto(targetUrl)
+    const numero = (m.sender || '').split('@')[0].split(':')[0]
+    const caption = [
+      data.title ? `🎄 *${data.title}* 🎁 Feliz Navidad ❄️` : '',
+      numero ? `Descargado para @${numero}` : ''
+    ].filter(Boolean).join('\n')
     const payload = {
       video: buffer,
       mimetype: 'video/mp4',
-      caption: data.title ? `🎄 *${data.title}* 🎁 Feliz Navidad ❄️` : '',
+      caption,
+      ...(m.sender ? { mentions: [m.sender] } : {}),
       contextInfo: newsletterContext
     }
 
-    try {
-      await conn.sendMessage(m.chat, payload, { quoted: fakeQuote(m.chat) })
-    } catch (error) {
-      console.error('TikTok: error con mensaje citado falso, usando mensaje original:', error.message)
-      await conn.sendMessage(m.chat, payload, { quoted: m })
-    }
+    await conn.sendMessage(m.chat, payload, { quoted: m })
     return true
   } catch (e) {
     console.error('tiktok:', e.message)
