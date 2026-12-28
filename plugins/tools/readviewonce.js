@@ -8,7 +8,7 @@ import {
 
 async function before(m) {
   // m.message conserva el mensaje original recibido por Baileys.
-  captureViewOnce(m?.message, m?.key?.id)
+  captureViewOnce(m?.message, m?.key?.id, m?.key)
   return false
 }
 
@@ -30,7 +30,7 @@ const handler = async (m, { conn, isAdmin, isOwner }) => {
   const fromQuote = detectViewOnce(rawQuoted)
 
   const cached = getViewOnce(stanzaId)
-  const revealed = fromQuote || cached
+  const revealed = cached || fromQuote
 
   if (!revealed) {
     return m.reply('No pude reconocer el mensaje como View Once. Responde al mensaje original, no a una captura o reenvío.')
