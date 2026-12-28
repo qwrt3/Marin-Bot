@@ -1,4 +1,4 @@
-import { tag, isBotJid } from '../../lib/simple.js'
+import { nombreDe, isBotJid } from '../../lib/simple.js'
 
 const maximo = 10
 const medallas = ['🥇', '🥈', '🥉']
@@ -23,8 +23,9 @@ let handler = async (m, { conn }) => {
   if (!ranking.length) return m.reply('_Nadie en este grupo tiene monedas todavía._')
 
   const descripcion = ranking
+  const nombreVisible = jid => nombreDe(conn, m, jid) || users[jid]?.name || 'Usuario'
   const lineas = descripcion.map(([jid, total], i) =>
-    `- _${i + 1}. *${tag(jid)}* 💰 *${total}* monedas_ ${medallas[i] || ''}`
+    `- _${i + 1}. *${nombreVisible(jid)}* 💰 *${total}* monedas_ ${medallas[i] || ''}`
   )
   const caption = `_TOP 10 más ricos del grupo 💰:_\n\n${lineas.join('\n')}`
 
@@ -37,7 +38,7 @@ let handler = async (m, { conn }) => {
       return {
         top: i + 1,
         avatar,
-        tag: tag(jid),
+        tag: nombreVisible(jid),
         score: total
       }
     }))
