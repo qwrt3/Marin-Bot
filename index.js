@@ -74,7 +74,7 @@ process.on('unhandledRejection', e => console.error(chalk.red('❌ unhandledReje
 process.on('uncaughtException', e => console.error(chalk.red('❌ uncaughtException:'), e))
 
 // ==================== CARGAR DB + PLUGINS ====================
-loadDatabase()
+await loadDatabase()
 await loadPlugins()
 
 // ==================== SELECCIÓN DE MÉTODO ====================
