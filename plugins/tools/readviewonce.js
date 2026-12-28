@@ -29,7 +29,6 @@ function extraerMedia(message) {
 
     if (type) {
       const media = current[type]
-      // Algunas variantes de Baileys entregan el flag en el propio mediaMessage.
       if (media?.viewOnce === true || media?.isViewOnce === true) esViewOnce = true
       return { type, media, esViewOnce }
     }
@@ -40,13 +39,18 @@ function extraerMedia(message) {
   return null
 }
 
+async function descargarStream(media, tipo) {
+  const stream = await downloadContentFromMessage(media, tipo)
+  const chunks = []
+  for await (const chunk of stream) chunks.push(chunk)
+  return Buffer.concat(chunks)
+}
+
 const handler = async (m, { conn }) => {
   if (!m.quoted) {
     return m.reply('Responde a un mensaje de visualización única.')
   }
 
-  // En Baileys 7, normalizeMessageContent puede desenvolver el wrapper.
-  // Revisamos primero el quotedMessage original y después las variantes normalizadas.
   const contextInfo = m.msg?.contextInfo
   const candidates = [
     contextInfo?.quotedMessage,
@@ -64,31 +68,52 @@ const handler = async (m, { conn }) => {
   }
 
   if (!found) {
-    return m.reply('No pude identificar el contenido como visualización única. Responde directamente a la foto o video original.')
+    return m.reply('No pude reconocer el formato de ese mensaje. Responde directamente a la foto o video original.')
+  }
+
+  const mediaType = found.type === 'imageMessage' ? 'image' : 'video'
+  let buffer
+  let streamError
+
+  // Método directo para Baileys 7.
+  try {
+    buffer = await descargarStream(found.media, mediaType)
+  } catch (error) {
+    streamError = error
+    console.error('[readviewonce] downloadContentFromMessage:', error?.stack || error)
+  }
+
+  // Respaldo con el descargador que ya utiliza el adaptador smsg del bot.
+  if (!buffer?.length && typeof m.quoted.download === 'function') {
+    try {
+      buffer = await m.quoted.download()
+    } catch (error) {
+      console.error('[readviewonce] quoted.download:', error?.stack || error)
+    }
+  }
+
+  if (!buffer?.length) {
+    console.error('[readviewonce] No se obtuvo contenido multimedia.', {
+      tipo: mediaType,
+      id: m.quoted.key?.id,
+      error: streamError?.message
+    })
+    return m.reply('Baileys no pudo descifrar el archivo. Reenvía el mensaje de visualización única y vuelve a responderlo.')
   }
 
   try {
-    const mediaType = found.type === 'imageMessage' ? 'image' : 'video'
-    const stream = await downloadContentFromMessage(found.media, mediaType)
-    const chunks = []
-
-    for await (const chunk of stream) chunks.push(chunk)
-
-    const buffer = Buffer.concat(chunks)
-    if (!buffer.length) throw new Error('El archivo descargado está vacío.')
-
     const media = mediaType === 'image'
       ? { image: buffer }
       : { video: buffer }
 
-    return conn.sendMessage(
+    return await conn.sendMessage(
       m.chat,
       { ...media, caption: found.media.caption || '' },
       { quoted: m }
     )
   } catch (error) {
-    console.error('[readviewonce]:', error)
-    return m.reply('No pude descargar ese archivo. Puede haber expirado o WhatsApp no permite recuperarlo.')
+    console.error('[readviewonce] Error enviando el archivo:', error?.stack || error)
+    return m.reply('El archivo se descargó, pero WhatsApp no permitió enviarlo.')
   }
 }
 
