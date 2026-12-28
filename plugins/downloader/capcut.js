@@ -35,18 +35,30 @@ let handler = async (m, { conn, args }) => {
     })
     const data = await response.json().catch(() => ({}))
     const result = data?.result || data?.data || {}
+    const template = result?.data || result
 
     if (!response.ok || data?.status !== true) {
-      throw new Error(data?.message || data?.error || (typeof data?.result === 'string' ? data.result : null) || `CapCut API respondió HTTP ${response.status}`)
+      throw new Error(data?.message || data?.error || result?.message || (typeof data?.result === 'string' ? data.result : null) || `CapCut API respondió HTTP ${response.status}`)
     }
 
-    const videoUrl = result.video_url || result.download_url || result.videoUrl
-    const capcutUrl = result.template_url || result.templateUrl || templateUrl.href
+    const media = Array.isArray(template?.mediaUrls)
+      ? template.mediaUrls.find(item => item?.type === 'video' && item?.url) || template.mediaUrls.find(item => item?.url)
+      : null
+    const videoUrl = media?.url || template.video_url || template.download_url || template.videoUrl || result.video_url || result.download_url || result.videoUrl
+    const capcutUrl = template.orignalUrl || template.originalUrl || template.template_url || template.templateUrl || result.template_url || result.templateUrl || templateUrl.href
     if (!videoUrl) {
       return m.reply(`_Se encontró la plantilla, pero la API no devolvió el video de vista previa._\n\nPlantilla: ${capcutUrl}`)
     }
 
-    const mediaResponse = await fetch(videoUrl, {
+    let validVideoUrl
+    try {
+      validVideoUrl = new URL(videoUrl)
+      if (!['http:', 'https:'].includes(validVideoUrl.protocol)) throw new Error()
+    } catch {
+      throw new Error('La API devolvió un enlace de video no válido')
+    }
+
+    const mediaResponse = await fetch(validVideoUrl, {
       headers: { accept: 'video/mp4, video/*, application/octet-stream, */*' },
       signal: AbortSignal.timeout(180000)
     })
@@ -55,8 +67,8 @@ let handler = async (m, { conn, args }) => {
     const video = Buffer.from(await mediaResponse.arrayBuffer())
     if (!video.length) throw new Error('El video recibido está vacío')
 
-    const title = result.title || result.full_title || result.short_title || 'Plantilla CapCut'
-    const author = result.author_name || result.author || 'Desconocido'
+    const title = template.title || template.full_title || template.short_title || result.title || 'Plantilla CapCut'
+    const author = template.author_name || template.author || result.author_name || result.author || 'Desconocido'
     const caption = `*𝗖𝗔𝗣𝗖𝗨𝗧 𝗧𝗘𝗠𝗣𝗟𝗔𝗧𝗘*
 
 » ${title}
