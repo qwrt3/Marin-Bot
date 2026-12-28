@@ -141,11 +141,16 @@ let handler = async (m, { conn, text, command, usedPrefix, user }) => {
     }
 
     if (cmd === 'kiss') {
-      const pareja = [...new Set((m.mentionedJid || []).filter(Boolean))]
-      if (pareja.length < 2) {
-        await m.reply(`_Etiqueta a dos personas. Ejemplo: *${usedPrefix}kiss @persona1 @persona2*_`)
+      const etiquetados = [...new Set((m.mentionedJid || []).filter(Boolean))]
+      if (etiquetados.length < 1) {
+        await m.reply(`_Etiqueta al menos a una persona. Ejemplo: *${usedPrefix}kiss @persona* o *${usedPrefix}kiss @persona1 @persona2*_ `)
         return false
       }
+
+      // Con una mención, la segunda foto será la del usuario que ejecutó el comando.
+      const pareja = etiquetados.length === 1
+        ? [etiquetados[0], m.sender]
+        : etiquetados.slice(0, 2)
 
       const ejemplo = 'https://marin-api.cc.cd/templates/example.jpg'
       const obtenerFoto = async jid => {
