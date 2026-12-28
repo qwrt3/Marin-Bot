@@ -83,6 +83,40 @@ function matchCommand(plugin, command) {
   return Array.isArray(c) ? c.some(test) : test(c)
 }
 
+async function enviarImagenNivel(sock, m, user, lvl, texto) {
+  const username = user.name || global.db?.data?.nombres?.[m.sender] || m.pushName || m.sender.split('@')[0]
+  const ejemplo = 'https://marin-api.cc.cd/templates/example.jpg'
+  let avatar = ejemplo
+
+  try {
+    avatar = await sock.profilePictureUrl(m.sender, 'image') || ejemplo
+  } catch {}
+
+  try {
+    const response = await fetch('https://marin-api.cc.cd/api/generate/canvafy/levelup?apiKey=marin-api', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'image/png' },
+      body: JSON.stringify({
+        username,
+        avatar,
+        background: ejemplo,
+        currentLevel: Math.max(0, user.level - lvl.niveles),
+        nextLevel: user.level
+      }),
+      signal: AbortSignal.timeout(45_000)
+    })
+
+    if (!response.ok) throw new Error(`Marin API respondió HTTP ${response.status}`)
+    const image = Buffer.from(await response.arrayBuffer())
+    if (!image.length) throw new Error('La API devolvió una imagen vacía')
+
+    await sock.sendMessage(m.chat, { image, caption: texto }, { quoted: m })
+  } catch (error) {
+    console.error('❌ Imagen level-up:', error.message)
+    await m.reply(texto)
+  }
+}
+
 const reacciones = ['😃', '😄', '😁', '😆', '😅', '😂', '🤣', '😊', '😇', '🙂', '😉', '😌', '😍', '🥰', '😘', '😋', '😜', '🤪', '🌟', '🤓', '😎', '🤩', '🥳', '😏', '💫', '🥺', '😭', '😤', '🤯', '😳', '😱', '🤗', '🤔', '🫣', '🤭', '🤖', '🍭', '🤫', '😐', '😬', '🙄', '😴', '🥴', '🤑', '🤠', '😈', '👻', '😺', '😹', '😻', '🫶', '👍', '✌️', '🙏', '🫂', '🗿', '✨', '⚡', '🔥', '🌈', '❤️', '💜', '🖤', '💔', '💕', '💋', '👑', '🍟', '🍓', '🌸']
 const regexReaccion = /(ción|dad|aje|oso|izar|mente|pero|tion|age|ous|ate|and|but|ify|ai|yuki|a|s)/i
 const lastReaction = new Map()
@@ -241,7 +275,7 @@ export async function handler(sock, raw) {
     const exp = plugin.exp ?? economia.expComando
     if (chat.autolevelup) {
       const lvl = addExp(user, exp)
-      if (lvl?.levelUp) await m.reply(mensajeNivel(user, lvl))
+      if (lvl?.levelUp) await enviarImagenNivel(sock, m, user, lvl, mensajeNivel(user, lvl))
     } else {
       user.exp += exp
     }
