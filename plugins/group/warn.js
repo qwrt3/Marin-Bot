@@ -60,4 +60,7 @@ handler.command = ['warn', 'advertir', 'unwarn', 'quitaradvertencia', 'warnlist'
 handler.group = true
 handler.admin = true
 
+handler.help = ["warn @usuario [motivo]","unwarn @usuario","warnlist"]
+handler.tags = ["group"]
+
 export default handler
