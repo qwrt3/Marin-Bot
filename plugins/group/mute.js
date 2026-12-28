@@ -45,4 +45,7 @@ handler.group = true
 handler.admin = true
 handler.botAdmin = true
 
+handler.help = ["mute @usuario","unmute @usuario"]
+handler.tags = ["group"]
+
 export default handler
