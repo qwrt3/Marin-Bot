@@ -1,19 +1,19 @@
-import { migrateJsonToMariaDB } from '../../lib/database.js'
+import { migrateJsonToMongoDB } from '../../lib/database.js'
 
 let handler = async (m, { args, usedPrefix, command }) => {
   if ((args[0] || '').toLowerCase() !== 'confirmar') {
     return m.reply([
-      '*Migración de database.json a MariaDB*',
+      '*Migración de database.json a MongoDB*',
       '',
-      'Este comando importará el contenido del archivo JSON y reemplazará los datos actuales de MariaDB.',
-      'Antes de reemplazarlos, guardará una copia de seguridad de los datos actuales en la tabla marin_bot_state_backup.',
+      'Este comando importará el contenido del archivo JSON y reemplazará los datos actuales de MongoDB.',
+      'Antes de reemplazarlos, guardará una copia de seguridad de los datos actuales en la documento de respaldo.',
       '',
       `Para ejecutar la migración usa: *${usedPrefix + command} confirmar*`
     ].join('\n'))
   }
 
   try {
-    const counts = await migrateJsonToMariaDB()
+    const counts = await migrateJsonToMongoDB()
     return m.reply([
       '*Migración completada correctamente*',
       '',
