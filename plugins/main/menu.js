@@ -94,16 +94,9 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
   乂 \`I  N  F  O\`
   
 ≡ \`Bot Name :\` ${botName}
-≡ \`Platform :\` ${platform}
-≡ \`Host :\` BoxMine ⭐️
+≡ \`Host :\` BoxMine
 ≡ \`Api :\` ${apimarin}
-≡ \`Type :\` NodeJs
-≡ \`Creator :\` ${ownerName()}
-≡ \`Baileys :\` Multi - Device
-≡ \`Prefix :\` [ *${p}* ]
 ≡ \`Uptime :\` ${uptime}
-≡ \`Bot status :\` ${mode}
-≡ \`Database :\` ${rtotalreg} - ${totalreg}
 ≡ \`Version :\` ${version}
 `
     
