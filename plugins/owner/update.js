@@ -14,4 +14,7 @@ let handler = async (m) => {
 handler.command = ['update', 'actualizar', 'fix', 'fixed']
 handler.owner = true
 
+handler.help = ["update","actualizar","fix","fixed"]
+handler.tags = ["owner"]
+
 export default handler
