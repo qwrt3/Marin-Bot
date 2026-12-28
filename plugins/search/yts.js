@@ -1,5 +1,5 @@
 import fs from 'fs'
-import yts from 'yt-search'
+import { getJson } from '../../lib/helpers/http.js'
 import { fileURLToPath } from 'url'
 import { enviarYoutube } from '../../lib/helpers/ytdlp.js'
 import { precios } from '../../lib/economia.js'
@@ -45,7 +45,19 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
   await m.espera('🔍')
   
   try {
-    const videos = (await yts(text)).videos.slice(0, maxResultados)
+    const endpoint = `${global.api.marin.url}/api/search/youtube?query=${encodeURIComponent(text)}&apiKey=${global.api.marin.key}`
+    const response = await getJson(endpoint)
+    const videos = (Array.isArray(response?.results) ? response.results
+      : Array.isArray(response?.data) ? response.data
+      : Array.isArray(response?.result?.results) ? response.result.results
+      : []).slice(0, maxResultados).map(item => ({
+        ...item,
+        url: item.url || (item.id ? `https://www.youtube.com/watch?v=${item.id}` : ''),
+        thumbnail: item.thumbnail || item.image || '',
+        timestamp: item.duration || item.timestamp || 'N/D',
+        seconds: item.seconds || 0,
+        author: typeof item.author === 'string' ? { name: item.author } : item.author
+      })).filter(item => item.url)
     
     if (!videos.length) {
       await m.reply(`_No encontré resultados para *${text}* en YouTube, inténtalo de nuevo._ 🔄`)
