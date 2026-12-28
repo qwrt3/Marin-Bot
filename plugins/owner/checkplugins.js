@@ -23,4 +23,7 @@ let handler = async (m) => {
 handler.command = /^checkplugins$/i
 handler.owner = true
 
+handler.help = ["checkplugins"]
+handler.tags = ["owner"]
+
 export default handler
