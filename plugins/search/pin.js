@@ -81,11 +81,30 @@ let handler = async (m, { conn, text, args, usedPrefix, command }) => {
       await m.reply(`_No encontré imágenes para *${busqueda}*._`)
       return false
     }
+    const albumId = await conn.relayMessage(m.chat, {
+      albumMessage: { expectedImageCount: medias.length, expectedVideoCount: 0 }
+    })
+
+    if (!albumId) throw new Error('No se pudo iniciar el álbum de Pinterest')
+
+    const parent = {
+      remoteJid: m.chat,
+      fromMe: true,
+      id: albumId
+    }
+
     for (let index = 0; index < medias.length; index++) {
       const media = medias[index]
       await conn.sendMessage(m.chat, {
         image: { url: media.url },
-        ...(index === 0 && media.caption ? { caption: media.caption } : {})
+        ...(index === 0 && media.caption ? { caption: media.caption } : {}),
+        contextInfo: {
+          messageAssociation: {
+            associationType: 1,
+            parentMessageKey: parent,
+            messageIndex: index
+          }
+        }
       }, { quoted: m })
     }
   } catch (e) {
