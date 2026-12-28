@@ -20,4 +20,7 @@ handler.owner = true
 handler.allowPrivate = true
 handler.exp = 0
 
+handler.help = ["resetdb","borrardb"]
+handler.tags = ["owner"]
+
 export default handler
