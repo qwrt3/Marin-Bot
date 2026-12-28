@@ -60,4 +60,7 @@ let handler = async (m, { conn, args, user }) => {
 
 handler.command = /^(qc|quotely)$/i
 
+handler.help = ["qc <texto>","quotely <texto>"]
+handler.tags = ["sticker"]
+
 export default handler
