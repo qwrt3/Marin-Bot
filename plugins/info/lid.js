@@ -20,4 +20,7 @@ let handler = async (m, { conn }) => {
 
 handler.command = ['lid']
 
+handler.help = ["lid"]
+handler.tags = ["main"]
+
 export default handler
