@@ -1,10 +1,9 @@
 import { getJson } from '../../lib/helpers/http.js'
-import { sendMedias } from '../../lib/helpers/media.js'
 import { descargar } from '../../lib/helpers/ytdlp.js'
 import { precios } from '../../lib/economia.js'
 
 const maxResultados = 5
-const porDefecto = 1
+const porDefecto = 5
 
 async function downloadPin(url) {
   let id = url.match(/pin\/(\d+)/)?.[1]
@@ -31,28 +30,36 @@ async function downloadPin(url) {
 async function searchPins(query) {
   const endpoint = `${global.api.marin.url}/api/search/pinterest?apiKey=${global.api.marin.key}&query=${encodeURIComponent(query)}`
   const res = await getJson(endpoint)
+  const items = Array.isArray(res?.results) ? res.results
+    : Array.isArray(res?.data) ? res.data
+    : Array.isArray(res?.result?.results) ? res.result.results
+    : []
 
-  if (res?.status === true && Array.isArray(res.data) && res.data.length) {
-    return res.data
-      .filter(item => item.image_url || item.video_url)
-      .map(item => {
-        const isVideo = item.video_url && item.video_url.trim() !== ''
-        return {
-          type: isVideo ? 'video' : 'image',
-          url: isVideo ? item.video_url : item.image_url,
-          caption:
-            `ㅤ۟∩　ׅ　★　ׅ　🅟𝖨𝖭 🅢earch　ׄᰙ　\n\n` +
-            `${item.grid_title ? `𖣣ֶㅤ֯⌗ ☆  ⬭ *Título* › ${item.grid_title}\n` : ''}` +
-            `${item.description ? `𖣣ֶㅤ֯⌗ ☆  ⬭ *Descripción* › ${item.description}\n` : ''}` +
-            `${item.pinner?.full_name ? `𖣣ֶㅤ֯⌗ ☆  ⬭ *Autor* › ${item.pinner.full_name}\n` : ''}` +
-            `${item.pinner?.username ? `𖣣ֶㅤ֯⌗ ☆  ⬭ *Usuario* › ${item.pinner.username}\n` : ''}` +
-            `${item.pinner?.follower_count ? `𖣣ֶㅤ֯⌗ ☆  ⬭ *Seguidores* › ${item.pinner.follower_count}\n` : ''}` +
-            `${item.created_at ? `𖣣ֶㅤ֯⌗ ☆  ⬭ *Fecha* › ${item.created_at}\n` : ''}`,
-        }
-      })
-  }
+  return items
+    .map(item => {
+      const image = item.image_url || item.image || item.images?.[0]?.url ||
+        item.images?.[0] || item.thumbnail || item.thumbnail_url || item.url
+      const video = item.video_url || item.video
+      const url = video || image
+      if (typeof url !== 'string' || !/^https?:\\/\\//i.test(url)) return null
 
-  return []
+      const isVideo = Boolean(video)
+      const title = item.grid_title || item.title || item.name || ''
+      const description = item.description || item.alt || ''
+      const author = item.pinner?.full_name || item.author?.name || item.author || item.pinner?.username || ''
+
+      return {
+        type: isVideo ? 'video' : 'image',
+        url,
+        caption: [
+          'ㅤ۟∩　ׅ　★　ׅ　🅟𝖨𝖭 🅢earch　ׄᰙ　',
+          title ? `𖣣ֶㅤ֯⌗ ☆  ⬭ *Título* › ${title}` : '',
+          description ? `𖣣ֶㅤ֯⌗ ☆  ⬭ *Descripción* › ${description}` : '',
+          author ? `𖣣ֶㅤ֯⌗ ☆  ⬭ *Autor* › ${author}` : ''
+        ].filter(Boolean).join('\\n\\n')
+      }
+    })
+    .filter(Boolean)
 }
 
 let handler = async (m, { conn, text, args, usedPrefix, command }) => {
@@ -75,8 +82,18 @@ let handler = async (m, { conn, text, args, usedPrefix, command }) => {
       return false
     }
 
-    const medias = results.slice(0, Math.min(cantidad, maxResultados))
-    await sendMedias(conn, m.chat, medias, m)
+    const medias = results.filter(media => media.type === 'image').slice(0, Math.min(cantidad, maxResultados))
+    if (!medias.length) {
+      await m.reply(`_No encontré imágenes para *${busqueda}*._`)
+      return false
+    }
+    if (medias.length === 1) {
+      await conn.sendMessage(m.chat, { image: { url: medias[0].url }, caption: medias[0].caption }, { quoted: m })
+    } else {
+      await conn.sendMessage(m.chat, {
+        albumMessage: medias.map(media => ({ image: { url: media.url } }))
+      }, { quoted: m })
+    }
   } catch (e) {
     console.error('❌ pinterest:', e)
     await m.reply(global.messages.error)
