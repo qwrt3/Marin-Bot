@@ -42,7 +42,13 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
     
     const p = usedPrefix
     const senderJid = m.key?.participant || m.participant || m.sender
-    const senderNumber = senderJid?.split('@')[0] || ''
+    let mentionJid = senderJid
+    if (senderJid?.endsWith('@lid')) {
+      try {
+        mentionJid = await conn.signalRepository?.lidMapping?.getPNForLID(senderJid) || senderJid
+      } catch {}
+    }
+    const senderNumber = mentionJid?.split('@')[0] || ''
     const name = user?.name || m.pushName || await conn.getName(senderJid)
     const platform = os.platform()
     const uptime = clockString(process.uptime() * 1000)
@@ -122,7 +128,7 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
     ].join('\n')
     
     const text = _text.trim()
-    const mentions = senderJid && senderJid.endsWith('@s.whatsapp.net') ? [senderJid] : []
+    const mentions = mentionJid ? [mentionJid] : []
     
     // Usar la configuración del canal si está disponible; fallback evita
     // que el menú falle si el plugin se ejecuta en otro contexto.
