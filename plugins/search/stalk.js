@@ -88,4 +88,7 @@ let handler = async (m, { conn, text, args, usedPrefix, command }) => {
 
 handler.command = ['stalk', 'igstalk', 'ttstalk', 'tiktokstalk', 'ghstalk', 'ytstalk']
 
+handler.help = ["stalk <red> <usuario>","igstalk <usuario>","ttstalk <usuario>","ghstalk <usuario>","ytstalk <usuario>"]
+handler.tags = ["bs"]
+
 export default handler
