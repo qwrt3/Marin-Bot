@@ -25,4 +25,7 @@ handler.admin = true
 handler.botAdmin = true
 handler.group = true
 
+handler.help = ["automod on/off"]
+handler.tags = ["group"]
+
 export default handler
