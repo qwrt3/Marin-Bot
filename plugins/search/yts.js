@@ -1,7 +1,6 @@
 import fs from 'fs'
 import { getJson } from '../../lib/helpers/http.js'
 import { fileURLToPath } from 'url'
-import { enviarYoutube } from '../../lib/helpers/ytdlp.js'
 import { precios } from '../../lib/economia.js'
 
 const banner = fileURLToPath(new URL('../../src/img/yts.jpg', import.meta.url))
@@ -32,7 +31,16 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
     session.descargando = true
     await m.espera()
     try {
-      return await enviarYoutube(conn, m, video, isAudio)
+      const apiBase = global.api.marin.url
+      const apiKey = global.api.marin.key
+      const endpoint = isAudio
+        ? `${apiBase}/api/download/ytaudio?url=${encodeURIComponent(video.url)}&download=stream&apiKey=${apiKey}`
+        : `${apiBase}/api/download/ytvideo?url=${encodeURIComponent(video.url)}&quality=360&download=stream&apiKey=${apiKey}`
+      const title = String(video.title || 'YouTube').replace(/[\\\\/:*?"<>|]/g, '').slice(0, 80)
+      await conn.sendMessage(m.chat, isAudio
+        ? { audio: { url: endpoint }, mimetype: 'audio/mpeg', fileName: `${title}.mp3` }
+        : { video: { url: endpoint }, mimetype: 'video/mp4', fileName: `${title}.mp4` }, { quoted: m })
+      return true
     } catch (e) {
       console.error('❌ yts:', e.message)
       await m.reply(global.messages.error)
