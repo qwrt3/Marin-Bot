@@ -71,4 +71,7 @@ let handler = async (m, { conn, args, command, usedPrefix, participants }) => {
 handler.command = /^(topcount|topmensajes|topmsgcount|topmessages)$/i
 
 
+handler.help = ["topcount [página]"]
+handler.tags = ["eco"]
+
 export default handler
