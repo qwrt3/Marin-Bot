@@ -36,8 +36,8 @@ const handler = async (m, { conn }) => {
       `Servicio: ${data.service || 'Marín API'}`,
       `Uptime: ${uptimeText || 'No disponible'}`,
       '',
-      `API: ${config.url.replace(/\\/+$/, '')}`
-    ].join('\\n')
+      `API: ${config.url.replace(/\/+$/, '')}`
+    ].join('\n')
 
     return m.reply(caption)
   } catch (error) {
