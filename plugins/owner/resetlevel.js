@@ -15,7 +15,7 @@ let handler = async (m, { text, args }) => {
   const nivelesBajados = Math.min(cantidad, Math.max(0, nivelAnterior - 1))
 
   if (!nivelesBajados) {
-    return m.reply(\`@\\\${jid.split('@')[0]} ya está en el nivel mínimo (1). No se puede bajar más.\`, { mentions: [jid] })
+    return m.reply('@' + jid.split('@')[0] + ' ya está en el nivel mínimo (1). No se puede bajar más.', { mentions: [jid] })
   }
 
   const rolAnterior = user.role || getRole(nivelAnterior)
@@ -29,10 +29,15 @@ let handler = async (m, { text, args }) => {
   user.level = nivelNuevo
   user.role = getRole(nivelNuevo)
 
-  return m.reply(
-    \`- _Se bajaron *\\\${nivelesBajados}* niveles a *@\\\${jid.split('@')[0]}*._\\n- _Nivel: *\\\${nivelAnterior}* → *\\\${nivelNuevo}*._\\n- _XP histórica descontada: *\\\${xpEliminada}*._\\n- _XP actual conservada: *\\\${user.exp || 0}*._\\n- _Rango: *\\\${rolAnterior}* → *\\\${user.role}*._\`,
-    { mentions: [jid] }
-  )
+  const mensaje = [
+    '- _Se bajaron *' + nivelesBajados + '* niveles a *@' + jid.split('@')[0] + '*._',
+    '- _Nivel: *' + nivelAnterior + '* → *' + nivelNuevo + '*._',
+    '- _XP histórica descontada: *' + xpEliminada + '*._',
+    '- _XP actual conservada: *' + (user.exp || 0) + '*._',
+    '- _Rango: *' + rolAnterior + '* → *' + user.role + '*._'
+  ].join('\n')
+
+  return m.reply(mensaje, { mentions: [jid] })
 }
 
 handler.command = ['resetlevel', 'resetnivel']
