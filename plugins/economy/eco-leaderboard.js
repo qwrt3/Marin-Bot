@@ -22,11 +22,11 @@ let handler = async (m, { conn }) => {
 
   if (!ranking.length) return m.reply('_Nadie en este grupo tiene monedas todavía._')
 
-  const descripcion = ranking.slice(0, 4)
+  const descripcion = ranking
   const lineas = descripcion.map(([jid, total], i) =>
     `- _${i + 1}. *${tag(jid)}* 💰 *${total}* monedas_ ${medallas[i] || ''}`
   )
-  const caption = `_TOP 4 más ricos del grupo 💰:_\n\n${lineas.join('\n')}`
+  const caption = `_TOP 10 más ricos del grupo 💰:_\n\n${lineas.join('\n')}`
 
   try {
     const topData = await Promise.all(ranking.slice(0, 3).map(async ([jid, total], i) => {
@@ -63,7 +63,7 @@ let handler = async (m, { conn }) => {
     return conn.sendMessage(m.chat, {
       image,
       caption,
-      mentions: descripcion.map(([jid]) => jid)
+      mentions: ranking.map(([jid]) => jid)
     }, { quoted: m })
   } catch (e) {
     console.error('❌ ricos canvafy:', e.message)
