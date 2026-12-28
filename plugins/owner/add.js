@@ -19,7 +19,51 @@ const operaciones = {
   remove1: ['monedas', false], remove2: ['diamantes', false], remove3: ['xp', false]
 }
 
-let handler = async (m, { args, usedPrefix, command, chat }) => {
+async function enviarImagenXP(conn, m, jid, user, texto, nivelAntes) {
+  const ejemplo = 'https://marin-api.cc.cd/templates/example.jpg'
+  let avatar = ejemplo
+  try { avatar = await conn.profilePictureUrl(jid, 'image') || ejemplo } catch {}
+
+  const payload = {
+    username: user.name || jid.split('@')[0],
+    avatar,
+    background: ejemplo,
+    currentLevel: nivelAntes,
+    nextLevel: user.level
+  }
+
+  for (const data of [payload, { ...payload, avatar: ejemplo }]) {
+    try {
+      const response = await fetch('https://marin-api.cc.cd/api/generate/canvafy/levelup?apiKey=marin-api', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'image/png' },
+        body: JSON.stringify(data),
+        signal: AbortSignal.timeout(20_000)
+      })
+      if (!response.ok) throw new Error('Marin API HTTP ' + response.status)
+      const image = Buffer.from(await response.arrayBuffer())
+      if (image.length < 8 || image.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a') {
+        throw new Error('Respuesta PNG inválida')
+      }
+      await conn.sendMessage(m.chat, { image, caption: texto }, { quoted: m, mentions: [jid] })
+      return true
+    } catch (error) {
+      console.error('❌ Imagen add3:', error.message)
+    }
+  }
+
+  for (const url of [avatar, ejemplo]) {
+    try {
+      await conn.sendMessage(m.chat, { image: { url }, caption: texto }, { quoted: m, mentions: [jid] })
+      return true
+    } catch (error) {
+      console.error('❌ Respaldo imagen add3:', error.message)
+    }
+  }
+  return false
+}
+
+let handler = async (m, { args, usedPrefix, command, chat, conn }) => {
   const p = usedPrefix
 
   if (command === 'add' || command === 'remove') {
@@ -66,7 +110,11 @@ let handler = async (m, { args, usedPrefix, command, chat }) => {
       if (quitado < cantidad) lineas.push('- _No se baja de nivel: solo se quita la XP del nivel actual._')
     }
     lineas.push(`- _${quien}: nivel *${user.level}*, *${user.exp}/${getNeedExp(user.level)}* XP._`)
-    return m.reply(lineas.join('\n'), { mentions: [jid] })
+    const texto = lineas.join('\n')
+    if (sumar && typeof subio !== 'undefined' && subio) {
+      return enviarImagenXP(conn, m, jid, user, texto, nivelAntes)
+    }
+    return m.reply(texto, { mentions: [jid] })
   }
 
   const antes = user[tipo.campo]
