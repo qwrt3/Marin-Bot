@@ -1,6 +1,6 @@
 import { tag, isBotJid } from '../../lib/simple.js'
 
-const maximo = 3
+const maximo = 10
 const medallas = ['🥇', '🥈', '🥉']
 const TOP_API = 'https://marin-api.cc.cd/api/generate/canvafy/top?apiKey=marin-api'
 
@@ -25,10 +25,10 @@ let handler = async (m, { conn }) => {
   const lineas = ranking.map(([jid, total], i) =>
     `- _${i + 1}. *${tag(jid)}* 💰 *${total}* monedas_ ${medallas[i]}`
   )
-  const caption = `_Los 3 más ricos del grupo 💰 :_\n\n${lineas.join('\n')}`
+  const caption = `_TOP 10 más ricos del grupo 💰:_\n\n${lineas.join('\n')}`
 
   try {
-    const topData = await Promise.all(ranking.map(async ([jid, total], i) => {
+    const topData = await Promise.all(ranking.slice(0, 3).map(async ([jid, total], i) => {
       let avatar = 'https://marin-api.cc.cd/templates/icone.jpg'
       try {
         avatar = await conn.profilePictureUrl(jid, 'image') || avatar
@@ -59,10 +59,15 @@ let handler = async (m, { conn }) => {
       throw new Error('La API no devolvió una imagen válida')
     }
 
+    await conn.sendMessage(m.chat, {
+      text: caption,
+      mentions: ranking.map(([jid]) => jid)
+    }, { quoted: m })
+
     return conn.sendMessage(m.chat, {
       image,
-      caption,
-      mentions: ranking.map(([jid]) => jid)
+      caption: '_TOP 3 del grupo_ 🏆',
+      mentions: ranking.slice(0, 3).map(([jid]) => jid)
     }, { quoted: m })
   } catch (e) {
     console.error('❌ ricos canvafy:', e.message)
