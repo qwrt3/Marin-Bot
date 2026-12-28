@@ -92,11 +92,7 @@ let handler = async (m, { args, usedPrefix, command, chat, conn }) => {
     let lineas
     let resultadoNivel = null
     let nivelAntes = user.level
-    if (sumar && !chat.autolevelup) {
-      user.exp += cantidad
-      lineas = [`- _Se agregaron *${cantidad}* XP._ ✨`]
-      if (user.exp >= getNeedExp(user.level)) lineas.push(`- _El autolevelup está desactivado, usa *${p}levelup* para subir de nivel._ ⚡`)
-    } else if (sumar) {
+    if (sumar) {
       nivelAntes = user.level
       const subio = addExp(user, cantidad)
       resultadoNivel = subio
