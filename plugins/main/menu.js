@@ -8,13 +8,23 @@ const banner = fileURLToPath(new URL('../../src/img/menu.jpg', import.meta.url))
 const tags = {
   main: 'INFOBOT ℹ️',
   dl: 'DESCARGAS 🚀',
-  sticker: 'STICKER ❄️',
+  sticker: 'STICKERS ❄️',
   bs: 'BUSCADORES 🔍',
-  eco: 'ECONOMIA 🌱',
+  eco: 'ECONOMÍA 🌱',
   host: 'BOXMINE ℹ️',
   socket: 'SOCKET 🌸',
   tool: 'TOOLS 🔨'
 }
+
+const categoryAliases = {
+  info: 'main',
+  infobot: 'main',
+  api: 'main',
+  tools: 'tool',
+  utilities: 'tool'
+}
+
+const categoryOrder = ['main', 'dl', 'sticker', 'bs', 'eco', 'host', 'socket', 'tool']
 
 
 function ucapan() {
@@ -66,19 +76,25 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
         premium: plugin.premium
       }))
     
-    for (let plugin of help) {
-      if (plugin?.tags) {
-        for (let tag of plugin.tags) {
-          if (tag && !(tag in tags)) tags[tag] = tag
-        }
-      }
+    const normalizeTag = tag => categoryAliases[String(tag || '').toLowerCase()] || String(tag || '').toLowerCase()
+
+    const availableTags = [...new Set(
+      help.flatMap(plugin => plugin.tags || [])
+        .filter(Boolean)
+        .map(normalizeTag)
+        .filter(tag => chat?.nsfw || !['nsfw', 'ansfw'].includes(tag))
+    )]
+
+    const orderedTags = [
+      ...categoryOrder.filter(tag => availableTags.includes(tag)),
+      ...availableTags.filter(tag => !categoryOrder.includes(tag)).sort((a, b) => a.localeCompare(b))
+    ]
+
+    const categoryLabels = { ...tags }
+    for (const tag of orderedTags) {
+      if (!categoryLabels[tag]) categoryLabels[tag] = tag.toUpperCase()
     }
-    
-    if (!chat?.nsfw) {
-      delete tags.nsfw
-      delete tags.ansfw
-    }
-    
+
     // Fuck World 
     const before = `
 「 ${botName} ㊎ 」
@@ -103,24 +119,30 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
     
     let _text = [
       before,
-      ...Object.keys(tags).map(tag => {
-        return header.replace(/%category/g, tags[tag]) + '\n' + [
-          ...help
-          .filter(menu => menu.tags && menu.tags.includes(tag) && menu.help)
-          .map(menu => {
-            return menu.help.map(helpCmd => {
-              return body
-                .replace(/%cmd/g, menu.prefix ? helpCmd : p + helpCmd)
-                .replace(/%isdiamond/g, menu.diamond ? '💎' : '')
-                .replace(/%isPremium/g, menu.premium ? '🪙' : '')
-                .trim()
-            }).join('\n')
-          }),
+      ...orderedTags.map(tag => {
+        const commands = help
+          .filter(menu => (menu.tags || []).some(item => normalizeTag(item) === tag) && menu.help)
+          .flatMap(menu => menu.help.map(helpCmd => ({
+            command: helpCmd,
+            prefix: menu.prefix,
+            diamond: menu.diamond,
+            premium: menu.premium
+          })))
+          .sort((a, b) => a.command.localeCompare(b.command, 'es', { sensitivity: 'base' }))
+
+        if (!commands.length) return ''
+
+        return header.replace(/%category/g, categoryLabels[tag]) + '\\n' + [
+          ...commands.map(item => body
+            .replace(/%cmd/g, item.prefix ? item.command : p + item.command)
+            .replace(/%isdiamond/g, item.diamond ? '💎' : '')
+            .replace(/%isPremium/g, item.premium ? '🪙' : '')
+            .trim()),
           footer
-        ].join('\n')
-      }),
+        ].join('\\n')
+      }).filter(Boolean),
       after
-    ].join('\n')
+    ].join('\\n')
     
     const text = _text.trim()
     const mentions = mentionJid ? [mentionJid] : []
