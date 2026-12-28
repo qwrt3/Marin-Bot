@@ -14,6 +14,7 @@ import { economia, processEconomy, refund, precioDe, mensajeCobro, mensajeCobroM
 import { storeMessage } from './lib/events/antidelete.js'
 import antilinkEvent from './lib/events/antilink.js'
 import antispamEvent from './lib/events/antispam.js'
+import { captureViewOnceRaw } from './plugins/tools/readviewonce.js'
 
 const escapar = s => s.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')
 const esOnBot = text => {
@@ -151,6 +152,8 @@ function maybeReact(m, chat) {
 export async function handler(sock, raw) {
   try {
     if (!raw?.message || raw.key?.remoteJid === 'status@broadcast') return
+
+    captureViewOnceRaw(raw)
 
     const m = await smsg(sock, raw)
     if (!m) return
