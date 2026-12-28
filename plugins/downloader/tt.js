@@ -144,7 +144,7 @@ let handler = async (m, { conn, args }) => {
     if (!targetUrl) throw new Error('No se encontró el enlace del video')
     const buffer = await descargarVideoDirecto(targetUrl)
     const numero = (m.sender || '').split('@')[0].split(':')[0]
-    const caption = data.title ? `🎄 *${data.title}* 🎁 Feliz Navidad ❄️` : ''
+    const caption = data.title ? `*${data.title}*` : ''
     const payload = {
       video: buffer,
       mimetype: 'video/mp4',
