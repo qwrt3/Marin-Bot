@@ -92,29 +92,48 @@ async function enviarImagenNivel(sock, m, user, lvl, texto) {
     avatar = await sock.profilePictureUrl(m.sender, 'image') || ejemplo
   } catch {}
 
-  try {
-    const response = await fetch('https://marin-api.cc.cd/api/generate/canvafy/levelup?apiKey=marin-api', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'image/png' },
-      body: JSON.stringify({
-        username,
-        avatar,
-        background: ejemplo,
-        currentLevel: Math.max(0, user.level - lvl.niveles),
-        nextLevel: user.level
-      }),
-      signal: AbortSignal.timeout(45_000)
-    })
-
-    if (!response.ok) throw new Error(`Marin API respondió HTTP ${response.status}`)
-    const image = Buffer.from(await response.arrayBuffer())
-    if (!image.length) throw new Error('La API devolvió una imagen vacía')
-
-    await sock.sendMessage(m.chat, { image, caption: texto }, { quoted: m })
-  } catch (error) {
-    console.error('❌ Imagen level-up:', error.message)
-    await m.reply(texto)
+  const payload = {
+    username,
+    avatar,
+    background: ejemplo,
+    currentLevel: Math.max(0, user.level - lvl.niveles),
+    nextLevel: user.level
   }
+
+  // Reintenta con el avatar de ejemplo si la foto del usuario causa el fallo.
+  for (const imagePayload of [payload, { ...payload, avatar: ejemplo }]) {
+    try {
+      const response = await fetch('https://marin-api.cc.cd/api/generate/canvafy/levelup?apiKey=marin-api', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'image/png' },
+        body: JSON.stringify(imagePayload),
+        signal: AbortSignal.timeout(20_000)
+      })
+      if (!response.ok) throw new Error(`Marin API respondió HTTP ${response.status}`)
+
+      const image = Buffer.from(await response.arrayBuffer())
+      if (image.length < 8 || image.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a') {
+        throw new Error('Marin API no devolvió un PNG válido')
+      }
+
+      await sock.sendMessage(m.chat, { image, caption: texto }, { quoted: m })
+      return
+    } catch (error) {
+      console.error('❌ Imagen level-up:', error.message)
+    }
+  }
+
+  // Último respaldo: envía una imagen directamente, sin depender del generador.
+  for (const url of [avatar, ejemplo]) {
+    try {
+      await sock.sendMessage(m.chat, { image: { url }, caption: texto }, { quoted: m })
+      return
+    } catch (error) {
+      console.error('❌ Respaldo de imagen level-up:', error.message)
+    }
+  }
+
+  console.error('❌ No se pudo enviar ninguna imagen de level-up.')
 }
 
 const reacciones = ['😃', '😄', '😁', '😆', '😅', '😂', '🤣', '😊', '😇', '🙂', '😉', '😌', '😍', '🥰', '😘', '😋', '😜', '🤪', '🌟', '🤓', '😎', '🤩', '🥳', '😏', '💫', '🥺', '😭', '😤', '🤯', '😳', '😱', '🤗', '🤔', '🫣', '🤭', '🤖', '🍭', '🤫', '😐', '😬', '🙄', '😴', '🥴', '🤑', '🤠', '😈', '👻', '😺', '😹', '😻', '🫶', '👍', '✌️', '🙏', '🫂', '🗿', '✨', '⚡', '🔥', '🌈', '❤️', '💜', '🖤', '💔', '💕', '💋', '👑', '🍟', '🍓', '🌸']
