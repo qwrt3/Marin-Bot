@@ -110,4 +110,7 @@ handler.group = true
 handler.admin = true
 handler.botAdmin = true
 
+handler.help = ["open","close","promote @usuario","demote @usuario","kick @usuario","setname","setdesc","setpp"]
+handler.tags = ["group"]
+
 export default handler
