@@ -12,4 +12,7 @@ handler.command = ['link', 'enlace']
 handler.group = true
 handler.botAdmin = true
 
+handler.help = ["link"]
+handler.tags = ["group"]
+
 export default handler
