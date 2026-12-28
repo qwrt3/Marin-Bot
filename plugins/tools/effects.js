@@ -124,6 +124,36 @@ let handler = async (m, { conn, text, command, usedPrefix, user }) => {
 
   await m.espera('ð¨')
   try {
+    if (cmd === 'kiss') {
+      const pareja = [...new Set((m.mentionedJid || []).filter(Boolean))]
+      if (pareja.length < 2) {
+        await m.reply(`_Etiqueta a dos personas. Ejemplo: *${usedPrefix}kiss @persona1 @persona2*_`)
+        return false
+      }
+
+      const ejemplo = 'https://marin-api.cc.cd/templates/example.jpg'
+      const obtenerFoto = async jid => {
+        try {
+          return await conn.profilePictureUrl(jid, 'image') || ejemplo
+        } catch {
+          return ejemplo
+        }
+      }
+
+      const [image, image2] = await Promise.all([
+        obtenerFoto(pareja[0]),
+        obtenerFoto(pareja[1])
+      ])
+      const endpoint = new URL('https://marin-api.cc.cd/api/generate/canvafy/filter')
+      endpoint.searchParams.set('apiKey', 'marin-api')
+      endpoint.searchParams.set('type', 'kiss')
+      endpoint.searchParams.set('image', image)
+      endpoint.searchParams.set('image2', image2)
+
+      const resultado = await getBuffer(endpoint.toString(), { timeout: 45_000 })
+      return conn.sendMessage(m.chat, { image: resultado }, { quoted: m })
+    }
+
     const ruta = foto ? efectosFoto[foto] : efectosTexto[conTexto]
     const avatar = await linkFoto(conn, m, objetivo, !!mencionado)
     if (!avatar) {
@@ -141,7 +171,7 @@ let handler = async (m, { conn, text, command, usedPrefix, user }) => {
   }
 }
 
-handler.command = [...Object.keys(efectosFoto), ...Object.keys(aliasFoto), ...Object.keys(efectosTexto), ...Object.keys(aliasTexto)]
+handler.command = [...Object.keys(efectosFoto), ...Object.keys(aliasFoto), ...Object.keys(efectosTexto), ...Object.keys(aliasTexto), 'kiss']
 handler.registered = true
 
 handler.before = m => {
