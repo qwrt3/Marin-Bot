@@ -28,7 +28,7 @@ let handler = async (m, { conn }) => {
   const caption = `_TOP 10 más ricos del grupo 💰:_\n\n${lineas.join('\n')}`
 
   try {
-    const topData = await Promise.all(ranking.slice(0, 3).map(async ([jid, total], i) => {
+    const topData = await Promise.all(ranking.map(async ([jid, total], i) => {
       let avatar = 'https://marin-api.cc.cd/templates/icone.jpg'
       try {
         avatar = await conn.profilePictureUrl(jid, 'image') || avatar
@@ -59,15 +59,10 @@ let handler = async (m, { conn }) => {
       throw new Error('La API no devolvió una imagen válida')
     }
 
-    await conn.sendMessage(m.chat, {
-      text: caption,
-      mentions: ranking.map(([jid]) => jid)
-    }, { quoted: m })
-
     return conn.sendMessage(m.chat, {
       image,
-      caption: '_TOP 3 del grupo_ 🏆',
-      mentions: ranking.slice(0, 3).map(([jid]) => jid)
+      caption,
+      mentions: ranking.map(([jid]) => jid)
     }, { quoted: m })
   } catch (e) {
     console.error('❌ ricos canvafy:', e.message)
