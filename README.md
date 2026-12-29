@@ -1,4 +1,6 @@
-<h1 align='center'> MARIN BOT `V2` </h1>
+<div align='center'> 
+  
+### MARIN BOT `V2` 
 
 <p align="center">
 <img src="./src/img/menu.jpg" />
