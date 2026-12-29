@@ -25,7 +25,7 @@ import { antideleteEvent } from './lib/events/antidelete.js'
 import { restoreAllSubs } from './lib/subbot.js'
 import { sendAlbumMessage } from './lib/helpers/media.js'
 
-// ==================== BANNER ====================
+// ==================== BANNER ART ====================
 const coloresBanner = ['#FCD116', '#2F6FDE', '#CE1126']
 const anchoConsola = process.stdout.columns || 80
 const { string: banner } = cfonts.render('Lucy', {
