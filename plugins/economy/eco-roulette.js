@@ -14,7 +14,7 @@ let handler = async (m, { args, user, usedPrefix }) => {
   }
 
   const rawAmount = String(args[1] || '').trim()
-  if (!/^\\d+$/.test(rawAmount)) {
+  if (!/^\d+$/.test(rawAmount)) {
     return m.reply(`_Indica cuánto quieres apostar._\n> Ejemplo: *${usedPrefix}ruleta rojo 100*`)
   }
 
