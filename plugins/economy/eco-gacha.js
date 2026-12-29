@@ -5,7 +5,7 @@ import { cuentaDe } from '../../lib/database.js'
 
 const fmt = n => Math.max(0, Number(n) || 0).toLocaleString('es-PA')
 const GROUP_ONLY = new Set(['rw','roll','rollwaifu','tirar','claim','reclamar','c','harem','coleccion','colección','miswaifus','claims','robwaifu','robarwaifu','vote','votar','gtop','gachatop','topwaifus','wtop','gseries','gserieslist','gsearch','gserieinfo','gsearchchar','personajebuscar','buscarchar','gacha'])
-const aliases = ['gacha','gachainfo','ginfo','infogacha','rw','roll','rollwaifu','tirar','claim','reclamar','c','harem','coleccion','colección','miswaifus','claims','charinfo','winfo','cinfo','waifuinfo','charimage','waifuimage','cimage','wimage','wshop','haremshop','tiendawaifus','buyc','buycharacter','buychar','robwaifu','robarwaifu','sell','vender','removesale','delclaimmsg','setclaimmsg','deletefav','delfav','deletewaifu','delchar','favboard','favtop','setfav','setfavourite','giveallharem','givechar','trade','intercambiar','vote','votar','gtop','gachatop','topwaifus','wtop','gseries','gserieslist','gsearch','gserieinfo','serieinfo','ainfo','animeinfo','serielist','slist','animelist','gsearchchar','personajebuscar','buscarchar','series','seriesinfo','waifusboard','top','votetop']
+const aliases = ['givewaifu','regalar','delwaifu','favoritetop','resetclaimmsg','removerventa','gvt','topvotos','waifustop','setclaim','gacha','gachainfo','ginfo','infogacha','rw','roll','rollwaifu','tirar','claim','reclamar','c','harem','coleccion','colección','miswaifus','claims','charinfo','winfo','cinfo','waifuinfo','charimage','waifuimage','cimage','wimage','wshop','haremshop','tiendawaifus','buyc','buycharacter','buychar','robwaifu','robarwaifu','sell','vender','removesale','delclaimmsg','setclaimmsg','deletefav','delfav','deletewaifu','delchar','favboard','favtop','setfav','setfavourite','giveallharem','givechar','trade','intercambiar','vote','votar','gtop','gachatop','topwaifus','wtop','gseries','gserieslist','gsearch','gserieinfo','serieinfo','ainfo','animeinfo','serielist','slist','animelist','gsearchchar','personajebuscar','buscarchar','series','seriesinfo','waifusboard','top','votetop']
 const find = q => {
   const s = String(q || '').trim().toLocaleLowerCase()
   if (!s) return null
@@ -134,7 +134,7 @@ let handler = async (m, { conn, args, user, chat, usedPrefix }) => {
     s.owner=m.sender; s.claimedAt=now; delete g.sales[id]
     return m.reply(`_Compraste *${c.name}* por *${fmt(sale.price)} monedas*. El pago fue transferido a ${display(sale.seller)}._`)
   }
-  if (['removesale'].includes(command)) {
+  if (['removesale','removerventa'].includes(command)) {
     const c=find(query); if(!c) return m.reply('_Indica el personaje que quieres retirar de la venta._')
     const sale=g.sales[String(c.id)]; if(!sale||sale.seller!==m.sender) return m.reply('_No tienes esa venta._')
     delete g.sales[String(c.id)]; return m.reply(`_Retiraste a *${c.name}* de la tienda._`)
@@ -165,22 +165,28 @@ let handler = async (m, { conn, args, user, chat, usedPrefix }) => {
     g.votes[key]=now+24*3600_000; s.value+=100
     return m.reply(`_Tu voto aumentó el valor de *${c.name}* a *${fmt(s.value)}*._`)
   }
-  if (['gtop','gachatop','topwaifus','wtop','top','votetop'].includes(command)) {
+  if (['gtop','gachatop','topwaifus','wtop','top','votetop','gvt','topvotos'].includes(command)) {
     const top=Object.entries(g.characters).filter(([,c])=>c.owner).sort((a,b)=>b[1].value-a[1].value).slice(0,10)
     if(!top.length) return m.reply('_Todavía no hay personajes reclamados en este grupo._')
     return m.reply('🏆 *TOP GACHA DEL GRUPO*\n\n'+top.map(([id,c],i)=>`> ${i+1}. *${c.name}* · ${fmt(c.value)} · ${display(c.owner)}`).join('\n'))
   }
-  if (['favboard','favtop','waifusboard'].includes(command)) {
+  if (['favboard','favtop','favoritetop'].includes(command)) {
     const rows=Object.entries(g.favorites).map(([jid,id])=>({jid,id,c:g.characters[id]})).filter(x=>x.c).sort((a,b)=>b.c.value-a.c.value).slice(0,10)
     if(!rows.length) return m.reply('_Todavía no hay favoritos seleccionados._')
     return m.reply('★ *TOP FAVORITOS*\n\n'+rows.map((x,i)=>`> ${i+1}. *${x.c.name}* · ${display(x.jid)}`).join('\n'))
   }
-  if (['givechar','giveallharem'].includes(command)) {
+  if (['givechar','givewaifu','regalar','giveallharem'].includes(command)) {
     const target=getTarget(m,''); if(!target||target===m.sender) return m.reply('_Menciona a quien recibirá los personajes._')
     if(command==='giveallharem') {
+      if(String(a[0]).toLowerCase()==='confirmar') {
+        if(g.giveAllPending?.[m.sender]?.target!==target || g.giveAllPending[m.sender].expires<now) return m.reply('_No hay una transferencia masiva pendiente para confirmar._')
+        const list=owned(m.sender); for(const [id] of list) g.characters[id].owner=target
+        delete g.giveAllPending[m.sender]
+        return m.reply(`_Transferiste ${list.length} personajes a ${display(target)}._`)
+      }
       const list=owned(m.sender); if(!list.length) return m.reply('_No tienes personajes para transferir._')
-      for(const [id] of list) g.characters[id].owner=target
-      return m.reply(`_Transferiste ${list.length} personajes a ${display(target)}._`)
+      g.giveAllPending ||= {}; g.giveAllPending[m.sender]={target,expires:now+60_000}
+      return m.reply(`_¿Seguro que quieres transferir tus ${list.length} personajes a ${display(target)}? Vuelve a mencionarlo con *${usedPrefix}giveallharem confirmar* en 60 segundos._`)
     }
     const c=find(a.filter(x=>!x.startsWith('@')).join(' ')); if(!c) return m.reply('_Indica el personaje después de mencionar al destinatario._')
     const s=ensureChar(c); if(s.owner!==m.sender) return m.reply('_Ese personaje no está en tu colección._')
@@ -207,25 +213,24 @@ let handler = async (m, { conn, args, user, chat, usedPrefix }) => {
     if(!query||!rows.length) return m.reply('_Indica una serie válida._')
     return m.reply(`🎴 *SERIE: ${rows[0].series}* · ${rows.length} personajes\n\n`+rows.slice(0,20).map((c,i)=>`> ${i+1}. *${c.name}* · ${fmt(g.characters[String(c.id)]?.value ?? c.value)}`).join('\n'))
   }
-  if (['serielist','slist','animelist','gseries','gserieslist','series','seriesinfo'].includes(command)) {
+  if (['serielist','slist','animelist','gseries','gserieslist','series','seriesinfo','waifusboard','waifustop'].includes(command)) {
     const map=new Map(); for(const c of catalog) map.set(c.series,(map.get(c.series)||0)+1)
     const rows=[...map.entries()].sort((a,b)=>a[0].localeCompare(b[0])).slice((Math.max(1,parseInt(a[0])||1)-1)*20,Math.max(1,parseInt(a[0])||1)*20)
     return m.reply('📚 *SERIES DEL CATÁLOGO*\n\n'+rows.map(([name,total])=>`> *${name}* · ${total} personajes`).join('\n')+`\n\nBusca una serie con ${usedPrefix}gsearch <serie>`)
   }
-  if (['setclaimmsg'].includes(command)) {
+  if (['setclaimmsg','setclaim'].includes(command)) {
     if(!query) return m.reply(`_Usa: ${usedPrefix}setclaimmsg <mensaje>. Variables: €user y €character._`)
     g.claimMessages[m.sender]=query; return m.reply('_Mensaje de reclamo personalizado guardado._')
   }
-  if (['delclaimmsg'].includes(command)) {
+  if (['delclaimmsg','resetclaimmsg'].includes(command)) {
     delete g.claimMessages[m.sender]; return m.reply('_Mensaje de reclamo personalizado eliminado._')
   }
-  if (['deletewaifu','delchar'].includes(command)) {
-    if(!global.owner?.includes?.(m.sender.split('@')[0])) return m.reply('_Solo el propietario del bot puede usar este comando._')
+  if (['deletewaifu','delchar','delwaifu'].includes(command)) {
     const c=find(query); if(!c) return m.reply('_Indica un personaje válido._')
-    const s=ensureChar(c); s.owner=null; delete g.sales[String(c.id)]; return m.reply(`_Se liberó a *${c.name}* en este grupo._`)
+    const s=ensureChar(c); if(s.owner!==m.sender) return m.reply('_Ese personaje no está en tu colección._')
+    s.owner=null; s.claimedAt=0; delete g.sales[String(c.id)]; return m.reply(`_Liberaste a *${c.name}* en este grupo._`)
   }
-  if (['giveallharem'].includes(command)) return
-  return help()
+    return help()
 }
 
 handler.command = new RegExp('^(?:' + aliases.join('|') + ')$', 'i')
