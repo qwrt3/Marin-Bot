@@ -74,7 +74,7 @@ let handler = async (m, { args, participants = [] }) => {
   }
 
   if (!mensajes && !comandos)
-    return m.reply('📊 Todavía no hay actividad registrada en este período.\\nLos datos se cuentan desde las estadísticas de .count y .topcount.')
+    return m.reply('📊 Todavía no hay actividad registrada en este período.\nLos datos se cuentan desde las estadísticas de .count y .topcount.')
 
   ranking.sort((a, b) => b.msgs - a.msgs || a.name.localeCompare(b.name))
   const top = ranking.filter(user => user.msgs > 0).slice(0, 5)
@@ -82,22 +82,22 @@ let handler = async (m, { args, participants = [] }) => {
   const horaPico = porHora.indexOf(horaMax)
   const formatoHora = hora => `${String(hora).padStart(2, '0')}:00`
 
-  let texto = `╭━━〔 📊 ACTIVIDAD 〕━━╮\\n`
-  texto += `┃ 🌎 ${globalMode ? 'Global' : 'Grupo'}\\n`
-  texto += `┣━━━━━━━━━━━━━━━━━━\\n`
-  texto += `┃ 💬 Mensajes: ${mensajes}\\n`
-  texto += `┃ ⚡ Comandos: ${comandos}\\n`
-  texto += `┃ 👥 Usuarios activos: ${usuarios.size}\\n`
-  texto += `┃ 🏘️ Grupos: ${grupos}\\n`
-  texto += `┃\\n┃ 🏆 TOP ACTIVIDAD\\n`
+  let texto = `╭━━〔 📊 ACTIVIDAD 〕━━╮\n`
+  texto += `┃ 🌎 ${globalMode ? 'Global' : 'Grupo'}\n`
+  texto += `┣━━━━━━━━━━━━━━━━━━\n`
+  texto += `┃ 💬 Mensajes: ${mensajes}\n`
+  texto += `┃ ⚡ Comandos: ${comandos}\n`
+  texto += `┃ 👥 Usuarios activos: ${usuarios.size}\n`
+  texto += `┃ 🏘️ Grupos: ${grupos}\n`
+  texto += `┃\n┃ 🏆 TOP ACTIVIDAD\n`
 
   top.forEach((user, i) => {
-    texto += `┃ ${i + 1}. ${user.name}\\n`
-    texto += `┃    💬 ${user.msgs} mensajes\\n`
+    texto += `┃ ${i + 1}. ${user.name}\n`
+    texto += `┃    💬 ${user.msgs} mensajes\n`
   })
 
-  texto += `┃\\n┣━━━━━━━━━━━━━━━━━━\\n`
-  texto += `┃ 🔥 Hora más activa: ${horaMax ? formatoHora(horaPico) : 'Sin datos'}\\n`
+  texto += `┃\n┣━━━━━━━━━━━━━━━━━━\n`
+  texto += `┃ 🔥 Hora más activa: ${horaMax ? formatoHora(horaPico) : 'Sin datos'}\n`
   texto += `╰━━━━━━━━━━━━━━━━━━╯`
 
   await m.reply(texto)
