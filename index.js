@@ -52,7 +52,7 @@ const banner = `⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⡀⠄⠀⠀⠀�
 ⣿⠀⢻⣿⠀⢠⣶⠀⠀⠀⣶⡀⠈⣆⡗⠣⣤⣤⣽⣾⠁⠀⣷⢈⣦⡀⠀⠁⠀⠀⡘⠀⠀⣨⣇⡔⢠⣿⠁⠀⠀⠀⡄⠀⢷⠀⠀⠀⠀⠀
 ⣿⣆⣸⠇⠀⠀⡏⠀⠀⠀⢹⡇⠀⠸⡇⠀⢿⣿⣿⠃⠀⢰⢿⣸⣧⣉⠢⡀⠀⢠⣧⣶⡟⠉⣿⡇⢸⡿⡄⠀⠀⣸⠀⡌⠸⡄⠀⠀⠀⠀
 ⠀⢹⡟⠀⠀⡞⠀⠀⠀⠀⢸⡇⠀⠀⢡⠀⠸⣿⠃⠀⠀⣿⠟⠉⠻⢿⣶⣝⣶⣎⣼⡟⠀⠀⢻⣿⣜⢷⣽⡦⠤⠃⡰⠁⠀⠃⠀⠀⠀⠀`.trim()
-console.log(chalk.hex(coloresBanner[1])(banner) + \n )
+console.log(chalk.hex(coloresBanner[1])(banner) + '\n')
 console.log('\n' + banner.replace(/^\n+|\n+$/g, '') + '\n')
 const lema = `Bot de WhatsApp · v${global.version} · By ${global.dev}`
 console.log(' '.repeat(Math.max(0, Math.floor((anchoConsola - lema.length) / 2))) + [
