@@ -46,7 +46,7 @@ let handler = async (m, { conn, chat, settings }) => {
     `ORG:${escapeVCard(botName)};`,
     `TEL;type=CELL;type=VOICE;waid=${ownerNumber}:+${ownerNumber}`,
     'END:VCARD'
-  ].join('\\n')
+  ].join('\n')
 
   await conn.sendMessage(
     chat || m.chat,
@@ -60,7 +60,7 @@ let handler = async (m, { conn, chat, settings }) => {
   )
 }
 
-handler.command = ['owner', 'creador', 'dev']
+handler.command = ['creador', 'owner', 'dev']
 handler.help = ['owner']
 handler.tags = ['main']
 
