@@ -30,7 +30,12 @@ Marin Bot es un bot multifuncional para WhatsApp impulsado por la librería `Bai
 
 | Caracteristica | Descripción |
 | :-- | :-- |
-| Integración API | El bot utiliza si propia API `marin-api.cc.cd` para sus peticiones. |
+|📩Descargas | Youtube, Spotify, Capcut, Tiktok Y otras plataformas.|
+|Busquedas | Youtube, Pinterest, Spotify, Tiktok.|
+|Stcikers | Creación de stickers estacticos, animados y con audio. |
+|Administración | Herramientas para moderar y proteger tus grupos.|
+|Juegos | Entretenimiento. |
+|API | Utiliza su propia API `marin-api.cc.cd` para potenciar funciones y herramientas. |
 
 
 ---
