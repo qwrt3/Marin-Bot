@@ -26,6 +26,15 @@ Marin Bot es un bot multifuncional para WhatsApp impulsado por la librería `Bai
 
 ---
 
+### Caracteristicas
+
+| Caracteristica | Descripción |
+| :-- | :-- |
+| Integración API | El bot utiliza si propia API `marin-api.cc.cd` para sus peticiones. |
+
+
+---
+
 ### Instalacion Termux
 
 ``` bash
@@ -43,8 +52,6 @@ aun no disponible crack
   <summary><b>:paperclip: Enlaces Importantes</b></summary>
 
 
-- **Registrate:**
-[https://dash.boxmineworld.com/register?ref=ineXjLn1](https://dash.boxmineworld.com/register?ref=ineXjLn1)
 - **Sitio Web:** [https://boxmineworld.com](https://boxmineworld.com)  
 - **Área de Clientes:** [https://dash.boxmineworld.com](https://dash.boxmineworld.com)  
 - **Panel de Control:** [https://panel.boxmineworld.com](https://panel.boxmineworld.com)  
