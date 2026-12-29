@@ -46,9 +46,8 @@ const imageFor = async character => {
 const quotedId = m => m.quoted?.id || m.msg?.message?.extendedTextMessage?.contextInfo?.stanzaId || m.message?.extendedTextMessage?.contextInfo?.stanzaId
 const mentionOf = m => m.mentionedJid?.[0] || m.msg?.message?.extendedTextMessage?.contextInfo?.mentionedJid?.[0] || m.quoted?.sender
 
-let handler = async (m, { conn, args, user, chat, usedPrefix }) => {
-  const raw = String(m.text || '').trim()
-  const command = (raw.startsWith(usedPrefix) ? raw.slice(usedPrefix.length).trim().split(/\s+/)[0] : '').toLowerCase()
+let handler = async (m, { conn, args, user, chat, usedPrefix, command }) => {
+  command = String(command || '').toLowerCase()
   const a = args || []
   const query = a.join(' ').trim()
   const group = Boolean(m.isGroup)
@@ -171,9 +170,10 @@ let handler = async (m, { conn, args, user, chat, usedPrefix }) => {
     return m.reply('🏆 *TOP GACHA DEL GRUPO*\n\n'+top.map(([id,c],i)=>`> ${i+1}. *${c.name}* · ${fmt(c.value)} · ${display(c.owner)}`).join('\n'))
   }
   if (['favboard','favtop','favoritetop'].includes(command)) {
-    const rows=Object.entries(g.favorites).map(([jid,id])=>({jid,id,c:g.characters[id]})).filter(x=>x.c).sort((a,b)=>b.c.value-a.c.value).slice(0,10)
+    const counts=new Map(); for(const id of Object.values(g.favorites)) counts.set(id,(counts.get(id)||0)+1)
+    const rows=[...counts.entries()].map(([id,total])=>({id,total,c:g.characters[id]})).filter(x=>x.c).sort((a,b)=>b.total-a.total).slice(0,10)
     if(!rows.length) return m.reply('_Todavía no hay favoritos seleccionados._')
-    return m.reply('★ *TOP FAVORITOS*\n\n'+rows.map((x,i)=>`> ${i+1}. *${x.c.name}* · ${display(x.jid)}`).join('\n'))
+    return m.reply('★ *TOP FAVORITOS*\n\n'+rows.map((x,i)=>`> ${i+1}. *${x.c.name}* · ${x.total} voto(s)`).join('\n'))
   }
   if (['givechar','givewaifu','regalar','giveallharem'].includes(command)) {
     const target=getTarget(m,''); if(!target||target===m.sender) return m.reply('_Menciona a quien recibirá los personajes._')
@@ -217,7 +217,7 @@ let handler = async (m, { conn, args, user, chat, usedPrefix }) => {
     const page=Math.max(1,parseInt(a[0])||1), size=10
     const rows=[...catalog].sort((x,y)=>Number(y.value||0)-Number(x.value||0)).slice((page-1)*size,page*size)
     if(!rows.length) return m.reply('_No hay personajes en el catálogo._')
-    return m.reply('🏆 *TOP DE VALOR DEL CATÁLOGO*\\n\\n'+rows.map((x,i)=>\`> ${(page-1)*size+i+1}. *${x.name}* · ${fmt(x.value)}\`).join('\\n')+\`\\n\\nPágina ${page}\`)
+    return m.reply('🏆 *TOP DE VALOR DEL CATÁLOGO*\n\n'+rows.map((x,i)=>\`> ${(page-1)*size+i+1}. *${x.name}* · ${fmt(x.value)}\`).join('\\n')+\`\\n\\nPágina ${page}\`)
   }
   if (['serielist','slist','animelist','gseries','gserieslist','series','seriesinfo'].includes(command)) {
     const map=new Map(); for(const c of catalog) map.set(c.series,(map.get(c.series)||0)+1)
