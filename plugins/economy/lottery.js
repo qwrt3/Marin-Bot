@@ -97,7 +97,7 @@ let handler = async (m, { args, chat, usedPrefix, isAdmin, isOwner }) => {
   )
 }
 
-handler.command = ['lottery', 'loteria']
+handler.command = ['lottery', 'loteria', 'lotería']
 handler.help = ['loteria', 'loteria <cantidad>', 'loteria sortear']
 handler.tags = ['eco']
 handler.group = true
