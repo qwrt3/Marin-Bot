@@ -60,7 +60,6 @@ global.config = {
 }
 
 global.botName = global.botName
-global.packname = global.sticker.packname
 global.author = global.sticker.author
 
 
