@@ -201,6 +201,19 @@ export async function handler(sock, raw) {
 
     if (m.isGroup && chat.modoadmin && !m.isAdmin && !m.isOwner) return
 
+    // Actividad por grupo: un evento real por cada mensaje entrante.
+    let activityEvent = null
+    if (m.isGroup && !m.fromMe && m.sender) {
+      chat.activityStats ||= {}
+      const now = Date.now()
+      const cutoff = now - 30 * 86400000
+      const userActivity = chat.activityStats[m.sender] ||= { events: [] }
+      userActivity.events ||= []
+      userActivity.events = userActivity.events.filter(event => Number(event.time) >= cutoff)
+      activityEvent = { time: now, command: false }
+      userActivity.events.push(activityEvent)
+    }
+
     // Estadísticas diarias reales: se registran una sola vez por mensaje entrante.
     if (!m.fromMe && m.sender) {
       const statsUser = global.db.data.users[m.sender] ||= {}
@@ -238,6 +251,8 @@ export async function handler(sock, raw) {
 
     const plugin = Object.values(global.plugins).find(p => matchCommand(p, command))
     if (!plugin) return
+
+    if (activityEvent) activityEvent.command = true
 
     if (!m.fromMe && m.sender) {
       const day = new Date().toISOString().slice(0, 10)
