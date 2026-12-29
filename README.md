@@ -3,7 +3,7 @@
 ### MARIN BOT `V2` 
 
 <p align="center">
-<img src="./src/img/menu.jpg" />
+<img src="./src/img/marin.gif" />
 <p/>
 
 
