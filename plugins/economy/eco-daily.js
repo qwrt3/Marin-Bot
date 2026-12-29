@@ -20,7 +20,7 @@ let handler = async (m, { conn, user }) => {
 - _*${diamantesRecompensa}* diamantes._ 💎`.trim())
 }
 
-handler.command = ['daily', 'claim', 'diario', 'reclamar', 'recompensa']
+handler.command = ['daily', 'diario', 'reclamar', 'recompensa']
 handler.help = ['reclamar']
 handler.tags = ['eco']
 handler.registered = true
