@@ -7,7 +7,7 @@ global.botNumber = ''
 
 
 global.botName = 'Marin Bot'
-global.version = '1.0.0'
+global.version = '2.0.0'
 global.dev = 'lzzin.xyz'
 
 global.prefixes = ['.', '!', '#', '/', '?', '*']
