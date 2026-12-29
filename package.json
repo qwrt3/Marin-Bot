@@ -1,6 +1,6 @@
 {
-  "name": "Lucy",
-  "version": "1.0.0",
+  "name": "Marin-Bot",
+  "version": "2.0",
   "description": "Bot de WhatsApp Multi-Dispositivo",
   "type": "module",
   "main": "index.js",
@@ -15,9 +15,9 @@
   "keywords": [
     "whatsapp-bot",
     "baileys",
-    "marin"
+    "marin-bot"
   ],
-  "author": "yzhy3",
+  "author": "yzhy3 cuenta ban",
   "license": "ISC",
   "dependencies": {
     "@whiskeysockets/baileys": "^7.0.0-rc.9",
