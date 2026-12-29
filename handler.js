@@ -201,6 +201,16 @@ export async function handler(sock, raw) {
 
     if (m.isGroup && chat.modoadmin && !m.isAdmin && !m.isOwner) return
 
+    // Estadísticas diarias reales: se registran una sola vez por mensaje entrante.
+    if (!m.fromMe && m.sender) {
+      const statsUser = global.db.data.users[m.sender] ||= {}
+      statsUser.stats ||= {}
+      const day = new Date().toISOString().slice(0, 10)
+      statsUser.stats[day] ||= { msgs: 0, cmds: 0 }
+      statsUser.stats[day].msgs += 1
+      if (m.pushName) statsUser.name = m.pushName
+    }
+
     for (const plugin of Object.values(global.plugins)) {
       if (typeof plugin.before !== 'function') continue
       try {
