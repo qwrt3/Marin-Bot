@@ -64,7 +64,7 @@ no disponible crack
 
 <p align="center">
   <a href="https://github.com/SEBASby10">
-  <img src="https://github.com/SEBASby10.png" width="110" height="110" alt="pendejo" />
+  <img src="https://github.com/SEBASby10.png" width="110" height="110" alt="" />
   </a>
 </p>
 
