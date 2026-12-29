@@ -9,7 +9,6 @@ import makeWASocket, {
 import pino from 'pino'
 import qrcode from 'qrcode-terminal'
 import chalk from 'chalk'
-import cfonts from 'cfonts'
 import readline from 'readline'
 import fs from 'fs'
 import path from 'path'
@@ -28,13 +27,32 @@ import { sendAlbumMessage } from './lib/helpers/media.js'
 // ==================== BANNER ART ====================
 const coloresBanner = ['#FCD116', '#2F6FDE', '#CE1126']
 const anchoConsola = process.stdout.columns || 80
-const { string: banner } = cfonts.render('Lucy', {
-  font: anchoConsola >= 66 ? 'block' : 'chrome',
-  align: 'center',
-  gradient: coloresBanner,
-  transitionGradient: true,
-  space: false
-})
+const banner = `⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⡀⠄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠉⠓⠢⣄⠉⠉⠉⠉⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⠔⠉⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠉⠢⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢠⠊⠀⠀⡰⠁⠀⢀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⡄⠈⠢⡀⠀⠘⣦⣠⣤⠴⠖⠳⡖⠀⠀⠀⠀⢠⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢠⠇⢀⠀⡸⠁⢀⡾⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⡀⠸⠀⠀⠱⡀⠰⠘⣧⠤⠀⠀⢴⠄⠀⠀⠀⠀⠉⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⡎⠀⡎⢠⠁⠀⡸⠁⠀⠀⠀⠀⠀⢀⠀⠀⠀⠀⡇⠀⣧⡀⢆⢃⠀⠆⠰⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢰⠀⢰⠀⠀⠀⢀⠇⠀⢸⠀⠀⠀⠀⡜⠀⢠⠀⠀⡄⠀⡉⠳⣌⢻⣄⣸⠀⢣⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⡌⠀⠈⠀⡁⠀⢸⠀⢀⠇⢀⡟⡇⢰⠃⢠⠇⠀⡄⡇⠀⠃⠀⠈⠻⡉⢹⠀⢸⣿⣿⠛⠓⠒⠂⠀⣴⣞⠁⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⠇⠀⡆⠀⠀⠀⢨⣴⠎⣠⠾⡿⢠⣃⡴⢻⠀⡸⢠⡧⡾⠋⠉⠉⠀⡇⢸⠀⠘⣿⣿⣦⣀⠀⠀⠀⣿⣿⡇⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⣸⡂⠀⡇⠀⠀⠀⡿⣣⠞⠁⣸⣡⠾⠋⢠⢇⣴⡡⢻⡿⠁⠀⠀⠀⠀⡇⢸⠀⠀⣿⣿⠏⠀⠀⠀⠀⠀⠉⠁⠀
+⠀⠀⠀⠀⠀⠀⢀⣤⠠⡿⠁⠀⡇⠀⠀⠀⡟⠁⣀⣼⣋⣁⣠⡤⠛⠟⠁⠠⠋⠀⣤⣤⡶⠶⠿⣷⣺⠀⠀⡏⢿⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⢀⡶⢳⠀⠀⡆⠀⠆⠀⡧⠽⠿⠟⠛⠉⠙⠻⠂⠀⠀⠀⠀⠀⠋⠁⠀⠀⠀⡏⢹⢈⠀⣇⠸⣄⣀⣀⣀⡀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⢀⠞⢠⡞⢠⣼⣇⠀⡀⠀⡇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⡇⢸⢸⡆⣿⡄⢻⣿⣿⣿⣿⣿⣿⣦⣤
+⠀⠀⠀⠀⠀⡠⠋⣰⣿⠃⣼⠃⡙⡀⠁⠀⣿⡆⠀⠀⠀⠀⠀⠀⠀⠀⣀⡈⠀⠀⠀⠀⠀⠀⢠⡇⢠⣿⢡⢸⡹⡄⢿⣿⣿⣿⣿⣿⣿⣿
+⠀⠀⠁⠀⡞⢡⡾⠋⣹⡼⡻⢰⠀⣧⢸⠀⢻⣿⣄⠀⠀⠀⠀⢰⣚⣯⡤⠤⢶⣾⡟⠀⠀⢠⣿⣇⠸⣯⢸⣼⡿⣜⣾⣇⠀⣸⣿⢿⣿⠇
+⠀⠀⢀⡞⣰⣿⣠⣾⠏⢠⠃⡎⠀⠸⣦⡄⠘⣇⢋⠳⣄⠀⠀⠈⢯⡀⠀⠀⢀⡜⠀⢀⡴⣿⣿⣿⡄⣿⡀⠸⣧⠘⣿⣿⡄⠛⠋⠈⠉⠀
+⢲⠀⠘⢰⣏⢉⠟⠁⣰⡟⢠⡃⠀⠀⢻⣿⣌⠹⣿⣀⣿⠉⠂⠄⣀⠙⠲⠶⠋⣀⠴⠋⠀⣿⣿⣿⣿⡿⢻⠀⠘⣦⡿⢻⠃⠀⠀⠀⠀⠀
+⡾⠰⠀⣿⡿⠋⢠⡾⣻⠃⢸⡇⠠⡄⠈⢿⣏⠳⣿⢯⣼⠀⠀⠀⠀⠉⠑⠒⢻⡷⢄⠀⠀⡏⡏⢋⣿⡧⡄⠀⠀⢘⡇⠸⡀⠄⠀⠀⠀⠀
+⡇⢰⠀⡿⢁⣴⣿⠞⢹⠀⢸⣷⡀⢳⡀⠈⠻⣟⠃⠀⣿⣶⣤⣄⣀⣀⠀⢀⣸⢠⠈⢣⣴⢃⡇⣿⣿⣷⢷⠀⢠⠙⣷⢰⠁⡀⠀⠀⠀⠀
+⠀⢘⡶⢁⣾⡿⠁⣀⡼⢷⣌⡻⠿⠦⣹⣆⠀⠈⢳⡄⠘⠈⠙⠛⠻⠿⠿⠟⠛⠸⡆⠀⢫⠙⠳⠿⣿⣟⠎⢀⣮⡾⢙⣡⠾⠃⠀⠀⠀⠀
+⣿⣿⢁⣿⣿⠃⡼⠁⠀⠀⢽⣟⠦⢤⣤⠀⣱⡄⠀⡑⢦⡀⠀⠀⠀⠀⠀⠀⠀⠀⣇⠀⠀⢣⡀⠀⣸⠋⢠⡾⠟⢠⠿⡀⠀⠀⠀⠀⠀⠀
+⣿⡇⣾⠏⣿⡞⠀⠀⠀⠀⠀⢫⠑⡄⢻⣿⡮⣝⡄⢹⡄⠙⢦⣄⡀⠀⠀⠀⠀⣠⢾⠀⠀⠀⠱⣤⠃⠀⠉⠀⡴⠁⠀⢡⠀⠀⠀⠀⠀⠀
+⣿⠀⣿⢠⡟⠀⠀⠀⠀⠀⠀⠀⢧⠸⠀⡿⠀⠘⢷⢸⡇⢦⠈⢣⠈⠳⣖⢒⡎⠀⠘⠀⢾⣶⢲⠃⠀⢀⡴⠊⠀⠀⠀⠘⡀⠀⠀⠀⠀⠀
+⣿⠀⢻⣿⠀⢠⣶⠀⠀⠀⣶⡀⠈⣆⡗⠣⣤⣤⣽⣾⠁⠀⣷⢈⣦⡀⠀⠁⠀⠀⡘⠀⠀⣨⣇⡔⢠⣿⠁⠀⠀⠀⡄⠀⢷⠀⠀⠀⠀⠀
+⣿⣆⣸⠇⠀⠀⡏⠀⠀⠀⢹⡇⠀⠸⡇⠀⢿⣿⣿⠃⠀⢰⢿⣸⣧⣉⠢⡀⠀⢠⣧⣶⡟⠉⣿⡇⢸⡿⡄⠀⠀⣸⠀⡌⠸⡄⠀⠀⠀⠀
+⠀⢹⡟⠀⠀⡞⠀⠀⠀⠀⢸⡇⠀⠀⢡⠀⠸⣿⠃⠀⠀⣿⠟⠉⠻⢿⣶⣝⣶⣎⣼⡟⠀⠀⢻⣿⣜⢷⣽⡦⠤⠃⡰⠁⠀⠃⠀⠀⠀⠀`.trim()
+console.log(chalk.hex(coloresBanner[1])(banner) + \n )
 console.log('\n' + banner.replace(/^\n+|\n+$/g, '') + '\n')
 const lema = `Bot de WhatsApp · v${global.version} · By ${global.dev}`
 console.log(' '.repeat(Math.max(0, Math.floor((anchoConsola - lema.length) / 2))) + [
@@ -42,6 +60,7 @@ console.log(' '.repeat(Math.max(0, Math.floor((anchoConsola - lema.length) / 2))
   chalk.hex(coloresBanner[1])(`v${global.version}`),
   chalk.hex(coloresBanner[2])(`By ${global.dev}`)
 ].join(chalk.gray(' · ')) + '\n')
+
 
 // ==================== HELPERS ====================
 const authDir = global.sessionName || './auth'
