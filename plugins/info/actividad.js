@@ -46,7 +46,7 @@ let handler = async (m, { args }) => {
 
   if (!mensajes) {
     return m.reply(
-      '📊 Todavía no hay actividad registrada en este período.\\n' +
+      '📊 Todavía no hay actividad registrada en este período.\n' +
       'Los datos comenzarán a aparecer a medida que el grupo tenga mensajes.'
     )
   }
@@ -59,23 +59,23 @@ let handler = async (m, { args }) => {
   const horaPico = porHora.indexOf(horaMax)
   const formatoHora = hora => `${String(hora).padStart(2, '0')}:00`
 
-  let texto = `╭━━〔 📊 ACTIVIDAD 〕━━╮\\n`
-  texto += `┃ 🌎 ${globalMode ? 'Global' : 'Grupo'}\\n`
-  texto += `┣━━━━━━━━━━━━━━━━━━\\n`
-  texto += `┃ 💬 Mensajes: ${mensajes}\\n`
-  texto += `┃ ⚡ Comandos: ${comandos}\\n`
-  texto += `┃ 👥 Usuarios activos: ${usuarios.size}\\n`
-  texto += `┃ 🏘️ Grupos: ${grupos.size}\\n`
-  texto += `┃\\n┃ 🏆 TOP ACTIVIDAD\\n`
+  let texto = `╭━━〔 📊 ACTIVIDAD 〕━━╮\n`
+  texto += `┃ 🌎 ${globalMode ? 'Global' : 'Grupo'}\n`
+  texto += `┣━━━━━━━━━━━━━━━━━━\n`
+  texto += `┃ 💬 Mensajes: ${mensajes}\n`
+  texto += `┃ ⚡ Comandos: ${comandos}\n`
+  texto += `┃ 👥 Usuarios activos: ${usuarios.size}\n`
+  texto += `┃ 🏘️ Grupos: ${grupos.size}\n`
+  texto += `┃\n┃ 🏆 TOP ACTIVIDAD\n`
 
   top.forEach(([jid, total], i) => {
     const nombre = global.db.data.nombres?.[jid] || jid.split('@')[0]
-    texto += `┃ ${i + 1}. ${nombre}\\n`
-    texto += `┃    💬 ${total} mensajes\\n`
+    texto += `┃ ${i + 1}. ${nombre}\n`
+    texto += `┃    💬 ${total} mensajes\n`
   })
 
-  texto += `┃\\n┣━━━━━━━━━━━━━━━━━━\\n`
-  texto += `┃ 🔥 Hora más activa: ${formatoHora(horaPico)}\\n`
+  texto += `┃\n┣━━━━━━━━━━━━━━━━━━\n`
+  texto += `┃ 🔥 Hora más activa: ${formatoHora(horaPico)}\n`
   texto += `╰━━━━━━━━━━━━━━━━━━╯`
 
   await m.reply(texto)
