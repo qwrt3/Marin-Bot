@@ -35,6 +35,7 @@ let handler = async (m, { conn, args, text, command, user, usedPrefix }) => {
 
   await m.espera()
 
+  let etapa = 'buscando el video'
   try {
     let video
     if (!conLink) {
@@ -51,6 +52,7 @@ let handler = async (m, { conn, args, text, command, user, usedPrefix }) => {
     }
 
     const videoUrl = video.url || args[0]
+    etapa = 'consultando Marín API'
     const endpoint = isAudio ? 'ytaudio' : 'ytvideo'
     const dlUrl = new URL(`${videoApi}/api/download/${endpoint}`)
     dlUrl.searchParams.set('url', videoUrl)
@@ -96,10 +98,26 @@ let handler = async (m, { conn, args, text, command, user, usedPrefix }) => {
       await m.reply(caption)
     }
 
-    const mediaUrl = new URL(dl, videoApi).toString()
-    const mediaRes = await fetch(mediaUrl, { signal: AbortSignal.timeout(600000) })
-    if (!mediaRes.ok) throw new Error(`Error al bajar archivo (HTTP ${mediaRes.status})`)
-    const mediaBuffer = Buffer.from(await mediaRes.arrayBuffer())
+    etapa = 'descargando el archivo'
+    let mediaRes
+    let mediaBuffer
+    const urls = [dl, !isAudio ? payload.api_download : null].filter(Boolean)
+    let ultimoError
+    for (const enlace of urls) {
+      try {
+        const mediaUrl = new URL(enlace, videoApi).toString()
+        mediaRes = await fetch(mediaUrl, { signal: AbortSignal.timeout(600000) })
+        if (!mediaRes.ok) throw new Error(`HTTP ${mediaRes.status}`)
+        const buffer = Buffer.from(await mediaRes.arrayBuffer())
+        const tipo = String(mediaRes.headers.get('content-type') || '').toLowerCase()
+        if (!buffer.length || tipo.includes('application/json') || tipo.includes('text/html')) throw new Error(`Respuesta no multimedia (${tipo || 'sin content-type'})`)
+        mediaBuffer = buffer
+        break
+      } catch (error) {
+        ultimoError = error
+      }
+    }
+    if (!mediaBuffer) throw new Error(ultimoError?.message || 'No se pudo obtener el archivo multimedia')
 
     if (!mediaBuffer.length) {
       await m.reply('_Error al procesar el archivo descargado._')
@@ -108,6 +126,7 @@ let handler = async (m, { conn, args, text, command, user, usedPrefix }) => {
 
     const safeName = title.normalize('NFKD').replace(/\p{M}/gu, '').replace(/[^\p{L}\p{N}\s-]/gu, '').trim() || 'media'
 
+    etapa = 'enviando el archivo por WhatsApp'
     if (isAudio) {
       await conn.sendMessage(m.chat, {
         audio: mediaBuffer,
@@ -126,8 +145,8 @@ let handler = async (m, { conn, args, text, command, user, usedPrefix }) => {
 
     return true
   } catch (e) {
-    console.error('youtube:', e.message)
-    await m.reply(global.messages?.error || '_Ocurrió un error inesperado. Intenta de nuevo._')
+    console.error('youtube:', etapa, e?.stack || e)
+    await m.reply(`_No se pudo completar YouTube (${etapa}): ${e?.message || 'error desconocido'}._`)
     return false
   }
 }
