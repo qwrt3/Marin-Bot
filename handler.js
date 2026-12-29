@@ -238,6 +238,13 @@ export async function handler(sock, raw) {
 
     const plugin = Object.values(global.plugins).find(p => matchCommand(p, command))
     if (!plugin) return
+
+    if (!m.fromMe && m.sender) {
+      const day = new Date().toISOString().slice(0, 10)
+      const daily = global.db.data.users[m.sender]?.stats?.[day]
+      if (daily) daily.cmds = (Number(daily.cmds) || 0) + 1
+    }
+
     user = initUser(m.sender)
 
     const error = validatePlugin({ plugin, m, user, chat, settings, usedPrefix })
