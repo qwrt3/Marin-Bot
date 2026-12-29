@@ -53,36 +53,6 @@ let handler = async (m, { conn }) => {
 }
 
 
-handler.before = async function (m) {
-  if (m.fromMe || !m.sender) return false
-
-
-  const user = initUser(m.sender)
-  user.stats = user.stats || {}
-
-
-  const today = new Date().toLocaleDateString('en-CA', {
-    timeZone: 'America/Bogota'
-  })
-
-  if (!user.stats[today]) {
-    user.stats[today] = { msgs: 0, cmds: 0 }
-  }
-
-
-  user.stats[today].msgs += 1
-
-
-  const body = (m.text || '').trim()
-  const isCommand = global.config.prefixes.some(p => body.startsWith(p) && body.length > p.length)
-  
-  if (isCommand) {
-    user.stats[today].cmds += 1
-  }
-
-  return false
-}
-
 handler.command = /^(count|mensajes|messages|msgcount)$/i
 
 
