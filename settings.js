@@ -49,20 +49,6 @@ global.api = {
  marin: { url: "https://marin-api.cc.cd", key: 'marin-bot'}
 }
 
-
-global.sticker = {
-  packname: ({ grupo, usuario, cursiva }) => {
-    const lines = []
-    if (grupo) lines.push(` siga no insta @lzzin.xyz`)
-    if (usuario) lines.push(`siga no insta @lzzin.xyz`)
-    if (grupo || usuario) lines.push('')
-    lines.push(`siga no insta @lzzin.xyz`)
-    return lines.join('\n')
-  },
-  author: ''
-}
-
-
 global.config = {
   bot: {
     name: global.botName,
