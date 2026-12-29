@@ -159,6 +159,23 @@ export async function handler(sock, raw) {
     const settings = initSettings(botJid || normalizeJid(sock.user?.id))
     const chat = initChat(m.chat)
 
+    // setprimary solo lo procesa el bot principal para evitar respuestas duplicadas.
+    // El filtro se activa únicamente en los grupos donde se haya elegido un bot.
+    if (m.isGroup) {
+      const bodyForPrimary = (m.text || '').trim()
+      const prefixForPrimary = global.config.prefixes.find(p => bodyForPrimary.startsWith(p))
+      const commandForPrimary = prefixForPrimary
+        ? bodyForPrimary.slice(prefixForPrimary.length).trim().split(/\s+/)[0]?.toLowerCase()
+        : ''
+      const mainBotJid = normalizeJid(m.pn?.(global.client?.user?.id) || global.client?.user?.id)
+      const selectedBotJid = normalizeJid(chat.primaryBot)
+      if (commandForPrimary === 'setprimary') {
+        if (!mainBotJid || botJid !== mainBotJid) return
+      } else if (selectedBotJid && botJid !== selectedBotJid) {
+        return
+      }
+    }
+
     if (m.pushName && !m.fromMe) guardarNombre(m.sender, m.pushName)
     let user = global.db.data.users[m.sender] || cuentaVacia()
 
