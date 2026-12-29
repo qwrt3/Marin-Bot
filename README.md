@@ -34,7 +34,7 @@ aun no disponible crack
 
 ---
 
-## Despliegue en BoxMineWorld
+<h1> Despliegue en BoxMineWorld </h1>
 
 <div align="center">
   <img src="https://boxmineworld.com/images/Logo.png" height="150" width="150">
