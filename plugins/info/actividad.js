@@ -31,12 +31,16 @@ let handler = async (m, { args }) => {
         mensajes++
         usuarios.add(jid)
         grupos.add(chatId)
-        if (evento.command) comandos++
 
         const hora = new Date(time).getHours()
         porHora[hora]++
         ranking[jid] = (ranking[jid] || 0) + 1
       }
+    }
+
+    // Conserva el contador histórico de comandos que ya guardaba el bot.
+    for (const data of Object.values(chat.commandStats || {})) {
+      comandos += Number(data.total) || 0
     }
   }
 
