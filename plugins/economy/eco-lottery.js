@@ -1,6 +1,4 @@
 import { cuentaDe } from '../../lib/database.js'
-import { tag } from '../../lib/simple.js'
-
 const formato = cantidad => Math.max(0, Number(cantidad) || 0).toLocaleString('es-PA')
 
 let handler = async (m, { args, user, chat, usedPrefix, isAdmin, isOwner }) => {
@@ -45,7 +43,7 @@ let handler = async (m, { args, user, chat, usedPrefix, isAdmin, isOwner }) => {
     chat.lottery = { pot: 0, tickets: [] }
 
     return m.reply(
-      `🎉 ¡* ${winnerName} * ganó la lotería!\n\n` +
+      `🎉 ¡*${winnerName}* ganó la lotería!\n\n` +
       `🏆 Premio: *${formato(prize)} monedas*\n` +
       `🎟️ Boletos participantes: *${lottery.tickets.length}*`,
       { mentions: [winner.userId] }
