@@ -5,7 +5,7 @@ import { cuentaDe } from '../../lib/database.js'
 
 const fmt = n => Math.max(0, Number(n) || 0).toLocaleString('es-PA')
 const GROUP_ONLY = new Set(['rw','roll','rollwaifu','tirar','claim','reclamar','harem','coleccion','colección','miswaifus','claims','robwaifu','robarwaifu','vote','votar','gtop','gachatop','topwaifus','wtop','gseries','gserieslist','gsearch','gserieinfo','gsearchchar','personajebuscar','buscarchar','gacha'])
-const aliases = ['givewaifu','delwaifu','favoritetop','resetclaimmsg','removerventa','gvt','topvotos','waifustop','setclaim','gacha','gachainfo','ginfo','infogacha','rw','roll','rollwaifu','tirar','claim','reclamar','c','harem','coleccion','colección','miswaifus','claims','charinfo','winfo','cinfo','waifuinfo','charimage','waifuimage','cimage','wimage','wshop','haremshop','tiendawaifus','buyc','buycharacter','buychar','robwaifu','robarwaifu','sell','vender','removesale','delclaimmsg','setclaimmsg','deletefav','delfav','deletewaifu','delchar','favboard','favtop','setfav','setfavourite','giveallharem','givechar','trade','intercambiar','vote','votar','gtop','gachatop','topwaifus','wtop','gseries','gserieslist','gsearch','gserieinfo','serieinfo','ainfo','animeinfo','serielist','slist','animelist','gsearchchar','personajebuscar','buscarchar','series','seriesinfo','waifusboard','top','votetop']
+const aliases = ['givewaifu','delwaifu','favoritetop','resetclaimmsg','removerventa','gvt','topvotos','waifustop','setclaim','gacha','gachainfo','ginfo','infogacha','rw','roll','rollwaifu','tirar','claim','harem','coleccion','colección','miswaifus','claims','charinfo','winfo','cinfo','waifuinfo','charimage','waifuimage','cimage','wimage','wshop','haremshop','tiendawaifus','buyc','buycharacter','buychar','robwaifu','robarwaifu','sell','vender','removesale','delclaimmsg','setclaimmsg','deletefav','delfav','deletewaifu','delchar','favboard','favtop','setfav','setfavourite','giveallharem','givechar','trade','intercambiar','vote','votar','gtop','gachatop','topwaifus','wtop','gseries','gserieslist','gsearch','gserieinfo','serieinfo','ainfo','animeinfo','serielist','slist','animelist','gsearchchar','personajebuscar','buscarchar','series','seriesinfo','waifusboard','top','votetop']
 const find = q => {
   const s = String(q || '').trim().toLocaleLowerCase()
   if (!s) return null
@@ -80,7 +80,7 @@ let handler = async (m, { conn, args, user, chat, usedPrefix, command }) => {
     g.rolls[sent.key.id] = { characterId:String(c.id), user:m.sender, expires:now+90_000, protectedUntil:now+15_000 }
     return
   }
-  if (['claim','reclamar','c'].includes(command)) {
+  if (['claim'].includes(command)) {
     const id = quotedId(m), roll = g.rolls[id]
     if (!roll) return m.reply(`_Responde al mensaje de una tirada con ${usedPrefix}claim._`)
     if (roll.expires < now) { delete g.rolls[id]; return m.reply('_El tiempo para reclamar terminó._') }
