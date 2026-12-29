@@ -106,7 +106,7 @@ let handler = async (m, { conn, args, text, command, user, usedPrefix }) => {
       return false
     }
 
-    const safeName = title.normalize('NFKD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^\\p{L}\\p{N}\\s-]/gu, '').trim() || 'media'
+    const safeName = title.normalize('NFKD').replace(/\p{M}/gu, '').replace(/[^\p{L}\p{N}\s-]/gu, '').trim() || 'media'
 
     if (isAudio) {
       await conn.sendMessage(m.chat, {
