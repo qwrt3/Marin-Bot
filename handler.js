@@ -218,7 +218,7 @@ export async function handler(sock, raw) {
     if (!m.fromMe && m.sender) {
       const statsUser = global.db.data.users[m.sender] ||= {}
       statsUser.stats ||= {}
-      const day = new Date().toISOString().slice(0, 10)
+      const day = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Bogota' })
       statsUser.stats[day] ||= { msgs: 0, cmds: 0 }
       statsUser.stats[day].msgs += 1
       if (m.pushName) statsUser.name = m.pushName
