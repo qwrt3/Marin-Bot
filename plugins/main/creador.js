@@ -10,7 +10,27 @@ function escapeVCard(value = '') {
     .replace(/,/g, '\\,')
 }
 
+function resolveJid(chat, m) {
+  for (const candidate of [chat, m?.chat, m?.key?.remoteJid]) {
+    if (typeof candidate === 'string' && candidate.trim()) {
+      return candidate.trim()
+    }
+    if (candidate && typeof candidate === 'object') {
+      const nested = candidate.jid || candidate.chat || candidate.remoteJid
+      if (typeof nested === 'string' && nested.trim()) {
+        return nested.trim()
+      }
+    }
+  }
+  return null
+}
+
 let handler = async (m, { conn, chat, settings }) => {
+  const targetJid = resolveJid(chat, m)
+  if (!targetJid) {
+    return m.reply('No se pudo determinar el chat de destino.')
+  }
+
   const rawNumber = settings?.ownerNumber || settings?.numero || OWNER_NUMBER
   const ownerNumber = String(rawNumber).replace(/\D/g, '')
 
@@ -31,7 +51,7 @@ let handler = async (m, { conn, chat, settings }) => {
   ].join('\n')
 
   await conn.sendMessage(
-    chat || m.chat,
+    targetJid,
     {
       contacts: {
         displayName: ownerName,
