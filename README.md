@@ -29,7 +29,7 @@ Marin Bot es un bot multifuncional para WhatsApp impulsado por la librería `Bai
 ### Instalacion Termux
 
 ``` bash
-no disponible crack
+aun no disponible crack
 ```
 
 ---
