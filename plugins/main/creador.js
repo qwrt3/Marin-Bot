@@ -1,4 +1,4 @@
-const OWNER_NUMBER = '50765836410'
+const OWNER_NUMBER = '50764866337'
 const OWNER_NAME = 'Owner'
 const BOT_NAME = 'Bot'
 
