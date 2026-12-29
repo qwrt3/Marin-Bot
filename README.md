@@ -18,9 +18,9 @@
 
 </div>
 
-### 🌱 Descripción!
+### Descripción
 
-Marin-MD es un bot multifunción para WhatsApp impulsado por la librería `Baileys`. Está diseñado para automatizar tareas, entretener y llevar la gestión de tus chats y grupos al siguiente nivel con herramientas rápidas y versátiles.
+Marin Bot es un bot multifuncional para WhatsApp impulsado por la librería `Baileys`. Está diseñado para automatizar tareas, entretener y llevar la gestión de tus chats y grupos al siguiente nivel con herramientas rápidas y versátiles.
 
 ---
 
@@ -59,14 +59,7 @@ no disponible crack
   <a href="https://github.com/qwrt3">
     <img src="https://github.com/qwrt3.png" width="110" height="110" alt="lzzin.xyz" />
   </a>
-  <p><strong>yzhy3</strong> — Creador </p>
 </div>
-
-<p align="center">
-  <a href="https://github.com/SEBASby10">
-  <img src="https://github.com/SEBASby10.png" width="110" height="110" alt="" />
-  </a>
-</p>
 
 
 ---
