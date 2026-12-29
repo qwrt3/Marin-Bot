@@ -56,9 +56,9 @@ aun no disponible crack
 
 ---
 
-### Creador y Colaboradores
 
 <div align="center">
+  <h1> Creador </h1>
   <a href="https://github.com/qwrt3">
     <img src="https://github.com/qwrt3.png" width="110" height="110" alt="lzzin.xyz" />
   </a>
