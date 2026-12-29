@@ -22,6 +22,13 @@
 
 Marin-MD es un bot multifunción para WhatsApp impulsado por la librería `Baileys`. Está diseñado para automatizar tareas, entretener y llevar la gestión de tus chats y grupos al siguiente nivel con herramientas rápidas y versátiles.
 
+---
+
+### Instalacion Termux
+
+``` bash
+no disponible crack
+```
 
 ---
 
