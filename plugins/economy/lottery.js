@@ -1,4 +1,4 @@
-import { cuentaDe } from '../../lib/database.js'
+import { initUser } from '../../lib/database.js'
 const formato = cantidad => Math.max(0, Number(cantidad) || 0).toLocaleString('es-PA')
 
 let handler = async (m, { args, user, chat, usedPrefix, isAdmin, isOwner }) => {
@@ -35,7 +35,7 @@ let handler = async (m, { args, user, chat, usedPrefix, isAdmin, isOwner }) => {
       }
     }
 
-    const winnerUser = cuentaDe(winner.userId)
+    const winnerUser = initUser(winner.userId)
     const winnerName = winnerUser?.name || global.db.data.nombres?.[winner.userId] || 'Usuario'
     const prize = lottery.pot
 
