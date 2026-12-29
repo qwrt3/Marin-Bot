@@ -59,10 +59,6 @@ global.config = {
   prefixes: global.prefixes
 }
 
-global.botName = global.botName
-global.author = global.sticker.author
-
-
 let file = fileURLToPath(import.meta.url)
 watchFile(file, () => {
   unwatchFile(file)
