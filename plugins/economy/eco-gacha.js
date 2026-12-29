@@ -4,8 +4,8 @@ import { getTarget } from '../../lib/simple.js'
 import { cuentaDe } from '../../lib/database.js'
 
 const fmt = n => Math.max(0, Number(n) || 0).toLocaleString('es-PA')
-const GROUP_ONLY = new Set(['rw','roll','rollwaifu','tirar','claim','reclamar','c','harem','coleccion','colección','miswaifus','claims','robwaifu','robarwaifu','vote','votar','gtop','gachatop','topwaifus','wtop','gseries','gserieslist','gsearch','gserieinfo','gsearchchar','personajebuscar','buscarchar','gacha'])
-const aliases = ['givewaifu','regalar','delwaifu','favoritetop','resetclaimmsg','removerventa','gvt','topvotos','waifustop','setclaim','gacha','gachainfo','ginfo','infogacha','rw','roll','rollwaifu','tirar','claim','reclamar','c','harem','coleccion','colección','miswaifus','claims','charinfo','winfo','cinfo','waifuinfo','charimage','waifuimage','cimage','wimage','wshop','haremshop','tiendawaifus','buyc','buycharacter','buychar','robwaifu','robarwaifu','sell','vender','removesale','delclaimmsg','setclaimmsg','deletefav','delfav','deletewaifu','delchar','favboard','favtop','setfav','setfavourite','giveallharem','givechar','trade','intercambiar','vote','votar','gtop','gachatop','topwaifus','wtop','gseries','gserieslist','gsearch','gserieinfo','serieinfo','ainfo','animeinfo','serielist','slist','animelist','gsearchchar','personajebuscar','buscarchar','series','seriesinfo','waifusboard','top','votetop']
+const GROUP_ONLY = new Set(['rw','roll','rollwaifu','tirar','claim','reclamar','harem','coleccion','colección','miswaifus','claims','robwaifu','robarwaifu','vote','votar','gtop','gachatop','topwaifus','wtop','gseries','gserieslist','gsearch','gserieinfo','gsearchchar','personajebuscar','buscarchar','gacha'])
+const aliases = ['givewaifu','delwaifu','favoritetop','resetclaimmsg','removerventa','gvt','topvotos','waifustop','setclaim','gacha','gachainfo','ginfo','infogacha','rw','roll','rollwaifu','tirar','claim','reclamar','c','harem','coleccion','colección','miswaifus','claims','charinfo','winfo','cinfo','waifuinfo','charimage','waifuimage','cimage','wimage','wshop','haremshop','tiendawaifus','buyc','buycharacter','buychar','robwaifu','robarwaifu','sell','vender','removesale','delclaimmsg','setclaimmsg','deletefav','delfav','deletewaifu','delchar','favboard','favtop','setfav','setfavourite','giveallharem','givechar','trade','intercambiar','vote','votar','gtop','gachatop','topwaifus','wtop','gseries','gserieslist','gsearch','gserieinfo','serieinfo','ainfo','animeinfo','serielist','slist','animelist','gsearchchar','personajebuscar','buscarchar','series','seriesinfo','waifusboard','top','votetop']
 const find = q => {
   const s = String(q || '').trim().toLocaleLowerCase()
   if (!s) return null
@@ -164,7 +164,7 @@ let handler = async (m, { conn, args, user, chat, usedPrefix, command }) => {
     g.votes[key]=now+24*3600_000; s.value+=100
     return m.reply(`_Tu voto aumentó el valor de *${c.name}* a *${fmt(s.value)}*._`)
   }
-  if (['gtop','gachatop','topwaifus','wtop','top','votetop','gvt','topvotos'].includes(command)) {
+  if (['gtop','gachatop','topwaifus','wtop','votetop','gvt','topvotos'].includes(command)) {
     const top=Object.entries(g.characters).filter(([,c])=>c.owner).sort((a,b)=>b[1].value-a[1].value).slice(0,10)
     if(!top.length) return m.reply('_Todavía no hay personajes reclamados en este grupo._')
     return m.reply('🏆 *TOP GACHA DEL GRUPO*\n\n'+top.map(([id,c],i)=>`> ${i+1}. *${c.name}* · ${fmt(c.value)} · ${display(c.owner)}`).join('\n'))
@@ -175,7 +175,7 @@ let handler = async (m, { conn, args, user, chat, usedPrefix, command }) => {
     if(!rows.length) return m.reply('_Todavía no hay favoritos seleccionados._')
     return m.reply('★ *TOP FAVORITOS*\n\n'+rows.map((x,i)=>`> ${i+1}. *${x.c.name}* · ${x.total} voto(s)`).join('\n'))
   }
-  if (['givechar','givewaifu','regalar','giveallharem'].includes(command)) {
+  if (['givechar','givewaifu','giveallharem'].includes(command)) {
     const target=getTarget(m,''); if(!target||target===m.sender) return m.reply('_Menciona a quien recibirá los personajes._')
     if(command==='giveallharem') {
       if(String(a[0]).toLowerCase()==='confirmar') {
@@ -241,7 +241,7 @@ let handler = async (m, { conn, args, user, chat, usedPrefix, command }) => {
 
 handler.command = new RegExp('^(?:' + aliases.join('|') + ')$', 'i')
 handler.help = ['gacha','rw','claim','harem','charinfo','sell','wshop','buychar','robwaifu','vote','gtop']
-handler.tags = ['eco']
+handler.tags = ['gacha']
 handler.registered = true
 handler.exp = 0
 
