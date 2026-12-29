@@ -1,4 +1,5 @@
-import catalog from '../../lib/data/gacha-characters.json' with { type: 'json' }
+import fs from 'node:fs'
+const catalog = JSON.parse(fs.readFileSync(new URL('../../lib/data/gacha-characters.json', import.meta.url), 'utf8'))
 import { getTarget } from '../../lib/simple.js'
 import { cuentaDe } from '../../lib/database.js'
 
