@@ -1,8 +1,6 @@
 import yts from 'yt-search'
 import { precios, mensajeSinDiamantes } from '../../lib/economia.js'
 
-const api = 'https://celestapi.qzz.io'
-const key = 'marin-bot'
 const videoApi = 'https://marin-api.cc.cd'
 const videoApiKey = 'marin-api'
 
@@ -53,14 +51,18 @@ let handler = async (m, { conn, args, text, command, user, usedPrefix }) => {
     }
 
     const videoUrl = video.url || args[0]
-    const dlEndpoint = isAudio
-      ? `${api}/api/download/ytaudio?url=${encodeURIComponent(videoUrl)}&apiKey=${encodeURIComponent(key)}`
-      : `${videoApi}/api/download/ytvideo?url=${encodeURIComponent(videoUrl)}&quality=720&apiKey=${encodeURIComponent(videoApiKey)}`
-    const apiResponse = await fetch(dlEndpoint)
+    const endpoint = isAudio ? 'ytaudio' : 'ytvideo'
+    const dlUrl = new URL(`${videoApi}/api/download/${endpoint}`)
+    dlUrl.searchParams.set('url', videoUrl)
+    dlUrl.searchParams.set('apiKey', videoApiKey)
+    dlUrl.searchParams.set('download', 'true')
+    if (!isAudio) dlUrl.searchParams.set('quality', '720')
+
+    const apiResponse = await fetch(dlUrl, { signal: AbortSignal.timeout(120000) })
     if (!apiResponse.ok) throw new Error(`API HTTP ${apiResponse.status}`)
     const resDl = await apiResponse.json()
     const payload = resDl?.result || resDl?.data || {}
-    const dl = payload.download_url || payload.dl
+    const dl = payload.download_url || payload.dl || payload.url
 
     if (!resDl?.status || !dl) {
       console.error('Error en respuesta API:', resDl)
@@ -70,7 +72,7 @@ let handler = async (m, { conn, args, text, command, user, usedPrefix }) => {
 
     const title = payload.title || video.title || 'YouTube'
     const canal = payload.channel || payload.author || video.author?.name || 'Desconocido'
-    const duracion = payload.duration || video.timestamp || '0:00'
+    const duracion = payload.duration || video.timestamp || 'Desconocida'
     const thumbnail = payload.thumbnail || video.thumbnail || null
 
     if (!conLink && costo > 0) user.diamonds -= costo
@@ -94,7 +96,8 @@ let handler = async (m, { conn, args, text, command, user, usedPrefix }) => {
       await m.reply(caption)
     }
 
-    const mediaRes = await fetch(dl)
+    const mediaUrl = new URL(dl, videoApi).toString()
+    const mediaRes = await fetch(mediaUrl, { signal: AbortSignal.timeout(600000) })
     if (!mediaRes.ok) throw new Error(`Error al bajar archivo (HTTP ${mediaRes.status})`)
     const mediaBuffer = Buffer.from(await mediaRes.arrayBuffer())
 
@@ -103,7 +106,7 @@ let handler = async (m, { conn, args, text, command, user, usedPrefix }) => {
       return false
     }
 
-    const safeName = title.replace(/[^\w\s-]/g, '').trim() || 'media'
+    const safeName = title.normalize('NFKD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^\\p{L}\\p{N}\\s-]/gu, '').trim() || 'media'
 
     if (isAudio) {
       await conn.sendMessage(m.chat, {
