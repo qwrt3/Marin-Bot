@@ -51,7 +51,7 @@ let handler = async (m, { args, user, chat, usedPrefix, isAdmin, isOwner }) => {
   }
 
   if (action) {
-    if (!/^\\d+$/.test(action)) {
+    if (!/^\d+$/.test(action)) {
       return m.reply(`_Indica cuánto quieres apostar._\n> Ejemplo: *${usedPrefix}loteria 100*`)
     }
 
