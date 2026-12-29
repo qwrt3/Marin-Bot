@@ -217,7 +217,7 @@ let handler = async (m, { conn, args, user, chat, usedPrefix, command }) => {
     const page=Math.max(1,parseInt(a[0])||1), size=10
     const rows=[...catalog].sort((x,y)=>Number(y.value||0)-Number(x.value||0)).slice((page-1)*size,page*size)
     if(!rows.length) return m.reply('_No hay personajes en el catálogo._')
-    return m.reply('🏆 *TOP DE VALOR DEL CATÁLOGO*\n\n'+rows.map((x,i)=>\`> ${(page-1)*size+i+1}. *${x.name}* · ${fmt(x.value)}\`).join('\\n')+\`\\n\\nPágina ${page}\`)
+    return m.reply('🏆 *TOP DE VALOR DEL CATÁLOGO*\n\n'+rows.map((x,i)=>`> ${(page-1)*size+i+1}. *${x.name}* · ${fmt(x.value)}`).join('\n')+`\n\nPágina ${page}`)
   }
   if (['serielist','slist','animelist','gseries','gserieslist','series','seriesinfo'].includes(command)) {
     const map=new Map(); for(const c of catalog) map.set(c.series,(map.get(c.series)||0)+1)
