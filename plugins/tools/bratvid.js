@@ -12,34 +12,58 @@ const handler = async (m, { conn, text }) => {
     endpoint.searchParams.set('text', prompt)
 
     const response = await fetch(endpoint, {
-      headers: { Accept: 'video/mp4, video/webm, image/gif, image/*, application/json' },
+      headers: { Accept: 'application/json, video/mp4' },
       signal: AbortSignal.timeout(90000)
     })
 
+    if (!response.ok) {
+      throw new Error(`Marin API respondió HTTP ${response.status}.`)
+    }
+
     const contentType = String(response.headers.get('content-type') || '').toLowerCase()
-    if (!response.ok || contentType.includes('application/json') || !contentType.startsWith('video/') && !contentType.startsWith('image/')) {
-      let detail = ''
-      try {
-        const json = await response.json()
-        detail = json?.message || json?.error || ''
-      } catch {}
-      throw new Error(detail || `Marin API respondió HTTP ${response.status} (${contentType || 'tipo desconocido'}).`)
+    let mediaUrl = ''
+    let mimetype = 'video/mp4'
+    let filename = 'bratvid.mp4'
+    let buffer
+
+    if (contentType.includes('application/json')) {
+      const data = await response.json()
+      if (data?.status !== true || !data?.result?.url) {
+        throw new Error(data?.message || data?.error || 'La API no devolvió la URL del video.')
+      }
+
+      mediaUrl = data.result.url
+      mimetype = data.result.mimetype || mimetype
+      filename = data.result.filename || filename
+
+      const parsedUrl = new URL(mediaUrl)
+      if (parsedUrl.protocol !== 'https:' || parsedUrl.hostname !== 'marin-api.cc.cd') {
+        throw new Error('La API devolvió una URL de video no válida.')
+      }
+
+      const mediaResponse = await fetch(parsedUrl, {
+        headers: { Accept: 'video/mp4, video/*' },
+        signal: AbortSignal.timeout(90000)
+      })
+      if (!mediaResponse.ok) {
+        throw new Error(`No pude descargar el video generado (HTTP ${mediaResponse.status}).`)
+      }
+
+      mimetype = String(mediaResponse.headers.get('content-type') || mimetype).split(';')[0]
+      buffer = Buffer.from(await mediaResponse.arrayBuffer())
+    } else if (contentType.startsWith('video/')) {
+      mimetype = contentType.split(';')[0]
+      buffer = Buffer.from(await response.arrayBuffer())
+    } else {
+      throw new Error(`Formato inesperado de Marin API: ${contentType || 'desconocido'}.`)
     }
 
-    const buffer = Buffer.from(await response.arrayBuffer())
-    if (!buffer.length) throw new Error('La API devolvió un archivo vacío.')
-
-    if (contentType.startsWith('video/')) {
-      return await conn.sendMessage(m.chat, {
-        video: buffer,
-        mimetype: contentType.split(';')[0],
-        fileName: 'bratvid.mp4'
-      }, { quoted: m })
-    }
+    if (!buffer?.length) throw new Error('La API devolvió un video vacío.')
 
     return await conn.sendMessage(m.chat, {
-      image: buffer,
-      mimetype: contentType.split(';')[0]
+      video: buffer,
+      mimetype,
+      fileName: filename
     }, { quoted: m })
   } catch (error) {
     console.error('[bratvid]', error)
