@@ -5,11 +5,15 @@ const handler = async (m, { conn }) => {
     const endpoint = new URL('/api/generate/mclovin', 'https://marin-api.cc.cd')
     endpoint.searchParams.set('apiKey', 'marin-api')
 
-    // La API acepta una foto opcional; usa la foto de perfil del usuario.
+    // Usa la imagen de ejemplo de la API si el usuario no tiene foto de perfil.
+    endpoint.searchParams.set('image', 'https://marin-api.cc.cd/templates/example.jpg')
+
     try {
       const avatar = await conn.profilePictureUrl(m.sender, 'image')
       if (avatar) endpoint.searchParams.set('image', avatar)
-    } catch {}
+    } catch {
+      // Se conserva templates/example.jpg como imagen de respaldo.
+    }
 
     const response = await fetch(endpoint, {
       headers: { Accept: 'image/png, application/json' },
