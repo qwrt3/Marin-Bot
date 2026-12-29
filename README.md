@@ -36,8 +36,9 @@ aun no disponible crack
 
 ## Despliegue en BoxMineWorld
 
-[![Logo BoxMineWorld](https://boxmineworld.com/images/Logo.png)](https://boxmineworld.com)
-
+<div align="center">
+  <img src="https://boxmineworld.com/images/Logo.png">
+</div>
 <details>
   <summary><b>:paperclip: Enlaces Importantes</b></summary>
 
