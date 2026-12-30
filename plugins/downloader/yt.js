@@ -50,8 +50,10 @@ let handler = async (m, { conn, args, text, command, user, usedPrefix }) => {
 
     const videoUrl = video.url || args[0]
     etapa = 'consultando Marín API'
+    const api = global.api
+    if (!api?.url || !api?.key) throw new Error('Marin API no está configurada en settings.js')
     const endpoint = isAudio ? 'ytaudio' : 'ytvideo'
-    const dlUrl = new URL(`${api.url}/api/download/${endpoint}`)
+    const dlUrl = new URL(`/api/download/${endpoint}`, api.url)
     dlUrl.searchParams.set('url', videoUrl)
     dlUrl.searchParams.set('apiKey', api.key)
     dlUrl.searchParams.set('download', 'true')
@@ -122,7 +124,7 @@ let handler = async (m, { conn, args, text, command, user, usedPrefix }) => {
       let ultimoError
       for (const enlace of urls) {
         try {
-          const mediaUrl = new URL(enlace, videoApi).toString()
+          const mediaUrl = new URL(enlace, api.url).toString()
           const mediaRes = await fetch(mediaUrl, { signal: AbortSignal.timeout(600000) })
           if (!mediaRes.ok) throw new Error(`HTTP ${mediaRes.status}`)
           const buffer = Buffer.from(await mediaRes.arrayBuffer())
