@@ -2,11 +2,13 @@ const handler = async (m, { conn }) => {
   await m.espera()
 
   try {
-    const endpoint = new URL('/api/generate/mclovin', 'https://marin-api.cc.cd')
-    endpoint.searchParams.set('apiKey', 'marin-api')
+    const config = global.api
+    if (!config?.url || !config?.key) throw new Error('La API de Marin no está configurada correctamente.')
+    const endpoint = new URL('/api/generate/mclovin', config.url)
+    endpoint.searchParams.set('apiKey', config.key)
 
     // Usa la imagen de ejemplo de la API si el usuario no tiene foto de perfil.
-    endpoint.searchParams.set('image', 'https://marin-api.cc.cd/templates/example.jpg')
+    endpoint.searchParams.set('image', new URL('/templates/example.jpg', config.url).toString())
 
     try {
       const avatar = await conn.profilePictureUrl(m.sender, 'image')
