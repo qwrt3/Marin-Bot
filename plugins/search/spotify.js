@@ -6,7 +6,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
 
   await m.espera()
   try {
-    const base = String(global.api?.marin?.url || 'https://marin-api.cc.cd').replace(/\\/+$/, '')
+    const base = String(global.api?.marin?.url || 'https://marin-api.cc.cd').replace(/\/+$/, '')
     const apiKey = global.api?.marin?.key || 'marin-api'
     const endpoint = new URL(`${base}/api/search/spotify`)
     endpoint.searchParams.set('action', 'search')
@@ -46,10 +46,10 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
         `- Popularidad: ${Number(track.popularity) || 0}/100`,
         track.explicit ? '- Contenido explícito' : '',
         track.external_url ? `- Spotify: ${track.external_url}` : ''
-      ].filter(Boolean).join('\\n')
-    }).join('\\n\\n')
+      ].filter(Boolean).join('\n')
+    }).join('\n\n')
 
-    const caption = `*SPOTIFY — BUSCADOR*\\n\\n_Búsqueda: ${query}_\\n_Resultados: ${tracks.length}_\\n\\n${lista}`
+    const caption = \`*SPOTIFY — BUSCADOR*\n\n_Búsqueda: \${query}_\n_Resultados: \${tracks.length}_\n\n\${lista}\`
     const cover = tracks.find(track => track.image)?.image
 
     if (cover) {
