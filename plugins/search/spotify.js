@@ -6,7 +6,8 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
 
   await m.espera()
   try {
-    const base = String(global.api?.marin?.url || 'https://marin-api.cc.cd').replace(/\/+$/, '')
+    let base = String(global.api?.marin?.url || 'https://marin-api.cc.cd')
+    while (base.endsWith('/')) base = base.slice(0, -1)
     const apiKey = global.api?.marin?.key || 'marin-api'
     const endpoint = new URL(`${base}/api/search/spotify`)
     endpoint.searchParams.set('action', 'search')
