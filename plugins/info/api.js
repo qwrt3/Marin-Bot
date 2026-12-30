@@ -1,5 +1,5 @@
 const handler = async (m, { conn }) => {
-  const config = global.api?.marin
+  const config = global.api
   if (!config?.url || !config?.key) {
     return m.reply('La configuración de Marin API no está disponible.')
   }
