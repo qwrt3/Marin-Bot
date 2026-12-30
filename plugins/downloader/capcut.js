@@ -1,7 +1,5 @@
 import { precios, siHayTexto } from '../../lib/economia.js'
 
-const API_URL = 'https://marin-api.cc.cd'
-
 let handler = async (m, { conn, args }) => {
   const input = args.join(' ').trim()
   if (!input) {
@@ -17,14 +15,14 @@ let handler = async (m, { conn, args }) => {
     return m.reply('_El enlace no parece ser una URL válida de CapCut._')
   }
 
-  const config = global.api?.marin
-  if (!config?.key) {
+  const config = global.api
+  if (!config?.url || !config?.key) {
     return m.reply('_La clave de Marin API no está configurada._')
   }
 
   await m.espera()
   try {
-    const endpoint = new URL('/api/download/capcut', config.url || API_URL)
+    const endpoint = new URL('/api/download/capcut', config.url)
     endpoint.searchParams.set('action', 'download')
     endpoint.searchParams.set('url', templateUrl.href)
     endpoint.searchParams.set('apiKey', config.key)
