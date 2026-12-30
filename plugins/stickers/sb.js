@@ -18,8 +18,6 @@ const crearSticker = async (buffer, options) => {
   }
   return createSticker(buffer, options)
 }
-const apiUrl = 'https://marin-api.cc.cd'
-
 const getItems = (json) => {
   const value = json?.result ?? json?.data ?? json?.packs ?? json?.results ?? json
   if (Array.isArray(value)) return value
@@ -52,8 +50,10 @@ const getStickerUrls = (detail) => {
 }
 
 const request = async (path, params) => {
-  const url = new URL(path, apiUrl)
-  url.search = new URLSearchParams({ apiKey: 'marin-api', ...params }).toString()
+  const config = global.api
+  if (!config?.url || !config?.key) throw new Error('La API de Marin no está configurada correctamente.')
+  const url = new URL(path, config.url)
+  url.search = new URLSearchParams({ apiKey: config.key, ...params }).toString()
   const response = await fetch(url, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(30000) })
   const json = await response.json().catch(() => ({}))
   if (!response.ok || json?.status === false) {
