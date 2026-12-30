@@ -5,7 +5,7 @@ const maxResultados = 5
 const porDefecto = 5
 
 async function downloadPin(url) {
-  const endpoint = `${global.api.marin.url}/api/download/pinterest?url=${encodeURIComponent(url)}&apiKey=${global.api.marin.key}`
+  const endpoint = `${global.api.url}/api/download/pinterest?url=${encodeURIComponent(url)}&apiKey=${global.api.key}`
   const response = await getJson(endpoint)
   const media = response?.data?.media_urls || response?.result?.media_urls || []
   if (!response?.status || !media.length) throw new Error(response?.error || 'No se encontró contenido en el pin')
@@ -20,7 +20,7 @@ async function downloadPin(url) {
 }
 
 async function searchPins(query) {
-  const endpoint = `${global.api.marin.url}/api/search/pinterest?apiKey=${global.api.marin.key}&query=${encodeURIComponent(query)}`
+  const endpoint = `${global.api.url}/api/search/pinterest?apiKey=${global.api.key}&query=${encodeURIComponent(query)}`
   const res = await getJson(endpoint)
   const items = Array.isArray(res?.results) ? res.results
     : Array.isArray(res?.data) ? res.data
