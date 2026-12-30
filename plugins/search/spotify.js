@@ -6,13 +6,12 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
 
   await m.espera()
   try {
-    let base = String(global.api?.marin?.url || 'https://marin-api.cc.cd')
-    while (base.endsWith('/')) base = base.slice(0, -1)
-    const apiKey = global.api?.marin?.key || 'marin-api'
-    const endpoint = new URL(`${base}/api/search/spotify`)
+    const api = global.api
+    if (!api?.url || !api?.key) throw new Error('Marin API no está configurada en settings.js')
+    const endpoint = new URL('/api/search/spotify', api.url)
     endpoint.searchParams.set('action', 'search')
     endpoint.searchParams.set('query', query)
-    endpoint.searchParams.set('apiKey', apiKey)
+    endpoint.searchParams.set('apiKey', api.key)
 
     const response = await fetch(endpoint, {
       headers: { accept: 'application/json' },
