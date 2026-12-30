@@ -49,7 +49,7 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
     const rtotalreg = Object.values(global.db?.data?.users || {}).filter(u => u.registered).length
     const mode = global.opts?.self ? 'Private' : 'Public'
     const botName = global.config?.bot?.name || global.wm || 'Marin Kitagawa'
-    const apimarin = global.api.marin.url
+    const apimarin = global.api?.url || 'No configurada'
     const version = global.config?.bot?.version || '1.0.0'
     
     
