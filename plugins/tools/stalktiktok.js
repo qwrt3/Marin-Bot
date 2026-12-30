@@ -2,7 +2,7 @@ const handler = async (m, { conn, text }) => {
   const username = String(text || '').trim().replace(/^@/, '').split(/\s+/)[0]
   if (!username) return m.reply('Escribe un usuario de TikTok. Ejemplo: *.stalktiktok usuario*')
 
-  const config = global.api?.marin
+  const config = global.api
   if (!config?.url || !config?.key) return m.reply('La API de Marin no está configurada correctamente.')
 
   await m.espera()
