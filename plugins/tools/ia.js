@@ -15,7 +15,7 @@ let handler = async (m, { text, usedPrefix, command }) => {
    hablando ${usuario}.`
   
   
-  const apiUrl = `${global.api.marin.url}/api/ai/gemini?apiKey=${encodeURIComponent(global.api.marin.key)}&text=${encodeURIComponent(texto)}&promptSystem=${encodeURIComponent(prompt)}`
+  const apiUrl = `${global.api.url}/api/ai/gemini?apiKey=${encodeURIComponent(global.api.key)}&text=${encodeURIComponent(texto)}&promptSystem=${encodeURIComponent(prompt)}`
   
   await m.espera('⏳')
   try {
