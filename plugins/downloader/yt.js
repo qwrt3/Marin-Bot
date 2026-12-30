@@ -62,14 +62,35 @@ let handler = async (m, { conn, args, text, command, user, usedPrefix }) => {
 
     const apiResponse = await fetch(dlUrl, { signal: AbortSignal.timeout(120000) })
     if (!apiResponse.ok) throw new Error(`API HTTP ${apiResponse.status}`)
-    const resDl = await apiResponse.json()
-    const payload = resDl?.result || resDl?.data || {}
-    const dl = payload.download_url || payload.dl || payload.url
 
-    if (!resDl?.status || !dl) {
-      console.error('Error en respuesta API:', resDl)
-      await m.reply(global.messages?.error || '_No se pudo descargar desde la API._')
-      return false
+    // Marín API puede responder con JSON (URL de descarga) o con el
+    // archivo multimedia directamente. No intentes parsear un MP3/MP4 como JSON.
+    const apiType = String(apiResponse.headers.get('content-type') || '').toLowerCase()
+    const apiBuffer = Buffer.from(await apiResponse.arrayBuffer())
+    if (!apiBuffer.length) throw new Error('La API devolvió una respuesta vacía')
+
+    let resDl = null
+    let payload = {}
+    let dl = null
+    let mediaBuffer = null
+    const pareceJson = apiType.includes('application/json') ||
+      /^[\\s]*[\\[{]/.test(apiBuffer.subarray(0, 64).toString('utf8'))
+
+    if (pareceJson) {
+      try {
+        resDl = JSON.parse(apiBuffer.toString('utf8'))
+      } catch {
+        throw new Error('La API devolvió JSON inválido')
+      }
+      payload = resDl?.result || resDl?.data || {}
+      dl = payload.download_url || payload.dl || payload.url
+      if (!resDl?.status || !dl) {
+        console.error('Error en respuesta API:', resDl)
+        throw new Error(resDl?.message || resDl?.error || 'La API no devolvió un enlace de descarga')
+      }
+    } else {
+      // Ejemplo: los MP3 suelen comenzar con la firma ID3.
+      mediaBuffer = apiBuffer
     }
 
     const title = payload.title || video.title || 'YouTube'
@@ -98,26 +119,28 @@ let handler = async (m, { conn, args, text, command, user, usedPrefix }) => {
       await m.reply(caption)
     }
 
-    etapa = 'descargando el archivo'
-    let mediaRes
-    let mediaBuffer
-    const urls = [dl, !isAudio ? payload.api_download : null].filter(Boolean)
-    let ultimoError
-    for (const enlace of urls) {
-      try {
-        const mediaUrl = new URL(enlace, videoApi).toString()
-        mediaRes = await fetch(mediaUrl, { signal: AbortSignal.timeout(600000) })
-        if (!mediaRes.ok) throw new Error(`HTTP ${mediaRes.status}`)
-        const buffer = Buffer.from(await mediaRes.arrayBuffer())
-        const tipo = String(mediaRes.headers.get('content-type') || '').toLowerCase()
-        if (!buffer.length || tipo.includes('application/json') || tipo.includes('text/html')) throw new Error(`Respuesta no multimedia (${tipo || 'sin content-type'})`)
-        mediaBuffer = buffer
-        break
-      } catch (error) {
-        ultimoError = error
+    if (!mediaBuffer) {
+      etapa = 'descargando el archivo'
+      const urls = [dl, !isAudio ? payload.api_download : null].filter(Boolean)
+      let ultimoError
+      for (const enlace of urls) {
+        try {
+          const mediaUrl = new URL(enlace, videoApi).toString()
+          const mediaRes = await fetch(mediaUrl, { signal: AbortSignal.timeout(600000) })
+          if (!mediaRes.ok) throw new Error(`HTTP ${mediaRes.status}`)
+          const buffer = Buffer.from(await mediaRes.arrayBuffer())
+          const tipo = String(mediaRes.headers.get('content-type') || '').toLowerCase()
+          if (!buffer.length || tipo.includes('application/json') || tipo.includes('text/html')) {
+            throw new Error(`Respuesta no multimedia (${tipo || 'sin content-type'})`)
+          }
+          mediaBuffer = buffer
+          break
+        } catch (error) {
+          ultimoError = error
+        }
       }
+      if (!mediaBuffer) throw new Error(ultimoError?.message || 'No se pudo obtener el archivo multimedia')
     }
-    if (!mediaBuffer) throw new Error(ultimoError?.message || 'No se pudo obtener el archivo multimedia')
 
     if (!mediaBuffer.length) {
       await m.reply('_Error al procesar el archivo descargado._')
