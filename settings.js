@@ -1,17 +1,15 @@
 import { watchFile, unwatchFile } from 'fs'
 import { fileURLToPath } from 'url'
 
+// ========== CONFIGURACION ========== //
+
 global.owner = ['50764866337']
-
 global.botNumber = ''
-
-
 global.botName = 'Marin Bot'
 global.version = '2.0.0'
 global.dev = 'lzzin.xyz'
 
 global.prefixes = ['.', '!', '#', '/', '?', '*']
-
 global.sessionName = './auth'
 
 global.canal = {
