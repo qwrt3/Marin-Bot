@@ -2,7 +2,12 @@ import { createSticker, autorSticker } from '../../lib/sticker.js'
 
 const fetchSticker = async (text, attempt = 1) => {
   try {
-    const response = await fetch(`${global.api.marin.url}/api/generate/brat?apiKey=${global.api.marin.key}&text=${encodeURIComponent(text)}`)
+    const config = global.api
+    if (!config?.url || !config?.key) throw new Error('La API de Marin no está configurada correctamente.')
+    const endpoint = new URL('/api/generate/brat', config.url)
+    endpoint.searchParams.set('apiKey', config.key)
+    endpoint.searchParams.set('text', text)
+    const response = await fetch(endpoint)
     
     if (response.status === 429 && attempt <= 3) {
       const retryAfterHeader = response.headers.get('retry-after')
