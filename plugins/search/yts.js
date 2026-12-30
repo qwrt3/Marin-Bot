@@ -31,8 +31,8 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
     session.descargando = true
     await m.espera()
     try {
-      const apiBase = global.api.marin.url
-      const apiKey = global.api.marin.key
+      const apiBase = global.api.url
+      const apiKey = global.api.key
       const endpoint = isAudio
         ? `${apiBase}/api/download/ytaudio?url=${encodeURIComponent(video.url)}&download=stream&apiKey=${apiKey}`
         : `${apiBase}/api/download/ytvideo?url=${encodeURIComponent(video.url)}&quality=360&download=stream&apiKey=${apiKey}`
@@ -53,7 +53,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
   await m.espera('🔍')
   
   try {
-    const endpoint = `${global.api.marin.url}/api/search/youtube?query=${encodeURIComponent(text)}&apiKey=${global.api.marin.key}`
+    const endpoint = `${global.api.url}/api/search/youtube?query=${encodeURIComponent(text)}&apiKey=${global.api.key}`
     const response = await getJson(endpoint)
     const videos = (Array.isArray(response?.results) ? response.results
       : Array.isArray(response?.data) ? response.data
