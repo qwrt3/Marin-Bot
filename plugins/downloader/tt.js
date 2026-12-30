@@ -5,7 +5,7 @@ import { getBuffer } from '../../lib/helpers/http.js'
 const sharp = createRequire(import.meta.url)('sharp')
 const maxFotos = 20
 
-const thumb3 = await sharp(await getBuffer('https://marin-api.cc.cd/api/tools/tourl/f/7041686a.jpeg'))
+const thumb3 = await sharp(await getBuffer(new URL('/api/tools/tourl/f/7041686a.jpeg', global.api.url).toString()))
   .resize(300, 300, { fit: 'cover' })
   .jpeg({ quality: 90 })
   .toBuffer()
