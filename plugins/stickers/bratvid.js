@@ -9,8 +9,10 @@ const handler = async (m, { conn, text, user }) => {
   await m.espera()
 
   try {
-    const endpoint = new URL('/api/generate/bratvid', 'https://marin-api.cc.cd')
-    endpoint.searchParams.set('apiKey', 'marin-api')
+    const config = global.api
+    if (!config?.url || !config?.key) throw new Error('La API de Marin no está configurada correctamente.')
+    const endpoint = new URL('/api/generate/bratvid', config.url)
+    endpoint.searchParams.set('apiKey', config.key)
     endpoint.searchParams.set('text', prompt)
 
     const response = await fetch(endpoint, {
@@ -32,7 +34,7 @@ const handler = async (m, { conn, text, user }) => {
       }
 
       const mediaUrl = new URL(data.result.url)
-      if (mediaUrl.protocol !== 'https:' || mediaUrl.hostname !== 'marin-api.cc.cd') {
+      if (mediaUrl.protocol !== 'https:' || mediaUrl.origin !== new URL(config.url).origin) {
         throw new Error('La API devolvió una URL de video no válida.')
       }
 
