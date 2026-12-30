@@ -94,8 +94,8 @@ const askLara = async (promptText, catalogFilter = '') => {
     SYSTEM_PROMPT
   
   const endpoint =
-    `${global.api.marin.url}/api/ai/gemini` +
-    `?apiKey=${encodeURIComponent(global.api.marin.key)}` +
+    `${global.api.url}/api/ai/gemini` +
+    `?apiKey=${encodeURIComponent(global.api.key)}` +
     `&text=${encodeURIComponent(promptText)}` +
     `&promptSystem=${encodeURIComponent(fullSystem)}`
   
