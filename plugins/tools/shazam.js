@@ -34,7 +34,7 @@ const handler = async (m, { conn }) => {
     return m.reply('Responde a una nota de voz, audio o video con *.shazam* para identificar la canción.')
   }
 
-  const config = global.api?.marin
+  const config = global.api
   if (!config?.url || !config?.key) {
     return m.reply('La API de Marin no está configurada correctamente.')
   }
