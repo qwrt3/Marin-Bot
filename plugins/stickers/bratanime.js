@@ -1,7 +1,7 @@
 import { createSticker, autorSticker } from '../../lib/sticker.js'
 
 const fetchSticker = async (text, attempt = 1) => {
-  const config = global.api?.marin
+  const config = global.api
   if (!config?.url || !config?.key) throw new Error('La API de Marin no está configurada correctamente.')
 
   const endpoint = new URL('/api/generate/bratanime', config.url)
