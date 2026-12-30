@@ -44,7 +44,8 @@ global.reacciones = {
 // MARIN API EL BOT UTILIZA SU PROPIA API PARA LAS PETICIONES. ❤️
 
 global.api = {
- marin: { url: "https://marin-api.cc.cd", key: 'marin-bot'}
+ url: "https://marin-api.cc.cd", 
+ key: 'marin-bot'
 }
 
 global.config = {
