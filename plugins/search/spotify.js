@@ -49,7 +49,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
       ].filter(Boolean).join('\n')
     }).join('\n\n')
 
-    const caption = \`*SPOTIFY — BUSCADOR*\n\n_Búsqueda: \${query}_\n_Resultados: \${tracks.length}_\n\n\${lista}\`
+    const caption = '*SPOTIFY — BUSCADOR*\n\n_Búsqueda: ' + query + '_\n_Resultados: ' + tracks.length + '_\n\n' + lista
     const cover = tracks.find(track => track.image)?.image
 
     if (cover) {
