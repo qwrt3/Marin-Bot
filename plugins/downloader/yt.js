@@ -1,9 +1,6 @@
 import yts from 'yt-search'
 import { precios, mensajeSinDiamantes } from '../../lib/economia.js'
 
-const videoApi = 'https://marin-api.cc.cd'
-const videoApiKey = 'marin-bot'
-
 const comandosAudio = ['play', 'ytmp3', 'yt']
 const comandosVideo = ['play2', 'ytmp4', 'yt2']
 
@@ -54,9 +51,9 @@ let handler = async (m, { conn, args, text, command, user, usedPrefix }) => {
     const videoUrl = video.url || args[0]
     etapa = 'consultando Marín API'
     const endpoint = isAudio ? 'ytaudio' : 'ytvideo'
-    const dlUrl = new URL(`${videoApi}/api/download/${endpoint}`)
+    const dlUrl = new URL(`${api.url}/api/download/${endpoint}`)
     dlUrl.searchParams.set('url', videoUrl)
-    dlUrl.searchParams.set('apiKey', videoApiKey)
+    dlUrl.searchParams.set('apiKey', api.key)
     dlUrl.searchParams.set('download', 'true')
     if (!isAudio) dlUrl.searchParams.set('quality', '720')
 
