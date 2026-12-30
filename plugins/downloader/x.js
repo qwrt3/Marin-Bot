@@ -9,9 +9,9 @@ let handler = async (m, { conn, args }) => {
 
   await m.espera()
   try {
-    const endpoint = new URL(`${global.api.marin.url.replace(/\/+$/, '')}/api/download/twitter`)
+    const endpoint = new URL(`${global.api.url.replace(/\/+$/, '')}/api/download/twitter`)
     endpoint.searchParams.set('url', url)
-    endpoint.searchParams.set('apiKey', global.api.marin.key)
+    endpoint.searchParams.set('apiKey', global.api.key)
 
     const response = await fetch(endpoint, { signal: AbortSignal.timeout(120000) })
     const result = await response.json()
