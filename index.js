@@ -25,7 +25,7 @@ import { restoreAllSubs } from './lib/subbot.js'
 import { sendAlbumMessage } from './lib/helpers/media.js'
 
 // ==================== BANNER ART ====================
-const coloresBanner = ['#FCD116', '#2F6FDE', '#CE1126']
+const coloresBanner = ['#FFB6D9', '#FF69B4', '#C71585']
 const anchoConsola = process.stdout.columns || 80
 const banner = `⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⠄⠊⠉⠀⡀⠀⠀⠀⠀⢉⠒⢄⡀⠀⠀⠀⠀⠀
 ⠀⠀⠀⠀⠀⠀⠀⠀⡔⠁⢀⠀⢀⠎⠄⠀⠀⠀⠀⠀⢂⠱⡘⢄⠀⠀⠀⠀
@@ -43,7 +43,6 @@ const banner = `⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⠄⠊⠉⠀⡀⠀⠀⠀⠀⢉⠒�
 ⠀⢌⡾⠀⡘⢰⠘⢸⡆⠇⠈⠠⠀⠀⠱⠀⠀⠀⠀⠐⠀⢇⠘⡘⣿⡀⠀⠀
 ⢆⢺⠁⠐⢠⡏⡆⢸⡇⠀⠀⠀⠆⠀⠀⠀⠀⠀⠀⠀⢁⢸⡀⢡⠏⠃⠀⠀`.trim()
 console.log(chalk.hex(coloresBanner[1])(banner) + '\n')
-console.log('\n' + banner.replace(/^\n+|\n+$/g, '') + '\n')
 const lema = `Bot de WhatsApp · v${global.version} · By ${global.dev}`
 console.log(' '.repeat(Math.max(0, Math.floor((anchoConsola - lema.length) / 2))) + [
   chalk.hex(coloresBanner[0])('Bot de WhatsApp'),
