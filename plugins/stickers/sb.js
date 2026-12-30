@@ -74,7 +74,7 @@ let handler = async (m, { conn, text, user }) => {
     const search = await request('/api/search/stickerly', {
       query,
       animated: '',
-      limit: '10'
+      limit: '3'
     })
     const packs = getItems(search).filter(pack => getPackId(pack))
     if (!packs.length) {
