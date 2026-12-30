@@ -2,7 +2,7 @@ import yts from 'yt-search'
 import { precios, mensajeSinDiamantes } from '../../lib/economia.js'
 
 const videoApi = 'https://marin-api.cc.cd'
-const videoApiKey = 'marin-api'
+const videoApiKey = 'marin-bot'
 
 const comandosAudio = ['play', 'ytmp3', 'yt']
 const comandosVideo = ['play2', 'ytmp4', 'yt2']
