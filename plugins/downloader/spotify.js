@@ -9,10 +9,10 @@ let handler = async (m, { conn, args }) => {
 
   await m.espera()
   try {
-    const base = global.api.marin.url.replace(/\/+$/, '')
+    const base = global.api.url.replace(/\/+$/, '')
     const endpoint = new URL(`${base}/api/download/spotify`)
     endpoint.searchParams.set('url', input)
-    endpoint.searchParams.set('apiKey', 'marin-api')
+    endpoint.searchParams.set('apiKey', global.api.key)
 
     const response = await fetch(endpoint, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(120000) })
     const result = await response.json().catch(() => ({}))
