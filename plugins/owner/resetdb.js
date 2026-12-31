@@ -23,4 +23,6 @@ handler.exp = 0
 handler.help = ["resetdb","borrardb"]
 handler.tags = ["owner"]
 
+handler.desc = 'Restablece los datos de la base de datos.'
+
 export default handler
