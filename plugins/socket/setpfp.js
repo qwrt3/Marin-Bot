@@ -29,4 +29,6 @@ handler.help = ['setpfp']
 handler.allowPrivate = true
 handler.exp = 0
 
+handler.desc = 'Cambia la foto de perfil del subbot.'
+
 export default handler
