@@ -47,7 +47,7 @@ const handler = async (m, { conn, text, user }) => {
 
 handler.command = /^(coyote)$/i
 handler.help = ['coyote <texto>']
-handler.tags = ['tools']
+handler.tags = ['sticker']
 handler.registered = true
 
 export default handler

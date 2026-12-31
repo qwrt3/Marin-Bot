@@ -47,7 +47,7 @@ const handler = async (m, { conn, text, user }) => {
 
 handler.command = /^(bratanime|animebrat)$/i
 handler.help = ['bratanime <texto>']
-handler.tags = ['tools']
+handler.tags = ['sticker']
 handler.registered = true
 
 export default handler
