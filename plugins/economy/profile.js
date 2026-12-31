@@ -19,6 +19,15 @@ let handler = async (m, { conn, text }) => {
     mentions.push(suPareja)
   }
 
+  const registeredAt = Number(u.registeredAt) > 0
+    ? new Date(Number(u.registeredAt)).toLocaleDateString('es-PA', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+        timeZone: 'America/Panama'
+      })
+    : 'No disponible (registro anterior a esta actualización)'
+
   const caption = [
     '⌗ 👤 𝗣𝗘𝗥𝗙𝗜𝗟',
     '',
@@ -31,6 +40,8 @@ let handler = async (m, { conn, text }) => {
     ` _Nivel: *${u.level}*_ ⭐`,
     ` _Rol: *${u.role}*_ 🏷️`,
     ` _Registrado: *${u.registered ? 'Sí' : 'No'}*_ 📝`,
+    ` _Fecha de registro: *${registeredAt}*_ 📅`,
+    ` _Comandos ejecutados: *${Number(u.commandsUsed) || 0}*_ ⚡`,
     ` _ID: *${u.id || 'N/A'}*_ 🆔`
   ].join('\n')
 
