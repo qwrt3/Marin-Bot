@@ -112,4 +112,6 @@ handler.tags = ['bs']
 handler.registered = true
 
 
+handler.desc = 'Busca aplicaciones Android.'
+
 export default handler
