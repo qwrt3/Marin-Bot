@@ -226,9 +226,6 @@ export async function handler(sock, raw) {
       if (m.pushName) statsUser.name = m.pushName
     }
 
-    // === JARVIS ===
-    // Jarvis se procesa desde plugin.before, antes de comprobar el prefijo.
-    // Mantener este punto después de los filtros de seguridad del chat.
     for (const plugin of Object.values(global.plugins)) {
       if (typeof plugin.before !== 'function') continue
       try {
