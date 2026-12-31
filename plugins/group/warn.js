@@ -63,4 +63,6 @@ handler.admin = true
 handler.help = ["warn @usuario [motivo]","unwarn @usuario","warnlist"]
 handler.tags = ["group"]
 
+handler.desc = 'Advierte a participantes, retira advertencias o consulta la lista.'
+
 export default handler
