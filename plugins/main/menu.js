@@ -81,7 +81,7 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
       .map(type => dateParts.find(part => part.type === type)?.value || '')
       .join('/')
     const before = `
-✦ ¡𝗛𝗼𝗹𝗮! ${ucapan()}, *${name}*.
+💖 ¡𝗛𝗼𝗹𝗮! ${ucapan()}, *${name}*.
 Te comparto el menú de comandos de *${botName}*:
 
 ⃞̨࣪▒ 🎀̨ᩧ 𝗖𝗿𝗲𝗮𝗱𝗼𝗿 : *${ownerName()}*
