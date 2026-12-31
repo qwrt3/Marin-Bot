@@ -43,6 +43,7 @@ let handler = async (m, { conn, args, command, usedPrefix }) => {
       const firstTime = !user.hasRegisteredBefore
 
       user.registered = true
+      user.registeredAt ||= Date.now()
       user.name = nameRaw
       user.age = age
       user.id = generateID(global.db.data.users)
