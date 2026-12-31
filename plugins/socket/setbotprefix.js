@@ -56,4 +56,6 @@ handler.help = ['setbotprefix <símbolos|reset|noprefix>']
 handler.allowPrivate = true
 handler.exp = 0
 
+handler.desc = 'Cambia el prefijo de comandos del subbot.'
+
 export default handler
