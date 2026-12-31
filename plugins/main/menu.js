@@ -11,12 +11,12 @@ const categories = {
   eco: 'ECONOMÍA',
   host: 'SERVIDOR',
   socket: 'SUB-BOTS',
-  tool: 'HERRAMIENTAS',
-  group: 'GRUPOS',
-  info: 'INFORMACIÓN EXTRA',
-  owner: 'PROPIETARIO',
-  search: 'BÚSQUEDA',
-  tools: 'UTILIDADES'
+  tool: 'HERRAMIENTAS'
+}
+
+const categoryMarks = {
+  main: '🎀', dl: '💌', sticker: '🫧', bs: '🔎',
+  eco: '🍰', host: '🗝️', socket: '🦢', tool: '🌷'
 }
 
 function greeting() {
@@ -70,7 +70,8 @@ let handler = async (m, { conn, usedPrefix, user, args = [] }) => {
       const count = help
         .filter(plugin => plugin.tags.includes(tag))
         .reduce((total, plugin) => total + plugin.help.length, 0)
-      return count ? `› ${prefix}menu ${tag}  ·  ${available[tag]} (${count})` : null
+      const mark = categoryMarks[tag] || '✧'
+      return count ? `⃞̨࣪▒ ${mark}̨ᩧ *${prefix}menu ${tag}*  ·  ${available[tag]} (${count})` : null
     }).filter(Boolean)
 
     const requested = String(args.join(' ').trim()).toLowerCase()
@@ -78,44 +79,40 @@ let handler = async (m, { conn, usedPrefix, user, args = [] }) => {
     if (requested) {
       const key = categoryOrder.find(tag => tag.toLowerCase() === requested)
       if (!key) {
-        return m.reply(`Categoría no encontrada. Usa ${prefix}menu para ver las categorías disponibles.`)
+        return m.reply(`Esa categoría no existe. Usa ${prefix}menu para ver las categorías disponibles.`)
       }
       const entries = help
         .filter(plugin => plugin.tags.includes(key))
-        .flatMap(plugin => plugin.help.map(command => `› ${plugin.customPrefix ? command : prefix + command}${plugin.premium ? '  [PREMIUM]' : ''}`))
-      body = [`「 ${available[key]} 」`, '', ...entries].join('\n')
+        .flatMap(plugin => plugin.help.map(command => `݃ㅤׅ✧ ${plugin.customPrefix ? command : prefix + command}${plugin.premium ? '  [PREMIUM]' : ''}`))
+      body = [`⌗ ${categoryMarks[key] || '✧'}̨ᩧ *${available[key]}*`, '', ...entries].join('\n')
     } else {
-      body = [
-        '「 CATEGORÍAS 」',
-        ...categoryList,
-        '',
-        `Usa ${prefix}menu <categoría> para ver sus comandos.`
-      ].join('\n')
+      body = ['⌗ 🌷̨ᩧ *CATEGORÍAS DISPONIBLES*', '', ...categoryList, '', `> Usa *${prefix}menu categoría* para ver sus comandos.`].join('\n')
     }
 
     const caption = [
-      `╭─「 ${botName} 」`,
-      `│ ${greeting()}, @${m.sender.split('@')[0]}.`,
-      '│',
-      `│ Usuario: ${name}`,
-      `│ Yen: ¥${Number(user?.coins) || 0}`,
-      `│ Prefijo: ${prefix}`,
-      `│ Comandos: ${totalCommands}`,
-      `│ Registrados: ${totalUsers}`,
-      `│ Versión: ${version}`,
-      `│ Estado: ${mode}`,
-      `│ Activo: ${uptime}`,
+      `🌟ᩙ͚   ⠞  ¡Hola, ${greeting()} *${name}*!`,
+      `Soy *${botName}*, aquí tienes mi lista de comandos:`,
+      '𓈒     ֯     ִ ⏝͜︶  𓈒       ׄ    ִ   𖩤⚓𖩣 𓈒',
+      '',
+      `╭─「 *${botName}* 」`,
+      `│ 🎀 Usuario: *${name}*`,
+      `│ 🩰 Prefijo: *${prefix}*`,
+      `│ 🦢 Comandos: *${totalCommands}*`,
+      `│ 🪞 Usuarios registrados: *${totalUsers}*`,
+      `│ 🍰 Yen: *¥${Number(user?.coins) || 0}*`,
+      `│ 🌸 Versión: *${version}*`,
+      `│ ◈ Estado: *${mode}*`,
+      `│ ⏱ Activo: *${uptime}*`,
       '╰──────────────',
       '',
-      '「 CÓMO REGISTRARSE 」',
-      `› ${prefix}reg nombre edad`,
-      `› Ejemplo: ${prefix}reg Luis 20`,
-      '› El registro guarda tu nombre, edad e ID.',
-      '› Después podrás usar tu perfil y los comandos.',
+      '⌗ 🪪̨ᩧ *CÓMO REGISTRARSE*',
+      `› *${prefix}reg nombre edad*`,
+      `› Ejemplo: *${prefix}reg Luis 20*`,
+      '› Guarda tu nombre, edad e ID.',
       '',
-      ...(requested ? [body] : body.split('\n')),
+      body,
       '',
-      `Desarrollado por ${owner}`
+      `> Desarrollado por *${owner}*`
     ].join('\n').replace(/\n{3,}/g, '\n\n')
 
     const mentions = [m.sender]
