@@ -17,4 +17,6 @@ handler.owner = true
 handler.help = ["rei","restart"]
 handler.tags = ["owner"]
 
+handler.desc = 'Reinicia el proceso del bot.'
+
 export default handler
