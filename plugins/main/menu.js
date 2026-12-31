@@ -82,6 +82,7 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
       .join('/')
     const before = `
 💖 ¡𝗛𝗼𝗹𝗮! ${ucapan()}, *${name}*.
+
 ⃞̨࣪▒ 🎀̨ᩧ 𝗖𝗿𝗲𝗮𝗱𝗼𝗿 : *${ownerName()}*
 ⃞̨࣪▒ 🩰̨ᩧ 𝗣𝗋𝖾𝖿𝗶𝗑 𝗔𝖼𝗍𝗂𝗏𝗈:  ﹙ *${p}* ﹚
 ⃞̨࣪▒ 🦢̨ᩧ 𝗖𝗈𝗺𝗮𝗇𝖽𝗈𝘀:  *${totalVisibleCommands}*
