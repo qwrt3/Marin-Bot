@@ -95,7 +95,7 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
       .trim()
 
     const rawCommand = String(m.text || m.body || '').trim()
-    const requestedCategory = normalizeCategory(rawCommand.replace(/^\\S+\\s*/, ''))
+    const requestedCategory = normalizeCategory(rawCommand.replace(/^\S+\s*/, ''))
 
     const categoryKeys = Object.keys(tags).filter(tag =>
       help.some(menu => menu.tags?.includes(tag) && menu.help?.some(Boolean))
