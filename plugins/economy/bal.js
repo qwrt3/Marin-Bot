@@ -25,4 +25,6 @@ handler.tags = ['eco']
 handler.registered = true
 
 
+handler.desc = 'Consulta tu saldo de yenes, experiencia y nivel.'
+
 export default handler
