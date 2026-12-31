@@ -32,4 +32,6 @@ handler.cooldown = {
   }
 }
 
+handler.desc = 'Reclama tu recompensa semanal.'
+
 export default handler
