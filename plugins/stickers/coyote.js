@@ -50,4 +50,6 @@ handler.help = ['coyote <texto>']
 handler.tags = ['sticker']
 handler.registered = true
 
+handler.desc = 'Genera un sticker con el efecto Coyote y texto personalizado.'
+
 export default handler
