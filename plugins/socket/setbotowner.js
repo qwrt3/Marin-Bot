@@ -38,4 +38,6 @@ handler.help = ['setbotowner @user']
 handler.allowPrivate = true
 handler.exp = 0
 
+handler.desc = 'Configura el propietario del subbot.'
+
 export default handler
