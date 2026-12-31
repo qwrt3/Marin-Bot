@@ -90,4 +90,6 @@ handler.help = ['capcut <url>']
 handler.tags = ['dl']
 handler.registered = true
 
+handler.desc = 'Descarga el video de una plantilla o publicación de CapCut.'
+
 export default handler
