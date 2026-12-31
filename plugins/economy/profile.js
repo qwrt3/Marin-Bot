@@ -32,9 +32,9 @@ let handler = async (m, { conn, text }) => {
     ` _ID: *${u.id || 'N/A'}*_ 🆔`
   ])
 
-  const base = global.api.marin.url.replace(/\/+$/, '')
+  const base = global.api.url.replace(/\/+$/, '')
   const imageUrl = new URL(`${base}/api/generate/profile`)
-  imageUrl.searchParams.set('apiKey', global.api.marin.key)
+  imageUrl.searchParams.set('apiKey', global.api.key)
   imageUrl.searchParams.set('name', String(u.name || 'Sin registrar'))
   imageUrl.searchParams.set('age', String(u.age ?? 'N/A'))
   imageUrl.searchParams.set('coins', String(u.coins || 0))
