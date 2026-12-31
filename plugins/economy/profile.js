@@ -1,7 +1,7 @@
 import { getTarget, tag } from '../../lib/simple.js'
 import { cuentaDe, parejasDe } from '../../lib/database.js'
 import { getNeedExp } from '../../lib/level.js'
-import { caja, profileImage } from '../../lib/helpers/caja.js'
+import { profileImage } from '../../lib/helpers/caja.js'
 
 let handler = async (m, { conn, text }) => {
   const targetJid = m.pn(getTarget(m, text)) || m.sender
@@ -19,7 +19,9 @@ let handler = async (m, { conn, text }) => {
     mentions.push(suPareja)
   }
 
-  const caption = caja(' ⌗ 👤 𝗣𝗘𝗥𝗙𝗜𝗟', [
+  const caption = [
+    '⌗ 👤 𝗣𝗘𝗥𝗙𝗜𝗟',
+    '',
     ` _Nombre: *${u.name || 'Sin registrar'}*_ 👤`,
     ` _Edad: *${u.age ?? 'N/A'}*_ 🎂`,
     ` ${pareja}`,
@@ -30,7 +32,7 @@ let handler = async (m, { conn, text }) => {
     ` _Rol: *${u.role}*_ 🏷️`,
     ` _Registrado: *${u.registered ? 'Sí' : 'No'}*_ 📝`,
     ` _ID: *${u.id || 'N/A'}*_ 🆔`
-  ])
+  ].join()
 
   const base = global.api.url.replace(/\/+$/, '')
   const imageUrl = new URL(`${base}/api/generate/profile`)
