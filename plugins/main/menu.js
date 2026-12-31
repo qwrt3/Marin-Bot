@@ -30,7 +30,7 @@ function clockString(ms) {
 
 const ownerName = () => [].concat(global.config?.owner || [])?.[0]?.name || global.dev || 'Equipo Marín'
 
-let handler = async (m, { conn, usedPrefix, user, chat }) => {
+let handler = async (m, { conn, usedPrefix, user, chat, args = [] }) => {
   try {
     const prefix = usedPrefix
     const name = user?.name || m.pushName || await conn.getName(m.sender)
@@ -88,7 +88,7 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
       return count ? `› ${prefix}menu ${tag}  ·  ${available[tag]} (${count})` : null
     }).filter(Boolean)
 
-    const requested = String((m.text || '').trim()).toLowerCase()
+    const requested = String(args.join(' ').trim()).toLowerCase()
     let sections = ''
     if (requested) {
       const key = Object.keys(available).find(tag => tag.toLowerCase() === requested)
