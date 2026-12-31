@@ -15,18 +15,9 @@ let handler = async (m, { conn, text }) => {
   let pareja = '_Pareja: *Sin pareja*_'
   const suPareja = parejasDe(m)[targetJid]
   if (suPareja) {
-    pareja = `_Pareja: *${tag(suPareja)}*_ 💕`
+    pareja = `_Pareja: *${tag(suPareja)}*_` 
     mentions.push(suPareja)
   }
-
-  const fechaRegistro = Number(u.registeredAt)
-    ? new Intl.DateTimeFormat('es-PA', {
-        timeZone: 'America/Panama',
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric'
-      }).format(new Date(u.registeredAt))
-    : 'No disponible (registro anterior)'
 
   const caption = [
     '⌗ 👤 𝗣𝗘𝗥𝗙𝗜𝗟',
@@ -40,8 +31,6 @@ let handler = async (m, { conn, text }) => {
     ` _Nivel: *${u.level}*_ ⭐`,
     ` _Rol: *${u.role}*_ 🏷️`,
     ` _Registrado: *${u.registered ? 'Sí' : 'No'}*_ 📝`,
-    ` _Fecha de registro: *${fechaRegistro}*_ 📅`,
-    ` _Comandos usados: *${Number(u.commandsUsed) || 0}*_ 📊`,
     ` _ID: *${u.id || 'N/A'}*_ 🆔`
   ].join('\n')
 
