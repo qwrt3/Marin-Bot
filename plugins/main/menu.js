@@ -59,7 +59,7 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
         help: Array.isArray(plugin.help) ? plugin.help : [plugin.help],
         tags: Array.isArray(plugin.tags) ? plugin.tags : [plugin.tags],
         prefix: 'customPrefix' in plugin,
-        diamond: plugin.diamond,
+        coins: plugin.coins,
         premium: plugin.premium
       }))
     
@@ -123,7 +123,7 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
             return menu.help.map(helpCmd => {
               return body
                 .replace(/%cmd/g, menu.prefix ? helpCmd : p + helpCmd)
-                .replace(/%isdiamond/g, menu.diamond ? '💎' : '')
+                .replace(/%isdiamond/g, menu.coins ? '¥' : '')
                 .replace(/%isPremium/g, menu.premium ? '🪙' : '')
                 .trim()
             }).join('\n')
