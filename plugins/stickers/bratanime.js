@@ -50,4 +50,6 @@ handler.help = ['bratanime <texto>']
 handler.tags = ['sticker']
 handler.registered = true
 
+handler.desc = 'Genera un sticker Brat con estilo anime y texto.'
+
 export default handler
