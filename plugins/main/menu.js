@@ -83,7 +83,7 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
 ≡ 👤 \`𝗨𝘀𝘂𝗮𝗿𝗶𝗼𝘀 :\` ${rtotalreg}
 `
 
-    const header = `乂 \`%category\`\n`
+    const registrationGuide = `\n⌗ 🪪̨ᩧ *CÓMO REGISTRARSE*\n› *${p}reg nombre edad*\n› Ejemplo: *${p}reg Luis 20*\n`\n\n    const header = `乂 \`%category\`\n`
     const body = `\t◦  \`%cmd\` %isdiamond %isPremium\n`
     const footer = `\n`
     const after = `\n${botName} | Powered By ${ownerName()}`
@@ -131,8 +131,8 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
     ).join('\n')
 
     const _text = selectedCategory
-      ? [before, categoryContent(selectedCategory), after].join('\n')
-      : [before, '*MENÚ POR CATEGORÍAS*\n' + categoryList, after].join('\n')
+      ? [before, registrationGuide, categoryContent(selectedCategory), after].join('\n')
+      : [before, registrationGuide, '*MENÚ POR CATEGORÍAS*\n' + categoryList, after].join('\n')
     const text = _text.trim()
     const mentions = [m.sender]
 
