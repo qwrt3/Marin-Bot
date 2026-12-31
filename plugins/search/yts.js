@@ -107,4 +107,6 @@ handler.help = ['ytsearch']
 handler.tags = ['bs']
 handler.registered = true
 
+handler.desc = 'Busca videos y resultados en YouTube.'
+
 export default handler
