@@ -60,4 +60,6 @@ handler.help = ['brat <texto>']
 handler.tags = ['sticker']
 handler.registered = true
 
+handler.desc = 'Genera un sticker estilo Brat a partir de un texto.'
+
 export default handler
