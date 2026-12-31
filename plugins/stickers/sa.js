@@ -26,9 +26,19 @@ let handler = async (m, { conn, usedPrefix, command, user }) => {
   }
 
   await m.espera()
-  const buffer = await src.download()
+  let buffer
+  let webp
   const esSticker = src.mtype === 'stickerMessage'
-  const webp = esSticker ? buffer : await createSticker(buffer, { isVideo: esVideo, ...autorSticker(m, user) })
+  try {
+    buffer = await src.download()
+    webp = esSticker ? buffer : await createSticker(buffer, { isVideo: esVideo, ...autorSticker(m, user) })
+  } catch (e) {
+    console.error('❌ Error preparando sticker para .sa:', e)
+    await m.reply(esVideo
+      ? '_No pude convertir ese video en sticker. Intenta con un video más corto o de menor resolución._'
+      : '_No pude preparar ese sticker. Inténtalo de nuevo._')
+    return false
+  }
   const animado = esSticker ? !!src.msg?.isAnimated : esVideo
 
   if (esVideo && !src.msg?.gifPlayback && await tieneSonido(buffer)) {
