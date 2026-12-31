@@ -83,7 +83,6 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
     const before = `
 🌟ᩙ͚   ⠞  ¡🅷𝗈𝗅α, ${ucapan()} *${name}*!
 Soy *${botName}*, α𝗊uί esƚά mι lιsƚα de comαndos pαɾα ƚι :
-𓈒     ֯     ִ ⏝͜︶  𓈒       ׄ    ִ   𖩤⚓𖩣 𓈒
 
 ⃞̨࣪▒ 🎀̨ᩧ 𝗢𝗐𝗇𝖾𝗋 : *${ownerName()}*
 ⃞̨࣪▒ 🩰̨ᩧ 𝗣𝗋𝖾𝖿𝗶𝗑 𝗔𝖼𝗍𝗂𝗏𝗈:  ﹙ *${p}* ﹚
@@ -148,7 +147,7 @@ Soy *${botName}*, α𝗊uί esƚά mι lιsƚα de comαndos pαɾα ƚι :
 
     const bodySection = selectedCategory
       ? categoryContent(selectedCategory)
-      : '*MENÚ POR CATEGORÍAS*\\n' + categoryList
+      : '*MENÚ POR CATEGORÍAS*\n' + categoryList
     const _text = [before, bodySection, after].join('\n')
     const text = _text.trim()
     const mentions = [m.sender]
