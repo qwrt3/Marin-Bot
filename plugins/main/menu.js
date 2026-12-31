@@ -51,7 +51,7 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
     const mode = global.opts?.self ? 'Private' : 'Public'
     const botName = global.config?.bot?.name || global.wm || 'Marin Kitagawa'
     const apimarin = global.api?.url || 'No configurada'
-    const version = global.config?.bot?.version || '1.0.0'
+    const version = global.config?.bot?.version || '2.0'
 
     let help = Object.values(global.plugins || {})
       .filter(plugin => !plugin.disabled)
@@ -82,8 +82,6 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
       .join('/')
     const before = `
 💖 ¡𝗛𝗼𝗹𝗮! ${ucapan()}, *${name}*.
-Te comparto el menú de comandos de *${botName}*:
-
 ⃞̨࣪▒ 🎀̨ᩧ 𝗖𝗿𝗲𝗮𝗱𝗼𝗿 : *${ownerName()}*
 ⃞̨࣪▒ 🩰̨ᩧ 𝗣𝗋𝖾𝖿𝗶𝗑 𝗔𝖼𝗍𝗂𝗏𝗈:  ﹙ *${p}* ﹚
 ⃞̨࣪▒ 🦢̨ᩧ 𝗖𝗈𝗺𝗮𝗇𝖽𝗈𝘀:  *${totalVisibleCommands}*
