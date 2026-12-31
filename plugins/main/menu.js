@@ -95,26 +95,52 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
     const footer = `\n`
     const after = `\n${botName} | Powered By ${ownerName()}`
 
-    let _text = [
-      before,
-      ...Object.keys(tags).map(tag => {
-        return header.replace(/%category/g, tags[tag]) + '\n' + [
-          ...help
-          .filter(menu => menu.tags && menu.tags.includes(tag) && menu.help)
-          .map(menu => {
-            return menu.help.map(helpCmd => {
-              return body
-                .replace(/%cmd/g, menu.prefix ? helpCmd : p + helpCmd)
-                .replace(/%isdiamond/g, menu.coins ? '¥' : '')
-                .replace(/%isPremium/g, menu.premium ? '🪙' : '')
-                .trim()
-            }).join('\n')
-          }),
-          footer
-        ].join('\n')
-      }),
-      after
-    ].join('\n')
+    const normalizeCategory = value => String(value || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\\u0300-\\u036f]/g, '')
+      .trim()
+
+    const requestedCategory = normalizeCategory(
+      String(m.text || m.body || '').trim().split(/\\s+/).slice(1).join(' ')
+    )
+
+    const categoryKeys = Object.keys(tags).filter(tag =>
+      help.some(menu => menu.tags?.includes(tag) && menu.help?.some(Boolean))
+    )
+
+    const categoryContent = tag => {
+      const commands = help
+        .filter(menu => menu.tags?.includes(tag) && menu.help)
+        .flatMap(menu => menu.help.map(helpCmd =>
+          body
+            .replace(/%cmd/g, menu.prefix ? helpCmd : p + helpCmd)
+            .replace(/%isdiamond/g, menu.coins ? '¥' : '')
+            .replace(/%isPremium/g, menu.premium ? '🪙' : '')
+            .trim()
+        ))
+      return header.replace(/%category/g, tags[tag]) + '\\n' + commands.join('\\n') + footer
+    }
+
+    let selectedCategory = ''
+    if (requestedCategory) {
+      selectedCategory = categoryKeys.find(tag =>
+        normalizeCategory(tag) === requestedCategory ||
+        normalizeCategory(tags[tag]) === requestedCategory
+      ) || ''
+      if (!selectedCategory) {
+        const available = categoryKeys.map(tag => `• ${p}menu ${tag}`).join('\\n')
+        return m.reply(`La categoría *${requestedCategory}* no existe.\\n\\nCategorías disponibles:\\n${available}`)
+      }
+    }
+
+    const categoryList = categoryKeys.map(tag =>
+      `• ${p}menu ${tag} — ${tags[tag]}`
+    ).join('\\n')
+
+    const _text = selectedCategory
+      ? [before, categoryContent(selectedCategory), after].join('\\n')
+      : [before, '*MENÚ POR CATEGORÍAS*\\n' + categoryList, after].join('\\n')
 
     const text = _text.trim()
     const mentions = [m.sender]
