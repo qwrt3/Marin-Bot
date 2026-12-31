@@ -96,7 +96,7 @@ Soy *${botName}*, α𝗊uί esƚά mι lιsƚα de comαndos pαɾα ƚι :
     const header = `乂 ` + '`%category`' + `\n`
     const body = `\t◦  ` + '`%cmd`' + ` %isdiamond %isPremium\n`
     const footer = `\n`
-    const after = `\n${botName} | Powered By ${ownerName()}`
+    const after = ''
 
     const normalizeCategory = value => String(value || '')
       .toLowerCase()
