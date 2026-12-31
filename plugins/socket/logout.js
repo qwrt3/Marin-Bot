@@ -37,4 +37,6 @@ handler.help = ['logout']
 handler.allowPrivate = true
 handler.exp = 0
 
+handler.desc = 'Cierra la sesión del subbot.'
+
 export default handler
