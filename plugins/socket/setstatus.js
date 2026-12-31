@@ -22,4 +22,6 @@ handler.help = ['setstatus <texto>']
 handler.allowPrivate = true
 handler.exp = 0
 
+handler.desc = 'Actualiza el estado de texto del subbot.'
+
 export default handler
