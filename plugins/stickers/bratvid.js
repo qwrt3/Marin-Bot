@@ -73,4 +73,6 @@ handler.help = ['bratvid <texto>']
 handler.tags = ['tool']
 handler.registered = true
 
+handler.desc = 'Genera un sticker animado estilo Brat a partir de un texto.'
+
 export default handler
