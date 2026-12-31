@@ -52,4 +52,6 @@ handler.owner = true
 handler.help = ["setprimary @bot","setprimary status","setprimary off"]
 handler.tags = ["group"]
 
+handler.desc = 'Selecciona el bot principal que responderá en este grupo.'
+
 export default handler
