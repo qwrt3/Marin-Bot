@@ -3,34 +3,19 @@ import { precios, siHayTexto } from '../../lib/economia.js'
 const API_URL = 'https://marin-api.cc.cd/api/download/capcut'
 const API_KEY = 'marin-api'
 
-function obtenerVideo(data) {
-  if (typeof data === 'string') return data
-  if (Array.isArray(data)) {
-    for (const item of data) {
-      const url = obtenerVideo(item)
-      if (url) return url
-    }
-    return ''
-  }
-  if (!data || typeof data !== 'object') return ''
+function obtenerVideo(result) {
+  const data = result?.result?.data || result?.data?.data || result?.data || result
+  const media = Array.isArray(data?.mediaUrls) ? data.mediaUrls : []
+  const video = media.find(item => item?.type === 'video' && typeof item?.url === 'string' && /^https?:\/\//i.test(item.url))
+  if (video) return { url: video.url, title: data.title || '' }
 
+  const fallback = result?.result?.data || result?.data || result
   const keys = ['video', 'videoUrl', 'video_url', 'download', 'downloadUrl', 'download_url', 'play', 'url']
   for (const key of keys) {
-    const value = data[key]
-    if (typeof value === 'string' && /^https?:\/\//i.test(value)) return value
-    if (value && typeof value === 'object') {
-      const nested = obtenerVideo(value)
-      if (nested) return nested
-    }
+    const value = fallback?.[key]
+    if (typeof value === 'string' && /^https?:\/\//i.test(value)) return { url: value, title: fallback?.title || '' }
   }
-
-  for (const value of Object.values(data)) {
-    if (value && typeof value === 'object') {
-      const nested = obtenerVideo(value)
-      if (nested) return nested
-    }
-  }
-  return ''
+  return { url: '', title: data?.title || '' }
 }
 
 let handler = async (m, { conn, args }) => {
@@ -60,14 +45,14 @@ let handler = async (m, { conn, args }) => {
     let title = ''
     if (contentType.includes('json')) {
       const result = await response.json()
-      if (!result?.status || !result?.data) {
+      if (!result?.status) {
         await m.reply(result?.message || result?.error || '_No se pudo obtener el video de ese enlace de CapCut._')
         return false
       }
 
-      const data = result.data
-      videoUrl = obtenerVideo(data)
-      title = data?.title || data?.name || data?.caption || ''
+      const video = obtenerVideo(result)
+      videoUrl = video.url
+      title = video.title
     } else if (contentType.startsWith('video/')) {
       const buffer = Buffer.from(await response.arrayBuffer())
       if (!buffer.length) throw new Error('La API devolvió un video vacío')
