@@ -134,4 +134,6 @@ handler.exp = 0
 handler.help = ["add","remove","addmonedas","adddiamantes","addxp","quitarmonedas","quitardiamantes","quitarxp"]
 handler.tags = ["owner"]
 
+handler.desc = 'Administra usuarios y ajusta sus yenes o experiencia.'
+
 export default handler
