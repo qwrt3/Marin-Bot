@@ -18,12 +18,14 @@ tool: '𝑻𝑶𝑶𝑳𝑺 🎐'
 }
 
 function ucapan() {
-  const h = new Date().getHours()
-  if (h >= 18) return 'Good night. 🌃'
-  if (h >= 15) return 'Good afternoon. 🌇'
-  if (h >= 10) return 'Good afternoon. 🌇'
-  if (h >= 4) return 'Good morning. ⛅'
-  return 'Hello.'
+  const h = Number(new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/Panama',
+    hour: '2-digit',
+    hourCycle: 'h23'
+  }).format(new Date()))
+  if (h >= 18) return 'Buenas noches'
+  if (h >= 12) return 'Buenas tardes'
+  return 'Buenos días'
 }
 
 function clockString(ms) {
@@ -69,14 +71,17 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
     const totalVisibleCommands = help
       .filter(plugin => plugin.help && plugin.tags)
       .reduce((total, plugin) => total + plugin.help.filter(Boolean).length, 0)
-    const fecha = new Date().toLocaleDateString('es-PA', {
+    const dateParts = new Intl.DateTimeFormat('en-GB', {
       timeZone: 'America/Panama',
       day: '2-digit',
       month: '2-digit',
       year: 'numeric'
-    })
+    }).formatToParts(new Date())
+    const fecha = ['day', 'month', 'year']
+      .map(type => dateParts.find(part => part.type === type)?.value || '')
+      .join('/')
     const before = `
-🌟ᩙ͚   ⠞  ¡🅷𝗈𝗅α , ${ucapan()} *${name}*!
+🌟ᩙ͚   ⠞  ¡🅷𝗈𝗅α, ${ucapan()} *${name}*!
 Soy *${botName}*, α𝗊uί esƚά mι lιsƚα de comαndos pαɾα ƚι :
 𓈒     ֯     ִ ⏝͜︶  𓈒       ׄ    ִ   𖩤⚓𖩣 𓈒
 
@@ -145,7 +150,7 @@ Soy *${botName}*, α𝗊uί esƚά mι lιsƚα de comαndos pαɾα ƚι :
     const bodySection = selectedCategory
       ? categoryContent(selectedCategory)
       : '*MENÚ POR CATEGORÍAS*\\n' + categoryList
-    const _text = [before, bodySection, after].join('\\n')
+    const _text = [before, bodySection, after].join('\n')
     const text = _text.trim()
     const mentions = [m.sender]
 
