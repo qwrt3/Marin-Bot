@@ -33,4 +33,6 @@ handler.help = ['self on/off']
 handler.allowPrivate = true
 handler.exp = 0
 
+handler.desc = 'Activa o desactiva el modo privado del subbot.'
+
 export default handler
