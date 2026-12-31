@@ -79,9 +79,7 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
 ≡ 🎀 \`𝗣𝗿𝗲𝗳𝗶𝘅 :\` [ *${p}* ]
 ≡ 🌸 \`𝗩𝗲𝗿𝘀𝗶𝗼𝗻 :\` ${version}
 ≡ 👤 \`𝗨𝘀𝘂𝗮𝗿𝗶𝗼𝘀 :\` ${rtotalreg}
-`
 
-    const registrationGuide = `
 ⌗ 🪪̨ᩧ *CÓMO REGISTRARSE*
 › *${p}reg nombre edad*
 › Ejemplo: *${p}reg Luis 20*
@@ -134,7 +132,7 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
     ).join('\n')
 
     const _text = selectedCategory
-      ? [before, registrationGuide, categoryContent(selectedCategory), after].join('\n')
+      ? [before, categoryContent(selectedCategory), after].join('\n')
       : [before, registrationGuide, '*MENÚ POR CATEGORÍAS*\n' + categoryList, after].join('\n')
     const text = _text.trim()
     const mentions = [m.sender]
