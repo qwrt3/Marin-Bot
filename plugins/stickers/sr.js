@@ -5,22 +5,11 @@ const isImage = media => media && (
   /^image\//i.test(media.mimetype || '')
 )
 
-const getResultUrl = data => {
-  const result = data?.result ?? data?.data ?? data
-  return result?.url ||
-    result?.image_url ||
-    result?.imageUrl ||
-    result?.download_url ||
-    result?.downloadUrl ||
-    result?.output ||
-    null
-}
-
 const handler = async (m, { conn, user }) => {
   const source = isImage(m) ? m : isImage(m.quoted) ? m.quoted : null
 
   if (!source) {
-    return m.reply('_Envía o responde a una imagen con *.sr* para quitarle el fondo._')
+    return m.reply('_Envía una captura o responde a una imagen con *.sr* para recortar los stickers visibles._')
   }
 
   await m.espera()
@@ -28,14 +17,18 @@ const handler = async (m, { conn, user }) => {
   try {
     const config = global.api
     if (!config?.url || !config?.key) {
-      throw new Error('La configuración de Marin API no está disponible.')
+      throw new Error('La configuración de Marín API no está disponible.')
     }
 
     const input = await source.download()
     if (!input?.length) throw new Error('No pude descargar la imagen.')
 
-    const mime = source.mimetype || 'image/jpeg'
-    const extension = mime.includes('png') ? 'png' : mime.includes('webp') ? 'webp' : 'jpg'
+    const mime = (source.mimetype || 'image/jpeg').split(';')[0].toLowerCase()
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(mime)) {
+      throw new Error('La API solo acepta imágenes PNG, JPG o WEBP.')
+    }
+
+    const extension = mime === 'image/png' ? 'png' : mime === 'image/webp' ? 'webp' : 'jpg'
     const form = new FormData()
     form.append('image', new Blob([input], { type: mime }), `image.${extension}`)
 
@@ -45,81 +38,55 @@ const handler = async (m, { conn, user }) => {
     const response = await fetch(endpoint, {
       method: 'POST',
       body: form,
-      headers: { accept: 'image/*, application/json' },
+      headers: { accept: 'application/json' },
       signal: AbortSignal.timeout(90000)
     })
 
-    const contentType = (response.headers.get('content-type') || '').toLowerCase()
+    const raw = await response.text()
+    let data
 
-    if (!response.ok) {
-      const errorText = await response.text().catch(() => '')
-      let message = `Marin API respondió HTTP ${response.status}.`
-      try {
-        const errorJson = JSON.parse(errorText)
-        message = errorJson?.message || errorJson?.error || message
-      } catch {}
-      throw new Error(message)
+    try {
+      data = JSON.parse(raw)
+    } catch {
+      const preview = raw.slice(0, 180).replace(/\s+/g, ' ')
+      throw new Error(`Marín API devolvió una respuesta no válida (HTTP ${response.status}): ${preview || '(vacía)'}`)
     }
 
-    let output
-
-    if (contentType.includes('application/json')) {
-      const raw = await response.text()
-      let data
-
-      try {
-        data = JSON.parse(raw)
-      } catch (error) {
-        const preview = raw.slice(0, 180).replace(/\s+/g, ' ')
-        throw new Error(`Marin API devolvió JSON inválido. Respuesta: ${preview || '(vacía)'}`)
-      }
-
-      if (data?.status === false) {
-        throw new Error(data?.message || data?.error || 'La API no pudo quitar el fondo.')
-      }
-
-      const imageUrl = getResultUrl(data)
-      if (imageUrl) {
-        const mediaUrl = new URL(imageUrl, config.url)
-        if (!['http:', 'https:'].includes(mediaUrl.protocol)) {
-          throw new Error('La API devolvió un enlace de imagen no válido.')
-        }
-        const imageResponse = await fetch(mediaUrl, {
-          headers: { accept: 'image/*' },
-          signal: AbortSignal.timeout(60000)
-        })
-        if (!imageResponse.ok) {
-          throw new Error(`No pude descargar el resultado (HTTP ${imageResponse.status}).`)
-        }
-        output = Buffer.from(await imageResponse.arrayBuffer())
-      } else {
-        const base64 = data?.result?.base64 || data?.data?.base64 || data?.base64
-        if (!base64) throw new Error(data?.message || data?.error || 'La API no devolvió la imagen procesada.')
-        output = Buffer.from(base64.replace(/^data:image\/[^;]+;base64,/i, ''), 'base64')
-      }
-    } else if (contentType.startsWith('image/')) {
-      output = Buffer.from(await response.arrayBuffer())
-    } else {
-      const raw = await response.text().catch(() => '')
-      throw new Error(`Formato de respuesta no compatible: ${contentType || 'desconocido'}. ${raw.slice(0, 120)}`)
+    if (!response.ok || data?.status !== true) {
+      throw new Error(data?.error || data?.message || `Marín API respondió HTTP ${response.status}.`)
     }
 
-    if (!output?.length) throw new Error('La imagen procesada está vacía.')
+    if (!Array.isArray(data.stickers) || !data.stickers.length) {
+      throw new Error('Marín API no detectó stickers en esa imagen.')
+    }
 
-    const sticker = await createSticker(output, {
-      isVideo: false,
-      ...autorSticker(m, user)
-    })
-    await conn.sendMessage(m.chat, { sticker }, { quoted: m })
+    let sent = 0
+    for (const item of data.stickers.slice(0, 24)) {
+      if (!item?.data) continue
+
+      const image = Buffer.from(item.data, 'base64')
+      if (!image.length) continue
+
+      const sticker = await createSticker(image, {
+        isVideo: false,
+        ...autorSticker(m, user)
+      })
+
+      await conn.sendMessage(m.chat, { sticker }, { quoted: m })
+      sent++
+    }
+
+    if (!sent) throw new Error('La API no devolvió imágenes de stickers válidas.')
+    if (sent > 1) await m.reply(`Listo, recorté ${sent} stickers.`)
   } catch (error) {
     console.error('[sticker-cutout]', error)
-    await m.reply(`_No pude quitar el fondo de la imagen._\n${error.message || global.messages?.error || ''}`)
+    await m.reply(`_No pude recortar los stickers._\n${error.message || global.messages?.error || ''}`)
     return false
   }
 }
 
 handler.command = /^(sr|cutout|removebg)$/i
-handler.help = ['sr (responde a una imagen)']
+handler.help = ['sr (responde a una captura con stickers)']
 handler.tags = ['sticker']
 handler.registered = true
 
