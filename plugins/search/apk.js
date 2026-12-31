@@ -1,7 +1,6 @@
 import fs from 'fs'
 import { fileURLToPath } from 'url'
 import { getJson } from '../../lib/helpers/http.js'
-import { precios } from '../../lib/economia.js'
 
 const banner = fileURLToPath(new URL('../../src/img/apk.jpg', import.meta.url))
 
@@ -112,6 +111,5 @@ handler.help = ['apk']
 handler.tags = ['bs']
 handler.registered = true
 
-handler.diamonds = (m, { text }) => text && esEleccion(text) && sessions.has(m.sender) ? precios.descarga : 0
 
 export default handler

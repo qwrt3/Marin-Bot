@@ -1,5 +1,4 @@
 import yts from 'yt-search'
-import { precios } from '../../lib/economia.js'
 
 const comandosAudio = ['play', 'ytmp3', 'yt']
 const comandosVideo = ['play2', 'ytmp4', 'yt2']
@@ -17,19 +16,12 @@ const newsletterContext = {
 }
 
 const esLink = texto => /youtube\.com|youtu\.be/.test(texto || '')
-const precio = command => comandosVideo.includes(command) ? precios.videoYoutube : precios.descarga
 
-let handler = async (m, { conn, args, text, command, user, usedPrefix }) => {
+let handler = async (m, { conn, args, text, command, usedPrefix }) => {
   if (!text) return m.reply('_Escribe lo que quieres buscar._')
 
   const isAudio = comandosAudio.includes(command)
   const conLink = esLink(args[0])
-  const costo = precio(command)
-
-  if (!conLink && user.coins < costo) {
-    return m.reply(`_No tienes suficientes yenes. Necesitas *¥${costo}*._`)
-  }
-
   await m.espera()
 
   let etapa = 'buscando el video'
@@ -96,8 +88,6 @@ let handler = async (m, { conn, args, text, command, user, usedPrefix }) => {
     const canal = payload.channel || payload.author || video.author?.name || 'Desconocido'
     const duracion = payload.duration || video.timestamp || 'Desconocida'
     const thumbnail = payload.thumbnail || video.thumbnail || null
-
-    if (!conLink && costo > 0) user.coins -= costo
 
     const caption = `00:00 ━━━━⬤─────── ${duracion}
 
@@ -178,6 +168,5 @@ handler.descarga = true
 handler.registered = true
 handler.help = ['play', 'play2']
 handler.tags = ['dl']
-handler.coins = (m, { args, command }) => esLink(args[0]) ? precio(command) : 0
 
 export default handler

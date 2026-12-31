@@ -1,4 +1,3 @@
-import { precios, siHayTexto } from '../../lib/economia.js'
 
 let handler = async (m, { conn, args }) => {
   const input = args.join(' ').trim()
@@ -76,6 +75,5 @@ handler.command = ['spotify', 'sp']
 handler.help = ['spotify <nombre o enlace de Spotify>']
 handler.tags = ['dl']
 handler.registered = true
-handler.diamonds = siHayTexto(precios.descarga)
 
 export default handler

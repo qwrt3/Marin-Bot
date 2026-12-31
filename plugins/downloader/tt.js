@@ -1,4 +1,3 @@
-import { precios, siHayTexto } from '../../lib/economia.js'
 import { createRequire } from 'module'
 import { getBuffer } from '../../lib/helpers/http.js'
 
@@ -166,5 +165,4 @@ handler.help = ['tiktok']
 handler.tags = ['dl']
 handler.descarga = true
 handler.registered = true
-handler.coins = siHayTexto(precios.descarga)
 export default handler

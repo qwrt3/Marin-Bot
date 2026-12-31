@@ -1,4 +1,3 @@
-import { precios, siHayTexto } from '../../lib/economia.js'
 
 const API_URL = 'https://marin-api.cc.cd/api/download/capcut'
 const API_KEY = 'marin-api'
@@ -90,6 +89,5 @@ handler.command = ['capcut', 'cc']
 handler.help = ['capcut <url>']
 handler.tags = ['dl']
 handler.registered = true
-handler.coins = siHayTexto(precios.descarga)
 
 export default handler

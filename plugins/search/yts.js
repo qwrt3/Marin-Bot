@@ -1,7 +1,6 @@
 import fs from 'fs'
 import { getJson } from '../../lib/helpers/http.js'
 import { fileURLToPath } from 'url'
-import { precios } from '../../lib/economia.js'
 
 const banner = fileURLToPath(new URL('../../src/img/yts.jpg', import.meta.url))
 const maxResultados = 10
@@ -107,10 +106,5 @@ handler.command = [...comandosAudio, ...comandosVideo]
 handler.help = ['ytsearch']
 handler.tags = ['bs']
 handler.registered = true
-handler.diamonds = (m, { text, command }) => {
-  const eleccion = leerEleccion(text)
-  if (!eleccion || !sessions.has(m.sender)) return 0
-  return esAudio(command, eleccion) ? precios.descarga : precios.videoYoutube
-}
 
 export default handler

@@ -1,4 +1,3 @@
-import { precios, siHayTexto } from '../../lib/economia.js'
 
 let handler = async (m, { conn, args }) => {
   const url = args[0]
@@ -89,6 +88,5 @@ handler.command = ['x', 'twitter', 'tw']
 handler.help = ['x <url>']
 handler.tags = ['dl']
 handler.registered = true
-handler.coins = siHayTexto(precios.descarga)
 
 export default handler
