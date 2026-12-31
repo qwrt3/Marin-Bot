@@ -66,24 +66,35 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
       delete tags.ansfw
     }
 
+    const totalVisibleCommands = help
+      .filter(plugin => plugin.help && plugin.tags)
+      .reduce((total, plugin) => total + plugin.help.filter(Boolean).length, 0)
+    const fecha = new Date().toLocaleDateString('es-PA', {
+      timeZone: 'America/Panama',
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric'
+    })
     const before = `
-𝑴𝑨𝑹𝑰𝑵 𝑩𝑶𝑻
+🌟ᩙ͚   ⠞  ¡🅷𝗈𝗅α , ${ucapan()} *${name}*!
+Soy *${botName}*, α𝗊uί esƚά mι lιsƚα de comαndos pαɾα ƚι :
+𓈒     ֯     ִ ⏝͜︶  𓈒       ׄ    ִ   𖩤⚓𖩣 𓈒
 
-🍄 ${ucapan()} @${m.sender.split('@')[0]}
-
-≡ 💖 \`𝗡𝗼𝗺𝗯𝗿𝗲 :\` ${name}
-≡ 💴 \`𝗬𝗲𝗻𝗲𝘀 :\` ¥${user?.dinero ?? 0}
-≡ 🍓 \`𝗛𝗼𝘀𝘁𝗶𝗻𝗴:\` BoxMine
-≡ 🫧 \`𝗔𝗽𝗶 :\` ${apimarin}
-≡ 😻 \`𝗖𝗿𝗲𝗮𝗱𝗼𝗿 :\` ${ownerName()}
-≡ 🎀 \`𝗣𝗿𝗲𝗳𝗶𝘅 :\` [ *${p}* ]
-≡ 🌸 \`𝗩𝗲𝗿𝘀𝗶𝗼𝗻 :\` ${version}
-≡ 👤 \`𝗨𝘀𝘂𝗮𝗿𝗶𝗼𝘀 :\` ${rtotalreg}
+⃞̨࣪▒ 🎀̨ᩧ 𝗢𝗐𝗇𝖾𝗋 : *${ownerName()}*
+⃞̨࣪▒ 🩰̨ᩧ 𝗣𝗋𝖾𝖿𝗶𝗑 𝗔𝖼𝗍𝗂𝗏𝗈:  ﹙ *${p}* ﹚
+⃞̨࣪▒ 🦢̨ᩧ 𝗖𝗈𝗺𝗮𝗇𝖽𝗈𝘀:  *${totalVisibleCommands}*
+⃞̨࣪▒ 🪞̨ᩧ 𝗨𝘀𝗎𝖺𝗋𝗂𝗈𝗌:  *${rtotalreg}*
+⃞̨࣪▒ 🍰̨ᩧ 𝗠𝗈𝗇𝖾𝖽𝖺:  *Yen (¥)*
+⃞̨࣪▒ 🌸̨ᩧ 𝗩𝖾𝗋𝗌𝗂𝗈́𝗇:  *${version}*
+⃞̨࣪▒ 📅̨ᩧ 𝗙𝖾𝖼𝗁𝖺:  *${fecha}*
 
 ⌗ 🪪̨ᩧ *CÓMO REGISTRARSE*
 › *${p}reg nombre edad*
 › Ejemplo: *${p}reg Luis 20*
+
+⏜᷼͡︵   𐂯᪲ㅤׅㅤׄ🦇ິ︬ㅤׄㅤ𐂯᪲ㅤׅㅤ︵᷼͡⏜
 `
+
     const header = `乂 ` + '`%category`' + `\n`
     const body = `\t◦  ` + '`%cmd`' + ` %isdiamond %isPremium\n`
     const footer = `\n`
@@ -131,9 +142,10 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
       `• ${p}menu ${tag} — ${tags[tag]}`
     ).join('\n')
 
-    const _text = selectedCategory
-      ? [before, categoryContent(selectedCategory), after].join('\n')
-      : [before, '*MENÚ POR CATEGORÍAS*\n' + categoryList, after].join('\n')
+    const bodySection = selectedCategory
+      ? categoryContent(selectedCategory)
+      : '*MENÚ POR CATEGORÍAS*\\n' + categoryList
+    const _text = [before, bodySection, after].join('\\n')
     const text = _text.trim()
     const mentions = [m.sender]
 
