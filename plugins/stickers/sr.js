@@ -49,6 +49,8 @@ const handler = async (m, { conn, user }) => {
       signal: AbortSignal.timeout(90000)
     })
 
+    const contentType = (response.headers.get('content-type') || '').toLowerCase()
+
     if (!response.ok) {
       const errorText = await response.text().catch(() => '')
       let message = `Marin API respondió HTTP ${response.status}.`
@@ -59,11 +61,19 @@ const handler = async (m, { conn, user }) => {
       throw new Error(message)
     }
 
-    const contentType = (response.headers.get('content-type') || '').toLowerCase()
     let output
 
     if (contentType.includes('application/json')) {
-      const data = await response.json()
+      const raw = await response.text()
+      let data
+
+      try {
+        data = JSON.parse(raw)
+      } catch (error) {
+        const preview = raw.slice(0, 180).replace(/\s+/g, ' ')
+        throw new Error(`Marin API devolvió JSON inválido. Respuesta: ${preview || '(vacía)'}`)
+      }
+
       if (data?.status === false) {
         throw new Error(data?.message || data?.error || 'La API no pudo quitar el fondo.')
       }
@@ -90,7 +100,8 @@ const handler = async (m, { conn, user }) => {
     } else if (contentType.startsWith('image/')) {
       output = Buffer.from(await response.arrayBuffer())
     } else {
-      throw new Error(`Formato de respuesta no compatible: ${contentType || 'desconocido'}.`)
+      const raw = await response.text().catch(() => '')
+      throw new Error(`Formato de respuesta no compatible: ${contentType || 'desconocido'}. ${raw.slice(0, 120)}`)
     }
 
     if (!output?.length) throw new Error('La imagen procesada está vacía.')
