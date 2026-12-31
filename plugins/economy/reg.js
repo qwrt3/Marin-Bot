@@ -97,4 +97,6 @@ handler.command = /^(reg|register|registrar|unreg|unregister|anular|id|myid)$/i
 handler.help = ['registrar']
 handler.tags = ['eco']
 
+handler.desc = 'Registra tu cuenta para habilitar las funciones del bot.'
+
 export default handler
