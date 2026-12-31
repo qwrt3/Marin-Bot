@@ -20,12 +20,12 @@ let handler = async (m, { args, user, usedPrefix }) => {
 
   const wager = Number(rawAmount)
   if (!Number.isSafeInteger(wager) || wager < 10) {
-    return m.reply('_La apuesta mínima es de 10 monedas._')
+    return m.reply('_La apuesta mínima es de 10 yenes._')
   }
 
   const balance = Math.max(0, Number(user.coins) || 0)
   if (balance < wager) {
-    return m.reply(`_No tienes suficientes monedas. Tu saldo es de *${balance.toLocaleString('es-PA')}*._`)
+    return m.reply(`_No tienes suficientes yenes. Tu saldo es de *${balance.toLocaleString('es-PA')}*._`)
   }
 
   const result = Math.floor(Math.random() * 100)
@@ -39,9 +39,9 @@ let handler = async (m, { args, user, usedPrefix }) => {
     `🎡 *「 RULETA 」*\n\n` +
     `Resultado: *${label.toUpperCase()}* (${result})\n` +
     (won
-      ? `¡Ganaste *${wager.toLocaleString('es-PA')} monedas*!`
-      : `Perdiste *${wager.toLocaleString('es-PA')} monedas*.`) +
-    `\n\n> Saldo actual: *${user.coins.toLocaleString('es-PA')} monedas*`
+      ? `¡Ganaste *${wager.toLocaleString('es-PA')} yenes*!`
+      : `Perdiste *${wager.toLocaleString('es-PA')} yenes*.`) +
+    `\n\n> Saldo actual: *${user.coins.toLocaleString('es-PA')} yenes*`
   )
 }
 

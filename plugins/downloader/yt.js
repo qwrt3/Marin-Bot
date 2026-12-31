@@ -1,5 +1,5 @@
 import yts from 'yt-search'
-import { precios, mensajeSinDiamantes } from '../../lib/economia.js'
+import { precios } from '../../lib/economia.js'
 
 const comandosAudio = ['play', 'ytmp3', 'yt']
 const comandosVideo = ['play2', 'ytmp4', 'yt2']
@@ -26,8 +26,8 @@ let handler = async (m, { conn, args, text, command, user, usedPrefix }) => {
   const conLink = esLink(args[0])
   const costo = precio(command)
 
-  if (!conLink && user.diamonds < costo) {
-    return m.reply(mensajeSinDiamantes(costo, user, usedPrefix))
+  if (!conLink && user.coins < costo) {
+    return m.reply(`_No tienes suficientes yenes. Necesitas *¥${costo}*._`)
   }
 
   await m.espera()
@@ -97,7 +97,7 @@ let handler = async (m, { conn, args, text, command, user, usedPrefix }) => {
     const duracion = payload.duration || video.timestamp || 'Desconocida'
     const thumbnail = payload.thumbnail || video.thumbnail || null
 
-    if (!conLink && costo > 0) user.diamonds -= costo
+    if (!conLink && costo > 0) user.coins -= costo
 
     const caption = `00:00 ━━━━⬤─────── ${duracion}
 
@@ -178,6 +178,6 @@ handler.descarga = true
 handler.registered = true
 handler.help = ['play', 'play2']
 handler.tags = ['dl']
-handler.diamonds = (m, { args, command }) => esLink(args[0]) ? precio(command) : 0
+handler.coins = (m, { args, command }) => esLink(args[0]) ? precio(command) : 0
 
 export default handler

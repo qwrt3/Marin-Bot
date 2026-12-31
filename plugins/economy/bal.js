@@ -13,8 +13,7 @@ let handler = async (m, { conn, text }) => {
 
   return conImagen(conn, m, 'bal.jpg', caja(' 💰 *「 BALANCE 」* 💰', [
     ` _Usuario: *${u.name}*_ 👤`,
-    ` _Monedas: *${u.coins}*_ 🪙`,
-    ` _Diamantes: *${u.diamonds}*_ 💎`,
+    ` _Yen: *¥${u.coins}*_`,
     ` _Exp: *${u.exp}/${getNeedExp(u.level)}*_ ✨`,
     ` _Nivel: *${u.level}*_ ⭐`
   ]))

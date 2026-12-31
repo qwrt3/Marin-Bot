@@ -31,12 +31,12 @@ let handler = async (m, { args, user, usedPrefix }) => {
 
     if ((Number(opponent.coins) || 0) < duel.amount) {
       pendingDuels.splice(index, 1)
-      return m.reply(`_No tienes las *${formato(duel.amount)} monedas* necesarias; el reto fue cancelado._`)
+      return m.reply(`_No tienes las *${formato(duel.amount)} yenes* necesarias; el reto fue cancelado._`)
     }
 
     if ((Number(challenger.coins) || 0) < duel.amount) {
       pendingDuels.splice(index, 1)
-      return m.reply(`_${tag(duel.fromId)} ya no tiene las monedas necesarias; el reto fue cancelado._`, {
+      return m.reply(`_${tag(duel.fromId)} ya no tiene las yenes necesarias; el reto fue cancelado._`, {
         mentions: [duel.fromId]
       })
     }
@@ -51,7 +51,7 @@ let handler = async (m, { args, user, usedPrefix }) => {
         `🎲 *「 DUELO DE DADOS 」*\n\n` +
         `@${duel.fromId.split('@')[0]} lanzó: *${challengerRoll}*\n` +
         `@${m.sender.split('@')[0]} lanzó: *${opponentRoll}*\n\n` +
-        '_¡Empate! Nadie gana ni pierde monedas._',
+        '_¡Empate! Nadie gana ni pierde yenes._',
         { mentions: [duel.fromId, m.sender] }
       )
     }
@@ -70,7 +70,7 @@ let handler = async (m, { args, user, usedPrefix }) => {
       `@${duel.fromId.split('@')[0]} lanzó: *${challengerRoll}*\n` +
       `@${m.sender.split('@')[0]} lanzó: *${opponentRoll}*\n\n` +
       `🏆 Ganador: *@${winnerId.split('@')[0]}*\n` +
-      `Premio: *${formato(duel.amount)} monedas*.`,
+      `Premio: *${formato(duel.amount)} yenes*.`,
       { mentions: [duel.fromId, m.sender, winnerId] }
     )
   }
@@ -99,15 +99,15 @@ let handler = async (m, { args, user, usedPrefix }) => {
 
   const amount = Number(rawAmount)
   if (!Number.isSafeInteger(amount) || amount < 10) {
-    return m.reply('_La apuesta mínima es de 10 monedas._')
+    return m.reply('_La apuesta mínima es de 10 yenes._')
   }
 
   if ((Number(challenger.coins) || 0) < amount) {
-    return m.reply(`_No tienes suficientes monedas. Tu saldo es de *${formato(challenger.coins)}*._`)
+    return m.reply(`_No tienes suficientes yenes. Tu saldo es de *${formato(challenger.coins)}*._`)
   }
 
   if ((Number(opponent.coins) || 0) < amount) {
-    return m.reply(`_${tag(target)} no tiene suficientes monedas para cubrir la apuesta._`, {
+    return m.reply(`_${tag(target)} no tiene suficientes yenes para cubrir la apuesta._`, {
       mentions: [target]
     })
   }
@@ -129,7 +129,7 @@ let handler = async (m, { args, user, usedPrefix }) => {
 
   return m.reply(
     `🎲 *「 RETO DE DADOS 」*\n\n` +
-    `@${m.sender.split('@')[0]} retó a @${target.split('@')[0]} por *${formato(amount)} monedas*.\n\n` +
+    `@${m.sender.split('@')[0]} retó a @${target.split('@')[0]} por *${formato(amount)} yenes*.\n\n` +
     `> Para aceptar, @${target.split('@')[0]} debe escribir *${usedPrefix}duelo* en los próximos 5 minutos.`,
     { mentions: [m.sender, target] }
   )

@@ -18,12 +18,12 @@ let handler = async (m, { conn }) => {
     .filter(([, total]) => total > 0)
     .sort((a, b) => b[1] - a[1])
 
-  if (!ranking.length) return m.reply('_Nadie en este grupo tiene monedas todavía._')
+  if (!ranking.length) return m.reply('_Nadie en este grupo tiene yenes todavía._')
 
   const top10 = ranking.slice(0, 10)
   const nombreVisible = jid => nombreDe(conn, m, jid) || users[jid]?.name || 'Usuario'
   const lineas = top10.map(([jid, total], i) =>
-    `- _${i + 1}. @${jid.split('@')[0]} — *${total}* monedas_ ${medallas[i] || ''}`
+    `- _${i + 1}. @${jid.split('@')[0]} — *${total}* yenes_ ${medallas[i] || ''}`
   )
   const caption = `_TOP RICOS DEL GRUPO 💰:_\n\n${lineas.join('\n')}`
   const mentions = top10.map(([jid]) => jid)
@@ -44,7 +44,7 @@ let handler = async (m, { conn }) => {
 
     const imageUrl = new URL(TOP_API)
     imageUrl.searchParams.set('topData', JSON.stringify(topData))
-    imageUrl.searchParams.set('scoreMessage', 'Monedas:')
+    imageUrl.searchParams.set('scoreMessage', 'Yenes:')
     imageUrl.searchParams.set('abbreviateNumber', 'false')
 
     const response = await fetch(imageUrl, { signal: AbortSignal.timeout(60000) })

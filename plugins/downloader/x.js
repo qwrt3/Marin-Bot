@@ -89,6 +89,6 @@ handler.command = ['x', 'twitter', 'tw']
 handler.help = ['x <url>']
 handler.tags = ['dl']
 handler.registered = true
-handler.diamonds = siHayTexto(precios.descarga)
+handler.coins = siHayTexto(precios.descarga)
 
 export default handler

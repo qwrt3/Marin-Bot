@@ -9,7 +9,7 @@ import { logMessage } from './lib/consola.js'
 import { addExp, mensajeNivel } from './lib/level.js'
 import { normalizeJid } from './lib/helpers/jid.js'
 import { validatePlugin } from './lib/pluginValidator.js'
-import { economia, processEconomy, refund, precioDe, mensajeCobro, mensajeCobroMonedas } from './lib/economia.js'
+import { economia, processEconomy, refund, mensajeCobroMonedas } from './lib/economia.js'
 
 import { storeMessage } from './lib/events/antidelete.js'
 import antilinkEvent from './lib/events/antilink.js'
@@ -279,7 +279,7 @@ export async function handler(sock, raw) {
       }
     }
 
-    const cobro = { coins: plugin.coins || 0, diamonds: precioDe(plugin, m, { text, args, command }) }
+    const cobro = { coins: plugin.coins || 0 }
     const ecoError = processEconomy(user, cobro, usedPrefix)
     if (ecoError) return m.reply(ecoError)
 
@@ -324,7 +324,6 @@ export async function handler(sock, raw) {
     if (result === false) return undo()
 
     if (cobro.coins) await m.reply(mensajeCobroMonedas(cobro.coins))
-    if (cobro.diamonds) await m.reply(mensajeCobro(cobro.diamonds))
 
     const exp = plugin.exp ?? economia.expComando
     if (chat.autolevelup) {

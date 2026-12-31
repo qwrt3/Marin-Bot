@@ -5,7 +5,7 @@ import { conImagen } from '../../lib/helpers/caja.js'
 const cfg = economia.daily
 
 let handler = async (m, { conn, user }) => {
-  const recompensa = azar(cfg.monedas)
+  const recompensa = azar(cfg.yenes)
   const xpRecompensa = azar(cfg.exp)
   const diamantesRecompensa = azar(cfg.diamantes)
 
@@ -15,7 +15,7 @@ let handler = async (m, { conn, user }) => {
 
   return conImagen(conn, m, 'daily.jpg', `
 - _Reclamaste tu recompensa diaria, obtienes:_\n
-- _*${recompensa}* monedas._ 🪙
+- _*${recompensa}* yenes._ 🪙
 - _*${xpRecompensa}* XP._ ✨
 - _*${diamantesRecompensa}* diamantes._ 💎`.trim())
 }

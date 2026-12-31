@@ -85,11 +85,10 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
   乂 \`U  S  E  R\`
   
 ≡ 🌴 \`Name :\` ${name}
-≡ 🌱 \`Coins :\` ${user?.coins ?? 0}
+≡ 🌱 \`Yen :\` ¥${user?.coins ?? 0}
 ≡ 🌾 \`Role :\` ${user?.role ?? 'Novato'}
 ≡ 🌷 \`Level :\` ${user?.level ?? 0}
 ≡ 🌿 \`Xp :\` ${user?.exp ?? 0}
-≡ 💎 \`Diamonds :\` ${user?.diamonds ?? 0}
  
   乂 \`I  N  F  O\`
   

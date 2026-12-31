@@ -4,12 +4,12 @@ import { economia, azar } from '../../lib/economia.js'
 const cfg = economia.mine
 
 let handler = async (m, { user }) => {
-  const recompensa = azar(cfg.monedas)
+  const recompensa = azar(cfg.yenes)
 
   user.coins += recompensa
   user.exp += azar(cfg.exp)
 
-  return m.reply(`_¡Minaste y encontraste *${recompensa}* monedas!_ ⛏️`)
+  return m.reply(`_¡Minaste y encontraste *${recompensa}* yenes!_ ⛏️`)
 }
 
 handler.command = ['mine', 'minar']

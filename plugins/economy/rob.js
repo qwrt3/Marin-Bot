@@ -4,16 +4,16 @@ import { economia, azar } from '../../lib/economia.js'
 
 const cfg = economia.rob
 const porDefecto = {
-  exito: { texto: 'Le robaste {monedas} a {victima}', emoji: '😈' },
-  fallo: { texto: 'Intentaste robarle a {victima}, pero te atrapó la policía y pagaste {monedas} de multa', emoji: '👮' }
+  exito: { texto: 'Le robaste {yenes} a {victima}', emoji: '😈' },
+  fallo: { texto: 'Intentaste robarle a {victima}, pero te atrapó la policía y pagaste {yenes} de multa', emoji: '👮' }
 }
 
-const mensaje = (tipo, m, victima, monedas) => {
+const mensaje = (tipo, m, victima, yenes) => {
   const elegido = elegirSinRepetir(`rob:${tipo}:${m.sender}`, leerDatos('robos', {})[tipo] ?? [])
   const item = typeof elegido === 'string' ? { texto: elegido } : elegido
   const { texto, emoji = porDefecto[tipo].emoji } = item?.texto ? item : porDefecto[tipo]
-  const premio = `*${monedas}* monedas`
-  const frase = texto.includes('{monedas}') ? texto.replace('{monedas}', premio) : `${texto} ${premio}`
+  const premio = `*${yenes}* yenes`
+  const frase = texto.includes('{yenes}') ? texto.replace('{yenes}', premio) : `${texto} ${premio}`
   return `_¡${frase.replaceAll('{victima}', `*${tag(victima)}*`)}!_ ${emoji}`.replaceAll('¡*', '*¡')
 }
 
@@ -37,19 +37,19 @@ let handler = async (m, { user }) => {
   }
 
   if (targetUser.coins < cfg.minimoVictima) {
-    await m.reply(`_*${tag(target)}* no tiene suficientes monedas para robarle, es un pobretón._ 😹`, { mentions: [target] })
+    await m.reply(`_*${tag(target)}* no tiene suficientes yenes para robarle, es un pobretón._ 😹`, { mentions: [target] })
     return false
   }
 
   if (Math.random() < cfg.probabilidad) {
     const porcentaje = cfg.porcentaje[0] + Math.random() * (cfg.porcentaje[1] - cfg.porcentaje[0])
-    const monedas = Math.min(cfg.maximo, Math.floor(targetUser.coins * porcentaje))
+    const yenes = Math.min(cfg.maximo, Math.floor(targetUser.coins * porcentaje))
 
-    user.coins += monedas
-    targetUser.coins -= monedas
+    user.coins += yenes
+    targetUser.coins -= yenes
     user.exp += cfg.exp
 
-    return m.reply(mensaje('exito', m, target, monedas), { mentions: [m.sender, target] })
+    return m.reply(mensaje('exito', m, target, yenes), { mentions: [m.sender, target] })
   }
 
   const multa = Math.min(user.coins, azar(cfg.multa))

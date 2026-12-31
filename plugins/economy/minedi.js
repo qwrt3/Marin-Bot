@@ -4,14 +4,14 @@ import { economia, azar } from '../../lib/economia.js'
 const cfg = economia.mine3
 
 let handler = async (m, { user }) => {
-  const minedDiamonds = azar(cfg.diamantes)
+  const minedYen = azar(cfg.monedas)
 
-  user.diamonds += minedDiamonds
+  user.coins += minedYen
 
-  return m.reply(`_Minaste y encontraste *${minedDiamonds} diamante(s)*._ 💎`)
+  return m.reply(`_Minaste y encontraste *${minedYen} yenes*._ ¥`)
 }
 
-handler.command = ['mine3', 'minar3', 'minedi', 'diamantes']
+handler.command = ['mine3', 'minar3', 'minedi']
 handler.help = ['diamantes']
 handler.tags = ['eco']
 handler.registered = true
@@ -21,7 +21,7 @@ handler.cooldown = {
   time: cfg.espera,
   message: ms => {
     const { h, m, s } = hms(ms)
-    return `_¡Acabaste de minar!_ ⛏️\n_Puedes volver a minar diamantes en ${h}h ${m}m y ${s}s._ ⏰`
+    return `_¡Acabaste de minar!_ ⛏️\n_Puedes volver a minar yenes en ${h}h ${m}m y ${s}s._ ⏰`
   }
 }
 

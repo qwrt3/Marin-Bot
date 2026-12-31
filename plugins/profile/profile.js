@@ -35,7 +35,7 @@ let handler = async (m, { conn, text }) => {
     '   ⌗ 👤 *PERFIL*',
     '',
     `⃞̨࣪▒ 🎀̨ᩧ 𝗡𝗈𝗺𝗯𝗿𝖾 : *${u.name || 'Sin registrar'}*`,
-    `⃞̨࣪▒ 💗̨ᩧ 𝗬𝖾𝗇 : *${Number(u.coins) || 0}*`,
+    `⃞̨࣪▒ 💗̨ᩧ 𝗬𝖾𝗇 : *¥${Number(u.coins) || 0}*`,
     `⃞̨࣪▒ 🌸̨ᩧ 𝗡𝗂𝗏𝖾𝗅 : *${Number(u.level) || 0}*`,
     `⃞̨࣪▒ ⭐̨ᩧ 𝗘𝘅𝗉 : *${currentExp}* (${currentExp}/${needExp})`,
     `⃞̨࣪▒ 💅̨ᩧ 𝗖𝗈𝗺𝗮𝗇𝖽𝗈𝘀 : *${Number(u.commandsUsed) || 0}*`,
@@ -49,7 +49,6 @@ let handler = async (m, { conn, text }) => {
   imageUrl.searchParams.set('name', String(u.name || 'Sin registrar'))
   imageUrl.searchParams.set('age', String(u.age ?? 'N/A'))
   imageUrl.searchParams.set('coins', String(u.coins || 0))
-  imageUrl.searchParams.set('diamonds', String(u.diamonds || 0))
   imageUrl.searchParams.set('xp', String(u.exp || 0))
   imageUrl.searchParams.set('level', String(u.level || 0))
   imageUrl.searchParams.set('rank', String(u.role || 'Sin rango'))

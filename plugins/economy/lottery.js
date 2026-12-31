@@ -51,7 +51,7 @@ let handler = async (m, { args, chat, usedPrefix, isAdmin, isOwner }) => {
 
     return m.reply(
       `🎉 ¡*${winnerName}* ganó la lotería!\n\n` +
-      `🏆 Premio: *${formato(prize)} monedas*\n` +
+      `🏆 Premio: *${formato(prize)} yenes*\n` +
       `🎟️ Boletos participantes: *${ticketCount}*`,
       { mentions: [winner.userId] }
     )
@@ -64,7 +64,7 @@ let handler = async (m, { args, chat, usedPrefix, isAdmin, isOwner }) => {
 
     const amount = Number(action)
     if (!Number.isSafeInteger(amount) || amount < 10) {
-      return m.reply(`_El boleto cuesta como mínimo 10 monedas._\n> Ejemplo: *${usedPrefix}loteria 100*`)
+      return m.reply(`_El boleto cuesta como mínimo 10 yenes._\n> Ejemplo: *${usedPrefix}loteria 100*`)
     }
 
     if (lottery.tickets.length >= 1000) {
@@ -73,7 +73,7 @@ let handler = async (m, { args, chat, usedPrefix, isAdmin, isOwner }) => {
 
     const balance = Math.max(0, Number(account.coins) || 0)
     if (balance < amount) {
-      return m.reply(`_No tienes suficientes monedas. Tu saldo es de *${formato(balance)}*._\n> Consigue monedas con los comandos de economía y vuelve a intentarlo.`)
+      return m.reply(`_No tienes suficientes yenes. Tu saldo es de *${formato(balance)}*._\n> Consigue yenes con los comandos de economía y vuelve a intentarlo.`)
     }
 
     account.coins = balance - amount
@@ -82,8 +82,8 @@ let handler = async (m, { args, chat, usedPrefix, isAdmin, isOwner }) => {
 
     return m.reply(
       `🎟️ Boleto comprado correctamente.\n\n` +
-      `Aportaste: *${formato(amount)} monedas*\n` +
-      `🏆 Bote actual: *${formato(lottery.pot)} monedas*\n` +
+      `Aportaste: *${formato(amount)} yenes*\n` +
+      `🏆 Bote actual: *${formato(lottery.pot)} yenes*\n` +
       `🎟️ Tus boletos cuentan como participaciones para el sorteo.`
     )
   }
@@ -91,7 +91,7 @@ let handler = async (m, { args, chat, usedPrefix, isAdmin, isOwner }) => {
   return m.reply(
     `🎟️ *「 LOTERÍA DEL GRUPO 」*\n\n` +
     `Boletos vendidos: *${lottery.tickets.length}*\n` +
-    `Premio acumulado: *${formato(lottery.pot)} monedas*\n\n` +
+    `Premio acumulado: *${formato(lottery.pot)} yenes*\n\n` +
     `> Comprar boleto: *${usedPrefix}loteria 100*\n` +
     `> Sortear (admin): *${usedPrefix}loteria sortear*`
   )

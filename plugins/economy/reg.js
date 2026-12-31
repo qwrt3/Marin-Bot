@@ -50,7 +50,6 @@ let handler = async (m, { conn, args, command, usedPrefix }) => {
 
       if (firstTime) {
         user.coins += bono.monedas
-        user.diamonds += bono.diamantes
         user.hasRegisteredBefore = true
       }
 
@@ -60,7 +59,7 @@ let handler = async (m, { conn, args, command, usedPrefix }) => {
         ` _ID: *${user.id}*_ 🆔`
       ])
       const pie = firstTime
-        ? `- _Recompensa: *+${bono.monedas}* monedas_ 🪙\n- _Recompensa: *+${bono.diamantes}* diamantes_ 💎`
+        ? `- _Recompensa: *+${bono.monedas}* yenes_ ¥
         : '- _Ya reclamaste tu recompensa antes._'
       const caption = `${datos}\n${pie}`
 

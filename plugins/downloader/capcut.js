@@ -90,6 +90,6 @@ handler.command = ['capcut', 'cc']
 handler.help = ['capcut <url>']
 handler.tags = ['dl']
 handler.registered = true
-handler.diamonds = siHayTexto(precios.descarga)
+handler.coins = siHayTexto(precios.descarga)
 
 export default handler

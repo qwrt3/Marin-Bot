@@ -51,6 +51,6 @@ handler.command = ['ig', 'instagram']
 handler.help = ['ig <url>']
 handler.tags = ['dl']
 handler.registered = true
-handler.diamonds = siHayTexto(precios.descarga)
+handler.coins = siHayTexto(precios.descarga)
 
 export default handler

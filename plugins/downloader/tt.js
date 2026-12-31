@@ -166,5 +166,5 @@ handler.help = ['tiktok']
 handler.tags = ['dl']
 handler.descarga = true
 handler.registered = true
-handler.diamonds = siHayTexto(precios.descarga)
+handler.coins = siHayTexto(precios.descarga)
 export default handler
