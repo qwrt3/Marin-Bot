@@ -48,4 +48,6 @@ handler.botAdmin = true
 handler.help = ["mute @usuario","unmute @usuario"]
 handler.tags = ["group"]
 
+handler.desc = 'Silencia o quita el silencio a un participante.'
+
 export default handler
