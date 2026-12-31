@@ -8,7 +8,7 @@ const tags = {
 main: '𝑰𝑵𝑭𝑶𝑩𝑶𝑻 🌸',
 dl: '𝑫𝑬𝑺𝑪𝑨𝑹𝑮𝑨𝑺 🎀',
 sticker: '𝑺𝑻𝑰𝑪𝑲𝑬𝑹 🧸',
-bs: '𝑩𝑼𝑺𝑪𝑨𝑫𝑶𝑹𝑬𝑺 🔮',
+bs: '𝑩𝑼𝑺𝑪𝑨𝑫𝑶𝑹 🔮',
 eco: '𝑬𝑪𝑶𝑵𝑶𝑴𝑰𝑨 🍡',
 owner: '𝑶𝑾𝑵𝑬𝑹 🪷',
 group: '𝑮𝑹𝑼𝑷𝑶 🎎',
@@ -39,7 +39,7 @@ const ownerName = () => [].concat(global.config?.owner)?.[0]?.name ?? 'Owner'
 
 let handler = async (m, { conn, usedPrefix, user, chat }) => {
   try {
-    m.react('🍂')
+    m.react('🌸')
 
     const p = usedPrefix
     const name = user?.name || m.pushName || await conn.getName(m.sender)
