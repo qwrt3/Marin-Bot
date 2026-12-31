@@ -1,124 +1,130 @@
 import fs from 'fs'
 import { fileURLToPath } from 'url'
+import os from 'os'
 
 const banner = fileURLToPath(new URL('../../src/img/menu.jpg', import.meta.url))
 
-const categories = {
-  main: 'INFORMACIÓN',
-  dl: 'DESCARGAS',
-  sticker: 'STICKERS',
-  bs: 'BUSCADORES',
-  eco: 'ECONOMÍA',
-  host: 'SERVIDOR',
-  socket: 'SUB-BOTS',
-  tool: 'HERRAMIENTAS'
+const tags = {
+  main: '𝑰𝑵𝑭𝑶𝑩𝑶𝑻 ℹ️',
+  dl: '𝑫𝑬𝑺𝑪𝑨𝑹𝑮𝑨𝑺 🚀',
+  sticker: '𝑺𝑻𝑰𝑪𝑲𝑬𝑹 ❄️',
+  bs: '𝑩𝑼𝑺𝑪𝑨𝑫𝑶𝑹𝑬𝑺 🔍',
+  eco: '𝑬𝑪𝑶𝑵𝑶𝑴𝑰𝑨 🌱',
+  host: '𝑩𝑶𝑿𝑴𝑰𝑵𝑬 ℹ️',
+  socket: '𝑺𝑶𝑪𝑲𝑬𝑻 🌸',
+  tool: '𝑻𝑶𝑶𝑳𝑺 🔨'
 }
 
-function greeting() {
-  const hour = new Date().getHours()
-  if (hour < 12) return 'Buenos días'
-  if (hour < 19) return 'Buenas tardes'
-  return 'Buenas noches'
+function ucapan() {
+  const h = new Date().getHours()
+  if (h >= 18) return 'Good night. 🌃'
+  if (h >= 15) return 'Good afternoon. 🌇'
+  if (h >= 10) return 'Good afternoon. 🌇'
+  if (h >= 4) return 'Good morning. ⛅'
+  return 'Hello.'
 }
 
 function clockString(ms) {
-  const h = Math.floor(ms / 3600000)
-  const m = Math.floor(ms / 60000) % 60
-  const s = Math.floor(ms / 1000) % 60
-  return [h, m, s].map(v => String(v).padStart(2, '0')).join(':')
+  const h = isNaN(ms) ? '--' : Math.floor(ms / 3600000)
+  const m = isNaN(ms) ? '--' : Math.floor(ms / 60000) % 60
+  const s = isNaN(ms) ? '--' : Math.floor(ms / 1000) % 60
+  return [h, 'h ', m, 'm ', s, 's'].map(v => v.toString().padStart(2, '0')).join('')
 }
 
-const ownerName = () => [].concat(global.config?.owner || [])?.[0]?.name || global.dev || 'Equipo Marín'
+const ownerName = () => [].concat(global.config?.owner)?.[0]?.name ?? 'Owner'
 
-let handler = async (m, { conn, usedPrefix, user, args = [] }) => {
+let handler = async (m, { conn, usedPrefix, user, chat }) => {
   try {
-    const prefix = usedPrefix
-    const name = user?.name || m.pushName || await conn.getName(m.sender)
-    const botName = global.config?.bot?.name || global.botName || 'Marín Bot'
-    const version = global.config?.bot?.version || global.version || '2.0.0'
-    const uptime = clockString(process.uptime() * 1000)
-    const mode = global.opts?.self ? 'Privado' : 'Público'
-    const owner = ownerName()
+    m.react('🍂')
 
-    const help = Object.values(global.plugins || {})
+    const p = usedPrefix
+    const name = user?.name || m.pushName || await conn.getName(m.sender)
+    const platform = os.platform()
+    const uptime = clockString(process.uptime() * 1000)
+    const totalfeatures = Object.values(global.plugins || {}).filter(v => v.help && v.tags).length
+    const totalreg = Object.keys(global.db?.data?.users || {}).length
+    const rtotalreg = Object.values(global.db?.data?.users || {}).filter(u => u.registered).length
+    const mode = global.opts?.self ? 'Private' : 'Public'
+    const botName = global.config?.bot?.name || global.wm || 'Marin Kitagawa'
+    const apimarin = global.api?.url || 'No configurada'
+    const version = global.config?.bot?.version || '1.0.0'
+
+    let help = Object.values(global.plugins || {})
       .filter(plugin => !plugin.disabled)
       .map(plugin => ({
-        help: Array.isArray(plugin.help) ? plugin.help : plugin.help ? [plugin.help] : [],
-        tags: Array.isArray(plugin.tags) ? plugin.tags : plugin.tags ? [plugin.tags] : [],
-        customPrefix: 'customPrefix' in plugin,
+        help: Array.isArray(plugin.help) ? plugin.help : [plugin.help],
+        tags: Array.isArray(plugin.tags) ? plugin.tags : [plugin.tags],
+        prefix: 'customPrefix' in plugin,
+        coins: plugin.coins,
         premium: plugin.premium
       }))
 
-    const totalCommands = help.filter(plugin => plugin.help.length && plugin.tags.length).length
-    const totalUsers = Object.values(global.db?.data?.users || {}).filter(item => item.registered).length
-
-    // Mantener todas las tags de los plugins, incluidas las añadidas por otros módulos.
-    const available = { ...categories }
-    for (const plugin of help) {
-      for (const tag of plugin.tags) {
-        if (tag && !(tag in available)) available[tag] = String(tag).toUpperCase()
+    for (let plugin of help) {
+      if (plugin?.tags) {
+        for (let tag of plugin.tags) {
+          if (tag && !(tag in tags)) tags[tag] = tag
+        }
       }
     }
 
-    const categoryOrder = Object.keys(available)
-    const categoryList = categoryOrder.map(tag => {
-      const count = help.filter(plugin => plugin.tags.includes(tag) && plugin.help.length).length
-      return count ? `› ${prefix}menu ${tag}  ·  ${available[tag]} (${count})` : null
-    }).filter(Boolean)
-
-    const requested = String(args.join(' ').trim()).toLowerCase()
-    let sections = ''
-    if (requested) {
-      const key = categoryOrder.find(tag => tag.toLowerCase() === requested)
-      if (!key) {
-        return m.reply(`Esa categoría no existe. Usa ${prefix}menu para ver las categorías disponibles.`)
-      }
-      const entries = help
-        .filter(plugin => plugin.tags.includes(key) && plugin.help.length)
-        .flatMap(plugin => plugin.help.map(command => `› ${plugin.customPrefix ? command : prefix + command}${plugin.premium ? '  [PREMIUM]' : ''}`))
-      sections = `「 ${available[key]} 」\\n\\n${entries.join('\\n')}`
-    } else {
-      sections = categoryList.join('\\n')
+    if (!chat?.nsfw) {
+      delete tags.nsfw
+      delete tags.ansfw
     }
 
-    const menuHeader = [
-      `🌟ᩙ͚   ⠞  ¡Hola, ${greeting()} *${name}*!`,
-      `Soy *${botName}*, aquí tienes mi lista de comandos:`,
-      '𓈒     ֯     ִ ⏝͜︶  𓈒       ׄ    ִ   𖩤⚓𖩣 𓈒',
-      '',
-      `╭─「 *${botName}* 」`,
-      `│ 🎀 Usuario: *${name}*`,
-      `│ 🩰 Prefijo: *${prefix}*`,
-      `│ 🦢 Comandos: *${totalCommands}*`,
-      `│ 🪞 Usuarios registrados: *${totalUsers}*`,
-      `│ 🍰 Yen: *¥${Number(user?.coins) || 0}*`,
-      `│ 🌸 Versión: *${version}*`,
-      `│ ◈ Estado: *${mode}*`,
-      `│ ⏱ Activo: *${uptime}*`,
-      '╰──────────────',
-      '',
-      '「 CÓMO REGISTRARSE 」',
-      `› ${prefix}reg nombre edad`,
-      `› Ejemplo: ${prefix}reg Luis 20`,
-      '› El registro guarda tu nombre, edad e ID.',
-      '› Después podrás usar tu perfil y los comandos.',
-      '',
-      '「 CATEGORÍAS 」'
-    ]
+    // Menú principal
+    const before = `
+𝑴𝑨𝑹𝑰𝑵 𝑩𝑶𝑻
 
-    const caption = [
-      ...menuHeader,
-      sections,
-      '',
-      requested ? '' : `Usa ${prefix}menu categoría para ver sus comandos.`,
-      '',
-      `Desarrollado por ${owner}`
-    ].join('\\n').replace(/\\n{3,}/g, '\\n\\n')
+🍄 ${ucapan()} @${m.sender.split('@')[0]}
 
+≡ 💖 \`𝗡𝗮𝗺𝗲 :\` ${name}
+≡ 💴 \`𝗬𝗲𝗻 :\` ¥${user?.coins ?? 0}
+≡ 🍓 \`𝗛𝗼𝘀𝘁 :\` BoxMine
+≡ 🫧 \`𝗔𝗽𝗶 :\` ${apimarin}
+≡ 😻 \`𝗖𝗿𝗲𝗮𝘁𝗼𝗿 :\` ${ownerName()}
+≡ 🎀 \`𝗣𝗿𝗲𝗳𝗶𝘅 :\` [ *${p}* ]
+≡ 🌸 \`𝗩𝗲𝗿𝘀𝗶𝗼𝗻 :\` ${version}
+≡ 👥 \`𝗨𝘀𝗲𝗿𝘀 :\` ${totalreg}
+≡ 🪞 \`𝗥𝗲𝗴𝗶𝘀𝘁𝗲𝗿𝗲𝗱 :\` ${rtotalreg}
+`
+
+    const header = `乂 \`%category\`\n`
+    const body = `\t◦  \`%cmd\` %isdiamond %isPremium\n`
+    const footer = `\n`
+    const after = `\n${botName} | Powered By ${ownerName()}`
+
+    let _text = [
+      before,
+      ...Object.keys(tags).map(tag => {
+        return header.replace(/%category/g, tags[tag]) + '\n' + [
+          ...help
+          .filter(menu => menu.tags && menu.tags.includes(tag) && menu.help)
+          .map(menu => {
+            return menu.help.map(helpCmd => {
+              return body
+                .replace(/%cmd/g, menu.prefix ? helpCmd : p + helpCmd)
+                .replace(/%isdiamond/g, menu.coins ? '¥' : '')
+                .replace(/%isPremium/g, menu.premium ? '🪙' : '')
+                .trim()
+            }).join('\n')
+          }),
+          footer
+        ].join('\n')
+      }),
+      after
+    ].join('\n')
+
+    const text = _text.trim()
     const mentions = [m.sender]
-    const canal = global.canal || { ch: '120363415145211181@newsletter', name: 'Marin Channel' }
-    const contextInfo = {
-      forwardingScore: 1,
+
+    const canal = global.canal || {
+      ch: '120363415145211181@newsletter',
+      name: '𝑴𝒂𝒓𝒊𝒏 𝑪𝒉𝒂𝒏𝒏𝒆𝒍'
+    }
+
+    const newsletterContext = {
+      forwardingScore: 999,
       isForwarded: true,
       forwardedNewsletterMessageInfo: {
         newsletterJid: canal.ch,
@@ -127,23 +133,37 @@ let handler = async (m, { conn, usedPrefix, user, args = [] }) => {
       }
     }
 
+    const fkontak = {
+      key: { participants: '0@s.whatsapp.net', remoteJid: 'status@broadcast', fromMe: false, id: 'Halo' },
+      message: {
+        contactMessage: {
+          vcard: `BEGIN:VCARD\nVERSION:3.0\nN:${botName};Bot;;;\nFN:${botName.replace(/[^a-zA-Z0-9]/g, '')}\nTEL;waid=${m.sender.split('@')[0]}:${m.sender.split('@')[0]}\nEND:VCARD`
+        }
+      }
+    }
+
     if (fs.existsSync(banner)) {
       await conn.sendMessage(m.chat, {
         image: fs.readFileSync(banner),
-        caption,
+        caption: text,
         mentions,
-        contextInfo
-      }, { quoted: m })
+        contextInfo: newsletterContext
+      }, { quoted: fkontak })
     } else {
-      await conn.sendMessage(m.chat, { text: caption, mentions, contextInfo }, { quoted: m })
+      await conn.sendMessage(m.chat, {
+        text,
+        mentions,
+        contextInfo: newsletterContext
+      }, { quoted: fkontak })
     }
-  } catch (error) {
-    console.error('[MENU] Error:', error)
-    await m.reply('No se pudo mostrar el menú. Inténtalo nuevamente.')
+
+  } catch (e) {
+    console.error('[MENU] Error:', e)
+    await conn.sendMessage(m.chat, { text: '❎ Lo sentimos, el menú tiene un error\n\n' + String(e) }, { quoted: m })
   }
 }
 
-handler.command = /^(menu|help|ayuda|comandos|menú|\\?)$/i
+handler.command = /^(menu|help|ayuda|comandos|menú|\?)$/i
 handler.help = ['menu']
 handler.tags = ['main']
 handler.registered = true
