@@ -12,7 +12,7 @@ let handler = async (m, { user }) => {
 }
 
 handler.command = ['mine3', 'minar3', 'minedi']
-handler.help = ['diamantes']
+handler.help = ['minar3']
 handler.tags = ['eco']
 handler.registered = true
 handler.exp = 0
