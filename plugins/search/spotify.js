@@ -70,4 +70,6 @@ handler.help = ['spotifysearch <canción o artista>']
 handler.tags = ['search']
 handler.registered = true
 
+handler.desc = 'Busca canciones y artistas en Spotify.'
+
 export default handler
