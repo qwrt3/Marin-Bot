@@ -46,4 +46,6 @@ handler.help = ['resetlevel <niveles> [@usuario]']
 handler.tags = ['owner']
 handler.exp = 0
 
+handler.desc = 'Restablece los niveles de experiencia indicados.'
+
 export default handler
