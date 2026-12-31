@@ -169,4 +169,6 @@ handler.registered = true
 handler.help = ['play', 'play2']
 handler.tags = ['dl']
 
+handler.desc = 'Busca y descarga música o videos de YouTube.'
+
 export default handler
