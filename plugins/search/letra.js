@@ -32,4 +32,6 @@ handler.help = ['letra <cancion>']
 handler.tags = ['bs']
 handler.registered = true
 
+handler.desc = 'Busca la letra de una canción por su nombre.'
+
 export default handler
