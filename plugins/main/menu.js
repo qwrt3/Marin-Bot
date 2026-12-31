@@ -207,7 +207,7 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
             .replace(/%cmd/g, menu.prefix ? helpCmd : p + helpCmd)
             .replace(/%isdiamond/g, menu.coins ? '¥' : '')
             .replace(/%isPremium/g, menu.premium ? '🪙' : '')
-            .trim() + `\\n> ${menu.desc}`
+            .trim() + '\n> ' + menu.desc
         ))
       return header.replace(/%category/g, tags[tag]) + '\n' + commands.join('\n') + footer
     }
