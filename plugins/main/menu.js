@@ -196,6 +196,7 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
 handler.command = /^(menu|help|ayuda|comandos|menú|\?)$/i
 handler.help = ['menu']
 handler.tags = ['main']
+handler.desc = 'Muestra el menú principal o la lista de comandos de una categoría.'
 handler.registered = true
 
 export default handler
