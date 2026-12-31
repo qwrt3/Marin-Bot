@@ -76,4 +76,6 @@ handler.help = ['spotify <nombre o enlace de Spotify>']
 handler.tags = ['dl']
 handler.registered = true
 
+handler.desc = 'Busca o descarga canciones de Spotify en formato de audio.'
+
 export default handler
