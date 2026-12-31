@@ -89,4 +89,6 @@ handler.help = ['x <url>']
 handler.tags = ['dl']
 handler.registered = true
 
+handler.desc = 'Descarga imágenes y videos de publicaciones de X (Twitter).'
+
 export default handler
