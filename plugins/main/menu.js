@@ -91,8 +91,6 @@ Soy *${botName}*, α𝗊uί esƚά mι lιsƚα de comαndos pαɾα ƚι :
 ⃞̨࣪▒ 🍰̨ᩧ 𝗠𝗈𝗇𝖾𝖽𝖺:  *Yen (¥)*
 ⃞̨࣪▒ 🌸̨ᩧ 𝗩𝖾𝗋𝗌𝗂𝗈́𝗇:  *${version}*
 ⃞̨࣪▒ 📅̨ᩧ 𝗙𝖾𝖼𝗁𝖺:  *${fecha}*
-
-
 `
 
     const header = `乂 ` + '`%category`' + `\n`
