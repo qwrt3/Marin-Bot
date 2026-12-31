@@ -103,4 +103,6 @@ handler.tags = ['eco']
 handler.group = true
 handler.exp = 0
 
+handler.desc = 'Consulta la lotería, compra boletos o sortea el premio.'
+
 export default handler
