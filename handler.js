@@ -217,7 +217,6 @@ export async function handler(sock, raw) {
     // Estadísticas diarias reales: se registran una sola vez por mensaje entrante.
     if (!m.fromMe && m.sender) {
       const statsUser = global.db.data.users[m.sender] ||= {}
-      statsUser.registeredAt ||= Date.now()
       statsUser.messagesUsed = (Number(statsUser.messagesUsed) || 0) + 1
       statsUser.commandsUsed = Number(statsUser.commandsUsed) || 0
       statsUser.stats ||= {}
