@@ -57,4 +57,6 @@ handler.group = true
 handler.registered = true
 handler.exp = 0
 
+handler.desc = 'Transfiere yenes a otro usuario.'
+
 export default handler
