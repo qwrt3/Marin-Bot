@@ -5,14 +5,14 @@ import os from 'os'
 const banner = fileURLToPath(new URL('../../src/img/menu.jpg', import.meta.url))
 
 const tags = {
-  main: '𝑰𝑵𝑭𝑶𝑩𝑶𝑻 ℹ️',
-  dl: '𝑫𝑬𝑺𝑪𝑨𝑹𝑮𝑨𝑺 🚀',
-  sticker: '𝑺𝑻𝑰𝑪𝑲𝑬𝑹 ❄️',
-  bs: '𝑩𝑼𝑺𝑪𝑨𝑫𝑶𝑹𝑬𝑺 🔍',
-  eco: '𝑬𝑪𝑶𝑵𝑶𝑴𝑰𝑨 🌱',
-  host: '𝑩𝑶𝑿𝑴𝑰𝑵𝑬 ℹ️',
-  socket: '𝑺𝑶𝑪𝑲𝑬𝑻 🌸',
-  tool: '𝑻𝑶𝑶𝑳𝑺 🔨'
+Main: '𝑰𝑵𝑭𝑶𝑩𝑶𝑻 🌸',
+dl: '𝑫𝑬𝑺𝑪𝑨𝑹𝑮𝑨𝑺 🎀',
+sticker: '𝑺𝑻𝑰𝑪𝑲𝑬𝑹 🧸',
+bs: '𝑩𝑼𝑺𝑪𝑨𝑫𝑶𝑹𝑬𝑺 🔮',
+eco: '𝑬𝑪𝑶𝑵𝑶𝑴𝑰𝑨 🍡',
+host: '𝑩𝑶𝑿𝑴𝑰𝑵𝑬 🏮',
+socket: '𝑺𝑶𝑪𝑲𝑬𝑻 🪄',
+tool: '𝑻𝑶𝑶𝑳𝑺 🎐'
 }
 
 function ucapan() {
@@ -80,7 +80,8 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
 
 ≡ 💖 \`𝗡𝗼𝗺𝗯𝗿𝗲 :\` ${name}
 ≡ 💴 \`𝗬𝗲𝗻𝗲𝘀 :\` ¥${user?.dinero ?? 0}
-≡ 🍓 \`𝗛𝗼𝘀𝘁𝗶𝗻𝗴:\` BoxMine
+≡ 🍓 \`𝗛𝗼𝘀𝘁𝗶𝗻𝗴
+:\` BoxMine
 ≡ 🫧 \`𝗔𝗽𝗶 :\` ${apimarin}
 ≡ 😻 \`𝗖𝗿𝗲𝗮𝗱𝗼𝗿 :\` ${ownerName()}
 ≡ 🎀 \`𝗣𝗿𝗲𝗳𝗶𝘅 :\` [ *${p}* ]
