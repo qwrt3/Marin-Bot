@@ -31,7 +31,6 @@ let handler = async (m, { conn, text }) => {
     ` _Nivel: *${u.level}*_ ⭐`,
     ` _Rol: *${u.role}*_ 🏷️`,
     ` _Registrado: *${u.registered ? 'Sí' : 'No'}*_ 📝`,
-    `_Comandos: *${totalCmds}_`,
     ` _ID: *${u.id || 'N/A'}*_ 🆔`
   ].join('\n')
 
