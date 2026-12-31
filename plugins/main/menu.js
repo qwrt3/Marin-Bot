@@ -14,11 +14,6 @@ const categories = {
   tool: 'HERRAMIENTAS'
 }
 
-const categoryMarks = {
-  main: '🎀', dl: '💌', sticker: '🫧', bs: '🔎',
-  eco: '🍰', host: '🗝️', socket: '🦢', tool: '🌷'
-}
-
 function greeting() {
   const hour = new Date().getHours()
   if (hour < 12) return 'Buenos días'
@@ -53,43 +48,40 @@ let handler = async (m, { conn, usedPrefix, user, args = [] }) => {
         customPrefix: 'customPrefix' in plugin,
         premium: plugin.premium
       }))
-      .filter(plugin => plugin.help.length)
 
-    const totalCommands = help.reduce((total, plugin) => total + plugin.help.length, 0)
+    const totalCommands = help.filter(plugin => plugin.help.length && plugin.tags.length).length
     const totalUsers = Object.values(global.db?.data?.users || {}).filter(item => item.registered).length
 
+    // Mantener todas las tags de los plugins, incluidas las añadidas por otros módulos.
     const available = { ...categories }
     for (const plugin of help) {
       for (const tag of plugin.tags) {
-        if (tag && !(tag in available)) available[tag] = String(tag).replace(/[-_]/g, ' ').toUpperCase()
+        if (tag && !(tag in available)) available[tag] = String(tag).toUpperCase()
       }
     }
 
     const categoryOrder = Object.keys(available)
     const categoryList = categoryOrder.map(tag => {
-      const count = help
-        .filter(plugin => plugin.tags.includes(tag))
-        .reduce((total, plugin) => total + plugin.help.length, 0)
-      const mark = categoryMarks[tag] || '✧'
-      return count ? `⃞̨࣪▒ ${mark}̨ᩧ *${prefix}menu ${tag}*  ·  ${available[tag]} (${count})` : null
+      const count = help.filter(plugin => plugin.tags.includes(tag) && plugin.help.length).length
+      return count ? `› ${prefix}menu ${tag}  ·  ${available[tag]} (${count})` : null
     }).filter(Boolean)
 
     const requested = String(args.join(' ').trim()).toLowerCase()
-    let body
+    let sections = ''
     if (requested) {
       const key = categoryOrder.find(tag => tag.toLowerCase() === requested)
       if (!key) {
         return m.reply(`Esa categoría no existe. Usa ${prefix}menu para ver las categorías disponibles.`)
       }
       const entries = help
-        .filter(plugin => plugin.tags.includes(key))
-        .flatMap(plugin => plugin.help.map(command => `݃ㅤׅ✧ ${plugin.customPrefix ? command : prefix + command}${plugin.premium ? '  [PREMIUM]' : ''}`))
-      body = [`⌗ ${categoryMarks[key] || '✧'}̨ᩧ *${available[key]}*`, '', ...entries].join('\n')
+        .filter(plugin => plugin.tags.includes(key) && plugin.help.length)
+        .flatMap(plugin => plugin.help.map(command => `› ${plugin.customPrefix ? command : prefix + command}${plugin.premium ? '  [PREMIUM]' : ''}`))
+      sections = `「 ${available[key]} 」\\n\\n${entries.join('\\n')}`
     } else {
-      body = ['⌗ 🌷̨ᩧ *CATEGORÍAS DISPONIBLES*', '', ...categoryList, '', `> Usa *${prefix}menu categoría* para ver sus comandos.`].join('\n')
+      sections = categoryList.join('\\n')
     }
 
-    const caption = [
+    const menuHeader = [
       `🌟ᩙ͚   ⠞  ¡Hola, ${greeting()} *${name}*!`,
       `Soy *${botName}*, aquí tienes mi lista de comandos:`,
       '𓈒     ֯     ִ ⏝͜︶  𓈒       ׄ    ִ   𖩤⚓𖩣 𓈒',
@@ -105,15 +97,23 @@ let handler = async (m, { conn, usedPrefix, user, args = [] }) => {
       `│ ⏱ Activo: *${uptime}*`,
       '╰──────────────',
       '',
-      '⌗ 🪪̨ᩧ *CÓMO REGISTRARSE*',
-      `› *${prefix}reg nombre edad*`,
-      `› Ejemplo: *${prefix}reg Luis 20*`,
-      '› Guarda tu nombre, edad e ID.',
+      '「 CÓMO REGISTRARSE 」',
+      `› ${prefix}reg nombre edad`,
+      `› Ejemplo: ${prefix}reg Luis 20`,
+      '› El registro guarda tu nombre, edad e ID.',
+      '› Después podrás usar tu perfil y los comandos.',
       '',
-      body,
+      '「 CATEGORÍAS 」'
+    ]
+
+    const caption = [
+      ...menuHeader,
+      sections,
       '',
-      `> Desarrollado por *${owner}*`
-    ].join('\n').replace(/\n{3,}/g, '\n\n')
+      requested ? '' : `Usa ${prefix}menu categoría para ver sus comandos.`,
+      '',
+      `Desarrollado por ${owner}`
+    ].join('\\n').replace(/\\n{3,}/g, '\\n\\n')
 
     const mentions = [m.sender]
     const canal = global.canal || { ch: '120363415145211181@newsletter', name: 'Marin Channel' }
