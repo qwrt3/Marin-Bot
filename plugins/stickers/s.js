@@ -34,4 +34,6 @@ handler.help = ['s']
 handler.tags = ['sticker']
 handler.registered = true
 
+handler.desc = 'Crea un sticker a partir de una imagen, video o sticker citado.'
+
 export default handler
