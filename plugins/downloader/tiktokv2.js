@@ -182,4 +182,6 @@ handler.tags = ['dl']
 handler.descarga = true
 handler.registered = true
 
+handler.desc = 'Descarga publicaciones de TikTok, incluidos álbumes y audio cuando están disponibles.'
+
 export default handler
