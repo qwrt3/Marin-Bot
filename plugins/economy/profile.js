@@ -32,7 +32,7 @@ let handler = async (m, { conn, text }) => {
     ` _Rol: *${u.role}*_ 🏷️`,
     ` _Registrado: *${u.registered ? 'Sí' : 'No'}*_ 📝`,
     ` _ID: *${u.id || 'N/A'}*_ 🆔`
-  ].join()
+  ].join('\n')
 
   const base = global.api.url.replace(/\/+$/, '')
   const imageUrl = new URL(`${base}/api/generate/profile`)
