@@ -4,7 +4,7 @@ import { economia, azar } from '../../lib/economia.js'
 const cfg = economia.mine
 
 let handler = async (m, { user }) => {
-  const recompensa = azar(cfg.yenes)
+  const recompensa = azar(cfg.monedas)
 
   user.coins += recompensa
   user.exp += azar(cfg.exp)

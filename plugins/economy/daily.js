@@ -14,8 +14,7 @@ let handler = async (m, { conn, user }) => {
   return conImagen(conn, m, 'daily.jpg', `
 - _Reclamaste tu recompensa diaria, obtienes:_\n
 - _*${recompensa}* yenes._ ¥
-- _*${xpRecompensa}* XP._ ✨
-- _*${diamantesRecompensa}* diamantes._ `.trim())
+- _*${xpRecompensa}* XP._ ✨`.trim())
 }
 
 handler.command = ['daily', 'diario', 'reclamar', 'recompensa']
