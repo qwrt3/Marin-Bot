@@ -117,4 +117,6 @@ handler.command = ['stickers', 'stickerpack', 'buscarsticker', 'buscarstickers']
 handler.help = ["stickers <búsqueda>","stickerpack <búsqueda>"]
 handler.tags = ["sticker"]
 
+handler.desc = 'Busca paquetes de stickers y permite consultar sus stickers.'
+
 export default handler
