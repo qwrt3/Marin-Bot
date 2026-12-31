@@ -1,3 +1,6 @@
+> [!NOTE]
+> **Actualizando el bot para la version V2.**
+> 
 <div align='center'> 
   
 ### MARIN BOT `V2` 
@@ -24,25 +27,11 @@ Marin Bot es un bot multifuncional para WhatsApp impulsado por la librería `Bai
 
 ---
 
-### Caracteristicas
-
-| Caracteristica | Descripción |
-| :-- | :-- |
-|📩 **Descargas** | Youtube, Spotify, Capcut, Tiktok Y otras plataformas.|
-|🔍 **Busquedas** | Youtube, Pinterest, Spotify, Tiktok.|
-|🎨 **Stcikers** | Creación de stickers estacticos, animados y con audio. |
-|🛡️ **Administración** | Herramientas para moderar y proteger tus grupos.|
-|🎮 **Juegos** | Entretenimiento. |
-|🚀 **API** | Utiliza su propia API `marin-api.cc.cd` para potenciar funciones y herramientas. |
-
-
----
-
-### Instalacion Termux
-
-``` bash
-aun no disponible crack
-```
+### Marin API
+<div align="center">
+  <img src="https://marin-api.cc.cd/templates/Logo.jpg" height="100" width="100">
+  <p>Enlace <a href="https://marin-api.cc.cd">Marin API </a></p>
+</div>
 
 ---
 
