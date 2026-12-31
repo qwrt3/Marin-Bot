@@ -25,4 +25,6 @@ handler.cooldown = {
   }
 }
 
+handler.desc = 'Mina para obtener puntos de experiencia.'
+
 export default handler
