@@ -43,4 +43,6 @@ handler.botAdmin = true
 handler.help = ["fijar [24h|7d|30d]","desfijar"]
 handler.tags = ["group"]
 
+handler.desc = 'Fija o desfija mensajes del grupo durante el periodo indicado.'
+
 export default handler
