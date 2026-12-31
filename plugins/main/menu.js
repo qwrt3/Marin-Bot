@@ -5,7 +5,7 @@ import os from 'os'
 const banner = fileURLToPath(new URL('../../src/img/menu.jpg', import.meta.url))
 
 const tags = {
-Main: '𝑰𝑵𝑭𝑶𝑩𝑶𝑻 🌸',
+main: '𝑰𝑵𝑭𝑶𝑩𝑶𝑻 🌸',
 dl: '𝑫𝑬𝑺𝑪𝑨𝑹𝑮𝑨𝑺 🎀',
 sticker: '𝑺𝑻𝑰𝑪𝑲𝑬𝑹 🧸',
 bs: '𝑩𝑼𝑺𝑪𝑨𝑫𝑶𝑹𝑬𝑺 🔮',
@@ -61,13 +61,6 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
         premium: plugin.premium
       }))
 
-    for (let plugin of help) {
-      if (plugin?.tags) {
-        for (let tag of plugin.tags) {
-          if (tag && !(tag in tags)) tags[tag] = tag
-        }
-      }
-    }
 
     if (!chat?.nsfw) {
       delete tags.nsfw
@@ -86,7 +79,7 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
 ≡ 🫧 \`𝗔𝗽𝗶 :\` ${apimarin}
 ≡ 😻 \`𝗖𝗿𝗲𝗮𝗱𝗼𝗿 :\` ${ownerName()}
 ≡ 🎀 \`𝗣𝗿𝗲𝗳𝗶𝘅 :\` [ *${p}* ]
-≡ 🌸 \`𝗩𝗲𝗿𝘀𝗶𝗼𝗻 :\` ${version}}
+≡ 🌸 \`𝗩𝗲𝗿𝘀𝗶𝗼𝗻 :\` ${version}
 ≡ 👤 \`𝗨𝘀𝘂𝗮𝗿𝗶𝗼𝘀 :\` ${rtotalreg}
 `
 
@@ -98,12 +91,11 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
     const normalizeCategory = value => String(value || '')
       .toLowerCase()
       .normalize('NFD')
-      .replace(/[\\u0300-\\u036f]/g, '')
+      .replace(/[\u0300-\u036f]/g, '')
       .trim()
 
-    const requestedCategory = normalizeCategory(
-      String(m.text || m.body || '').trim().split(/\\s+/).slice(1).join(' ')
-    )
+    const rawCommand = String(m.text || m.body || '').trim()
+    const requestedCategory = normalizeCategory(rawCommand.replace(/^\\S+\\s*/, ''))
 
     const categoryKeys = Object.keys(tags).filter(tag =>
       help.some(menu => menu.tags?.includes(tag) && menu.help?.some(Boolean))
@@ -119,7 +111,7 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
             .replace(/%isPremium/g, menu.premium ? '🪙' : '')
             .trim()
         ))
-      return header.replace(/%category/g, tags[tag]) + '\\n' + commands.join('\\n') + footer
+      return header.replace(/%category/g, tags[tag]) + '\n' + commands.join('\n') + footer
     }
 
     let selectedCategory = ''
@@ -129,19 +121,18 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
         normalizeCategory(tags[tag]) === requestedCategory
       ) || ''
       if (!selectedCategory) {
-        const available = categoryKeys.map(tag => `• ${p}menu ${tag}`).join('\\n')
-        return m.reply(`La categoría *${requestedCategory}* no existe.\\n\\nCategorías disponibles:\\n${available}`)
+        const available = categoryKeys.map(tag => `• ${p}menu ${tag}`).join('\n')
+        return m.reply(`La categoría *${requestedCategory}* no existe.\n\nCategorías disponibles:\n${available}`)
       }
     }
 
     const categoryList = categoryKeys.map(tag =>
       `• ${p}menu ${tag} — ${tags[tag]}`
-    ).join('\\n')
+    ).join('\n')
 
     const _text = selectedCategory
-      ? [before, categoryContent(selectedCategory), after].join('\\n')
-      : [before, '*MENÚ POR CATEGORÍAS*\\n' + categoryList, after].join('\\n')
-
+      ? [before, categoryContent(selectedCategory), after].join('\n')
+      : [before, '*MENÚ POR CATEGORÍAS*\n' + categoryList, after].join('\n')
     const text = _text.trim()
     const mentions = [m.sender]
 
