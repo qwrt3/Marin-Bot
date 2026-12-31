@@ -41,4 +41,6 @@ handler.help = ['setbotname Corto / Largo']
 handler.allowPrivate = true
 handler.exp = 0
 
+handler.desc = 'Cambia el nombre visible del subbot.'
+
 export default handler
