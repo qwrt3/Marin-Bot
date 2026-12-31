@@ -92,9 +92,6 @@ Soy *${botName}*, α𝗊uί esƚά mι lιsƚα de comαndos pαɾα ƚι :
 ⃞̨࣪▒ 🌸̨ᩧ 𝗩𝖾𝗋𝗌𝗂𝗈́𝗇:  *${version}*
 ⃞̨࣪▒ 📅̨ᩧ 𝗙𝖾𝖼𝗁𝖺:  *${fecha}*
 
-⌗ 🪪̨ᩧ *CÓMO REGISTRARSE*
-› *${p}reg nombre edad*
-› Ejemplo: *${p}reg Luis 20*
 
 `
 
