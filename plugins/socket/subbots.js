@@ -87,4 +87,6 @@ handler.exp = 0
 handler.help = ["code [número]","qr","serbot","jadibot","serbotcode"]
 handler.tags = ["socket"]
 
+handler.desc = 'Muestra opciones y sesiones disponibles para vincular subbots.'
+
 export default handler
