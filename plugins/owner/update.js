@@ -17,4 +17,6 @@ handler.owner = true
 handler.help = ["update","actualizar","fix","fixed"]
 handler.tags = ["owner"]
 
+handler.desc = 'Actualiza los archivos del bot desde el repositorio.'
+
 export default handler
