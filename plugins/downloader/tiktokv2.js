@@ -18,18 +18,20 @@ async function obtenerTikTok(url) {
   }
 
   const data = json.data
-  const images = Array.isArray(data.images)
-    ? data.images.map(item => typeof item === 'string' ? item : item?.url).filter(Boolean)
-    : []
-
-  const music = data.music || data.music_info?.play || data.music_info?.url || null
-  const video = data.hdplay || data.play || data.wmplay || null
+  const rawImages = Array.isArray(data.images) ? data.images : []
+  const images = rawImages.slice(0, MAX_PHOTOS).map(item => ({
+    url: typeof item === 'string' ? item : item?.url || item?.image || item?.image_url,
+    liveVideo: typeof item === 'object'
+      ? item?.video || item?.video_url || item?.live_video || item?.liveVideo || item?.play
+      : null
+  })).filter(item => item.url)
 
   return {
     title: data.title || '',
     images,
-    video,
-    music
+    video: data.hdplay || data.play || data.wmplay || null,
+    liveVideo: data.live_video || data.liveVideo || data.live_photo_video || data.livePhotoVideo || null,
+    music: data.music || data.music_info?.play || data.music_info?.url || null
   }
 }
 
@@ -53,7 +55,47 @@ async function descargar(url, tipo) {
     throw new Error(`TikTok devolvió un archivo inválido para ${tipo}`)
   }
 
-  return { buffer, contentType }
+  return {
+    buffer,
+    contentType: contentType.startsWith('image/') || contentType.startsWith('video/') || contentType.startsWith('audio/')
+      ? contentType
+      : tipo === 'imagen' ? 'image/jpeg' : tipo === 'video' ? 'video/mp4' : 'audio/mpeg'
+  }
+}
+
+async function enviarAlbum(conn, chat, items, caption, quoted) {
+  const imageCount = items.filter(item => item.type === 'image').length
+  const videoCount = items.filter(item => item.type === 'video').length
+
+  // Baileys crea el mensaje padre y agrupa los archivos asociados como un álbum.
+  const parent = await conn.sendMessage(chat, {
+    album: {
+      expectedImageCount: imageCount,
+      expectedVideoCount: videoCount
+    }
+  }, { quoted })
+
+  for (let index = 0; index < items.length; index++) {
+    const item = items[index]
+    const media = item.type === 'image'
+      ? { image: item.buffer, mimetype: item.mimetype }
+      : { video: item.buffer, mimetype: item.mimetype }
+
+    try {
+      await conn.sendMessage(chat, {
+        ...media,
+        ...(index === 0 && caption ? { caption } : {}),
+        association: { type: 'MEDIA_ALBUM', parent }
+      })
+    } catch (error) {
+      // Si el cliente no admite la asociación del álbum, se entrega el archivo normal.
+      console.error('TikTok V2: no se pudo asociar un elemento al álbum:', error.message)
+      await conn.sendMessage(chat, {
+        ...media,
+        ...(index === 0 && caption ? { caption } : {})
+      }, { quoted })
+    }
+  }
 }
 
 let handler = async (m, { conn, args }) => {
@@ -70,33 +112,36 @@ let handler = async (m, { conn, args }) => {
     const caption = data.title ? data.title.slice(0, 900) : 'TikTok'
 
     if (data.images.length) {
-      const fotos = data.images.slice(0, MAX_PHOTOS)
-      let enviadas = 0
+      const albumItems = []
 
-      for (const foto of fotos) {
-        const media = await descargar(foto, 'imagen')
-        if (!media) continue
+      for (const foto of data.images) {
+        const image = await descargar(foto.url, 'imagen')
+        albumItems.push({ type: 'image', buffer: image.buffer, mimetype: image.contentType })
 
-        await conn.sendMessage(m.chat, {
-          image: media.buffer,
-          mimetype: media.contentType.startsWith('image/') ? media.contentType : 'image/jpeg',
-          caption: enviadas === 0 ? caption : ''
-        }, { quoted: m })
-        enviadas++
+        // Algunas respuestas incluyen el clip corto que da movimiento a una Live Photo.
+        const liveUrl = foto.liveVideo || data.liveVideo
+        if (liveUrl) {
+          const live = await descargar(liveUrl, 'video')
+          albumItems.push({ type: 'video', buffer: live.buffer, mimetype: live.contentType })
+        }
       }
 
-      if (!enviadas) throw new Error('No se pudo enviar ninguna foto')
+      if (!albumItems.some(item => item.type === 'image')) {
+        throw new Error('No se pudo descargar ninguna foto')
+      }
+
+      await enviarAlbum(conn, m.chat, albumItems, caption, m)
 
       if (data.music) {
         const audio = await descargar(data.music, 'audio')
         await conn.sendMessage(m.chat, {
           audio: audio.buffer,
-          mimetype: audio.contentType.startsWith('audio/') ? audio.contentType : 'audio/mpeg',
+          mimetype: audio.contentType,
           fileName: 'tiktok-audio.mp3',
           ptt: false
         }, { quoted: m })
       } else {
-        await m.reply('_Se enviaron las fotos, pero TikWM no proporcionó el audio de esta publicación._')
+        await m.reply('_Se envió el álbum, pero TikWM no proporcionó el audio de esta publicación._')
       }
 
       return true
@@ -107,7 +152,7 @@ let handler = async (m, { conn, args }) => {
     const video = await descargar(data.video, 'video')
     await conn.sendMessage(m.chat, {
       video: video.buffer,
-      mimetype: video.contentType.startsWith('video/') ? video.contentType : 'video/mp4',
+      mimetype: video.contentType,
       caption
     }, { quoted: m })
 
@@ -115,7 +160,7 @@ let handler = async (m, { conn, args }) => {
       const audio = await descargar(data.music, 'audio')
       await conn.sendMessage(m.chat, {
         audio: audio.buffer,
-        mimetype: audio.contentType.startsWith('audio/') ? audio.contentType : 'audio/mpeg',
+        mimetype: audio.contentType,
         fileName: 'tiktok-audio.mp3',
         ptt: false
       }, { quoted: m })
