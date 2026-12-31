@@ -21,4 +21,6 @@ handler.tags = ['socket']
 handler.help = ['leave']
 handler.exp = 0
 
+handler.desc = 'Hace que el bot salga del grupo actual.'
+
 export default handler
