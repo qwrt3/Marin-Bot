@@ -12,4 +12,6 @@ handler.command = ['ping', 'p']
 handler.help = ['ping']
 handler.tags = ['main']
 
+handler.desc = 'Comprueba que el bot esté activo y muestra su tiempo de respuesta.'
+
 export default handler
