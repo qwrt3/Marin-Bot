@@ -12,6 +12,14 @@ let handler = async (m, { conn, text }) => {
   }
 
   const mentions = [targetJid]
+  const stats = u.stats || {}
+  const cutoff = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)
+  const recentDays = Object.entries(stats).filter(([date]) =>
+    new Date(`${date}T12:00:00`) >= cutoff
+  )
+  const totalMsgs = recentDays.reduce((sum, [, day]) => sum + (Number(day.msgs) || 0), 0)
+  const totalCmds = recentDays.reduce((sum, [, day]) => sum + (Number(day.cmds) || 0), 0)
+
   let pareja = '_Pareja: *Sin pareja*_'
   const suPareja = parejasDe(m)[targetJid]
   if (suPareja) {
@@ -31,6 +39,8 @@ let handler = async (m, { conn, text }) => {
     ` _Nivel: *${u.level}*_ ⭐`,
     ` _Rol: *${u.role}*_ 🏷️`,
     ` _Registrado: *${u.registered ? 'Sí' : 'No'}*_ 📝`,
+    ` _Mensajes (30 días): *${totalMsgs}*_`,
+    ` _Comandos (30 días): *${totalCmds}*_`,
     ` _ID: *${u.id || 'N/A'}*_ 🆔`
   ].join('\n')
 
