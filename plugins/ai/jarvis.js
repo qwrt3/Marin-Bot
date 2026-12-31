@@ -132,14 +132,26 @@ handler.before = async function (m, { conn, user, chat, settings }) {
     url.searchParams.set('promptSystem', `${promptSystem}\n\nCATÁLOGO ACTUAL DE COMANDOS:\n${catalogo}`)
 
     const response = await fetch(url, {
-      headers: { Accept: 'application/json' },
-      signal: AbortSignal.timeout(45000)
+      headers: { Accept: 'application/json, text/plain, */*' },
+      signal: AbortSignal.timeout(60000)
     })
-    if (!response.ok) throw new Error(`Gemini API HTTP ${response.status}`)
 
-    const payload = await response.json()
+    const responseText = await response.text()
+    if (!response.ok) {
+      throw new Error(`Gemini API HTTP ${response.status}: ${responseText.slice(0, 500)}`)
+    }
+
+    let payload
+    try {
+      payload = JSON.parse(responseText)
+    } catch {
+      payload = responseText
+    }
+
     const raw = extraerTexto(payload)
-    if (!raw) throw new Error('La API no devolvió texto')
+    if (!raw) {
+      throw new Error(`La API respondió sin texto utilizable: ${responseText.slice(0, 500)}`)
+    }
     const action = interpretar(raw)
 
     if (action.intent === 'command') {
