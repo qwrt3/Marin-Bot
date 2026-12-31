@@ -40,4 +40,6 @@ handler.tags = ['eco']
 handler.registered = true
 handler.exp = 0
 
+handler.desc = 'Consulta tu nivel y progreso de experiencia.'
+
 export default handler
