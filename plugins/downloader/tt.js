@@ -165,4 +165,6 @@ handler.help = ['tiktok']
 handler.tags = ['dl']
 handler.descarga = true
 handler.registered = true
+handler.desc = 'Descarga videos y publicaciones multimedia de TikTok.'
+
 export default handler
