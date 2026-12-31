@@ -32,9 +32,10 @@ function interpretar(raw) {
 
 const promptSystem = `Eres Jarvis, el asistente integrado de Marín Bot para WhatsApp.
 Interpreta la petición en español natural. Devuelve SOLAMENTE un JSON válido, sin markdown.
-Esquema: {"intent":"reply"|"command","reply":"respuesta breve","command":"play"|"play2"|null,"args":"texto para el comando"|""}
+Esquema: {"intent":"reply"|"command","reply":"respuesta breve","command":"play"|"play2"|"s"|null,"args":"texto para el comando"|""}
 Si el usuario pide música, canción, artista o audio, usa intent command y command play.
 Si pide un video de YouTube, usa command play2.
+Si pide crear, convertir o hacer un sticker a partir de una imagen, video o sticker que haya enviado o citado, usa intent command y command s. El comando existente sabe tomar el archivo del mensaje o del mensaje citado; no digas que no puedes crear stickers.
 Para cualquier otra petición responde con intent reply y un texto útil.
 No inventes que ejecutaste acciones. Nunca solicites ni propongas ejecutar comandos de propietario, administrar grupos, cambiar ajustes o borrar datos. No devuelvas otros nombres de comandos.
 El usuario puede pedir una canción diciendo por ejemplo "pon el teléfono Héctor el Father"; interpreta errores ortográficos por contexto.`
@@ -69,11 +70,12 @@ handler.before = async function (m, { conn, user, chat, settings }) {
     if (!raw) throw new Error('La API no devolvió texto')
     const action = interpretar(raw)
 
-    if (action.intent === 'command' && ['play', 'play2'].includes(action.command)) {
-      const plugin = global.plugins?.['downloader/yt.js']
-      if (!plugin) throw new Error('No está cargado el plugin de YouTube')
-      const text = String(action.args || solicitud).trim()
-      if (!text) return m.reply('Dime qué canción o video quieres buscar.'), true
+    if (action.intent === 'command' && ['play', 'play2', 's'].includes(action.command)) {
+      const pluginPath = action.command === 's' ? 'stickers/s.js' : 'downloader/yt.js'
+      const plugin = global.plugins?.[pluginPath]
+      if (!plugin) throw new Error(`No está cargado el plugin ${pluginPath}`)
+      const text = action.command === 's' ? '' : String(action.args || solicitud).trim()
+      if (action.command !== 's' && !text) return m.reply('Dime qué canción o video quieres buscar.'), true
       const error = validatePlugin({ plugin, m, user, chat, settings })
       if (error) {
         await m.reply(error)
