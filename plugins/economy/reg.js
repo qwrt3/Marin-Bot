@@ -1,9 +1,6 @@
 import crypto from 'crypto'
-import { economia } from '../../lib/economia.js'
 import { initUser } from '../../lib/database.js'
 import { caja, profileImage } from '../../lib/helpers/caja.js'
-
-const bono = economia.registro
 
 const generateID = users => {
   let id
@@ -40,28 +37,20 @@ let handler = async (m, { conn, args, command, usedPrefix }) => {
       if (!Number.isInteger(age) || age < 12 || age > 30)
         return reply('_Ingresa una edad válida (entre 12 y 30)._')
 
-      const firstTime = !user.hasRegisteredBefore
-
       user.registered = true
       user.registeredAt = Date.now()
       user.name = nameRaw
       user.age = age
       user.id = generateID(global.db.data.users)
 
-      if (firstTime) {
-        user.coins += bono.monedas
-        user.hasRegisteredBefore = true
-      }
+      user.hasRegisteredBefore = true
 
       const datos = caja(' ✅ *「 REGISTRO  」* ✅ ', [
         ` _Nombre: *${nameRaw}*_ 👤`,
         ` _Edad: *${age}*_ ⏳`,
         ` _ID: *${user.id}*_ 🆔`
       ])
-      const pie = firstTime
-        ? `- _Recompensa: *+${bono.monedas}* yenes_ ¥
-        : '- _Ya reclamaste tu recompensa antes._'
-      const caption = `${datos}\n${pie}`
+      const caption = datos
 
       const image = await profileImage(conn, m.sender)
 
