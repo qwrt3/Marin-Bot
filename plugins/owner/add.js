@@ -3,7 +3,7 @@ import { initUser } from '../../lib/database.js'
 import { addExp, getNeedExp } from '../../lib/level.js'
 
 const tipos = {
-  monedas: { campo: 'coins', nombre: 'monedas', emoji: '🪙' },
+  monedas: { campo: 'dinero', nombre: 'monedas', emoji: '🪙' },
   diamantes: { campo: 'diamonds', nombre: 'diamantes', emoji: '💎' },
   xp: { campo: 'exp', nombre: 'XP', emoji: '✨' }
 }

@@ -35,7 +35,7 @@ let handler = async (m, { conn, text }) => {
     '   ⌗ 👤 *PERFIL*',
     '',
     `⃞̨࣪▒ 🎀̨ᩧ 𝗡𝗈𝗺𝗯𝗿𝖾 : *${u.name || 'Sin registrar'}*`,
-    `⃞̨࣪▒ 💗̨ᩧ 𝗬𝖾𝗇 : *¥${Number(u.coins) || 0}*`,
+    `⃞̨࣪▒ 💗̨ᩧ 𝗬𝖾𝗇 : *¥${Number(u.dinero) || 0}*`,
     `⃞̨࣪▒ 🌸̨ᩧ 𝗡𝗂𝗏𝖾𝗅 : *${Number(u.level) || 0}*`,
     `⃞̨࣪▒ ⭐̨ᩧ 𝗘𝘅𝗉 : *${currentExp}* (${currentExp}/${needExp})`,
     `⃞̨࣪▒ 💅̨ᩧ 𝗖𝗈𝗺𝗮𝗇𝖽𝗈𝘀 : *${Number(u.commandsUsed) || 0}*`,

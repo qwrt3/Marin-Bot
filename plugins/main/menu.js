@@ -79,7 +79,7 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
 🍄 ${ucapan()} @${m.sender.split('@')[0]}
 
 ≡ 💖 \`𝗡𝗮𝗺𝗲 :\` ${name}
-≡ 💴 \`𝗬𝗲𝗻 :\` ¥${user?.coins ?? 0}
+≡ 💴 \`𝗬𝗲𝗻 :\` ¥${user?.dinero ?? 0}
 ≡ 🍓 \`𝗛𝗼𝘀𝘁 :\` BoxMine
 ≡ 🫧 \`𝗔𝗽𝗶 :\` ${apimarin}
 ≡ 😻 \`𝗖𝗿𝗲𝗮𝘁𝗼𝗿 :\` ${ownerName()}

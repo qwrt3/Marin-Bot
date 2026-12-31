@@ -5,7 +5,7 @@ const cfg = economia.banco
 
 let handler = async (m, { conn, user, args, usedPrefix, command }) => {
   if (command === 'bank' || command === 'banco') {
-    const total = user.coins + user.bank
+    const total = user.dinero + user.bank
     return conImagen(conn, m, 'bank.jpg', `- _*Saldo en el banco:* ¥${user.bank} yenes._ 🏦\n- _*Dinero total:* ¥${total} yenes._ 🪙\n\n_Usa *${usedPrefix}guardar <cantidad>* para guardar yenes._ 🪙\n_Usa *${usedPrefix}retirar <cantidad>* para retirar yenes._ 💸\n_Lo que está en el banco no te lo pueden robar._ 🔒`)
   }
 
@@ -22,17 +22,17 @@ let handler = async (m, { conn, user, args, usedPrefix, command }) => {
     const comision = Math.ceil(cantidad * cfg.comision)
     const totalDescontar = cantidad + comision
 
-    if (user.coins < totalDescontar) {
+    if (user.dinero < totalDescontar) {
       return m.reply(`_No tienes suficientes yenes. Necesitas *${totalDescontar}* (incluyendo la comisión de *${comision}*)._`)
     }
 
-    user.coins -= totalDescontar
+    user.dinero -= totalDescontar
     user.bank += cantidad
 
     const texto = caja(' 🏦 *「 BANCO 」* 🏦', [
       ` _Guardaste: *${cantidad}* yenes._ 🪙`,
       ` _En el banco: *${user.bank}* yenes._ 🏦`,
-      ` _En mano: *${user.coins}* yenes._ 💰`
+      ` _En mano: *${user.dinero}* yenes._ 💰`
     ])
     return m.reply(`${texto}\n- _Comisión del bot: *${comision}* yenes._ 🤖`)
   }
@@ -43,10 +43,10 @@ let handler = async (m, { conn, user, args, usedPrefix, command }) => {
     return m.reply(`_No tienes suficientes yenes en el banco. Tu saldo en el banco es de: *${user.bank}* yenes._`)
   }
 
-  user.coins += cantidad
+  user.dinero += cantidad
   user.bank -= cantidad
 
-  return m.reply(`- _Retiraste *${cantidad}* yenes del banco._ 🏦\n- _*Dinero en el banco:* ${user.bank} yenes._ 🪙\n- _*Tu saldo actual:* ${user.coins} yenes._ 💰`)
+  return m.reply(`- _Retiraste *${cantidad}* yenes del banco._ 🏦\n- _*Dinero en el banco:* ${user.bank} yenes._ 🪙\n- _*Tu saldo actual:* ${user.dinero} yenes._ 💰`)
 }
 
 handler.command = ['bank', 'banco', 'bankg', 'guardar', 'bankr', 'retirar']
