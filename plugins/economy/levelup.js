@@ -63,4 +63,6 @@ handler.tags = ['eco']
 handler.registered = true
 handler.exp = 0
 
+handler.desc = 'Consulta o procesa las recompensas disponibles al subir de nivel.'
+
 export default handler
