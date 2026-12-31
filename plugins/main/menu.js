@@ -78,31 +78,18 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
     
     // Fuck World 
     const before = `
-「 ${botName} ㊎ 」
+${botName}
 
 🍄 ${ucapan()} @${m.sender.split('@')[0]}
 
-  乂 \`U  S  E  R\`
-  
-≡ 🌴 \`Name :\` ${name}
-≡ 🌱 \`Yen :\` ¥${user?.coins ?? 0}
-≡ 🌾 \`Role :\` ${user?.role ?? 'Novato'}
-≡ 🌷 \`Level :\` ${user?.level ?? 0}
-≡ 🌿 \`Xp :\` ${user?.exp ?? 0}
- 
-  乂 \`I  N  F  O\`
-  
+≡ \`Name :\` ${name}
+≡ \`Yen :\` ¥${user?.coins ?? 0}
 ≡ \`Bot Name :\` ${botName}
 ≡ \`Platform :\` ${platform}
 ≡ \`Host :\` BoxMine ⭐️
 ≡ \`Api :\` ${apimarin}
-≡ \`Type :\` NodeJs
 ≡ \`Creator :\` ${ownerName()}
-≡ \`Baileys :\` Multi - Device
 ≡ \`Prefix :\` [ *${p}* ]
-≡ \`Uptime :\` ${uptime}
-≡ \`Bot status :\` ${mode}
-≡ \`Database :\` ${rtotalreg} - ${totalreg}
 ≡ \`Version :\` ${version}
 `
     
