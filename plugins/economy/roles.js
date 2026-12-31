@@ -16,4 +16,6 @@ handler.help = ['rangos']
 handler.tags = ['eco']
 handler.exp = 0
 
+handler.desc = 'Muestra los rangos y requisitos de experiencia.'
+
 export default handler
