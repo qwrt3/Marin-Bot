@@ -21,29 +21,26 @@ let handler = async (m, { conn, text }) => {
 
   const registeredAt = Number(u.registeredAt) > 0
     ? new Date(Number(u.registeredAt)).toLocaleDateString('es-PA', {
-        day: 'numeric',
-        month: 'long',
+        day: '2-digit',
+        month: '2-digit',
         year: 'numeric',
         timeZone: 'America/Panama'
       })
-    : 'No disponible (registro anterior a esta actualización)'
+    : 'No disponible'
 
+  const needExp = getNeedExp(u.level)
+  const currentExp = Number(u.exp) || 0
   const caption = [
-    '⌗ 👤 𝗣𝗘𝗥𝗙𝗜𝗟',
+    '   ⌗ 👤 *PERFIL*',
     '',
-    ` _Nombre: *${u.name || 'Sin registrar'}*_ 👤`,
-    ` _Edad: *${u.age ?? 'N/A'}*_ 🎂`,
-    ` ${pareja}`,
-    ` _Monedas: *${u.coins}*_ 🪙`,
-    ` _Diamantes: *${u.diamonds}*_ 💎`,
-    ` _Exp: *${u.exp}/${getNeedExp(u.level)}*_ ✨`,
-    ` _Nivel: *${u.level}*_ ⭐`,
-    ` _Rol: *${u.role}*_ 🏷️`,
-    ` _Registrado: *${u.registered ? 'Sí' : 'No'}*_ 📝`,
-    ` _Fecha de registro: *${registeredAt}*_ 📅`,
-    ` _Comandos ejecutados: *${Number(u.commandsUsed) || 0}*_ ⚡`,
-    ` _ID: *${u.id || 'N/A'}*_ 🆔`
-  ].join('\n')
+    `⃞̨࣪▒ 🌸̨ᩧ 𝗡𝗈𝗺𝗯𝗿𝖾 : *${u.name || 'Sin registrar'}*`,
+    `⃞̨࣪▒ 🍰̨ᩧ 𝗬𝖾𝗇 : *${Number(u.coins) || 0}*`,
+    `⃞̨࣪▒ 🦢̨ᩧ 𝗡𝗂𝗏𝖾𝗅 : *${Number(u.level) || 0}*`,
+    `⃞̨࣪▒ ✨̨ᩧ 𝗘𝘅𝗉 : *${currentExp}* (${currentExp}/${needExp})`,
+    `⃞̨࣪▒ 🩰̨ᩧ 𝗖𝗈𝗺𝗮𝗇𝖽𝗈𝘀 : *${Number(u.commandsUsed) || 0}*`,
+    `⃞̨࣪▒ 🫧̨ᩧ 𝗘𝘀𝗍𝖺𝖽𝗈 : *${u.registered ? 'Activo' : 'Inactivo'}*`,
+    `⃞̨࣪▒ 📅̨ᩧ 𝗥𝖾𝗀𝗂𝗌𝗍𝗋𝗈 : *${registeredAt}*`
+  ].join('\\n')
 
   const base = global.api.url.replace(/\/+$/, '')
   const imageUrl = new URL(`${base}/api/generate/profile`)
