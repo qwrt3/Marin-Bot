@@ -23,4 +23,6 @@ handler.command = ['lid']
 handler.help = ["lid"]
 handler.tags = ["main"]
 
+handler.desc = 'Consulta el identificador LID de un usuario o mensaje.'
+
 export default handler
