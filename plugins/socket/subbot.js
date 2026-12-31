@@ -86,4 +86,6 @@ handler.help = ['qr', 'code']
 handler.allowPrivate = true
 handler.exp = 0
 
+handler.desc = 'Vincula una cuenta de WhatsApp como subbot mediante QR o código.'
+
 export default handler
