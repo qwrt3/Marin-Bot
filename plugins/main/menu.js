@@ -82,8 +82,7 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
 
 ≡ 💖 \`𝗡𝗼𝗺𝗯𝗿𝗲 :\` ${name}
 ≡ 💴 \`𝗬𝗲𝗻𝗲𝘀 :\` ¥${user?.dinero ?? 0}
-≡ 🍓 \`𝗛𝗼𝘀𝘁𝗶𝗻𝗴
-:\` BoxMine
+≡ 🍓 \`𝗛𝗼𝘀𝘁𝗶𝗻𝗴:\` BoxMine
 ≡ 🫧 \`𝗔𝗽𝗶 :\` ${apimarin}
 ≡ 😻 \`𝗖𝗿𝗲𝗮𝗱𝗼𝗿 :\` ${ownerName()}
 ≡ 🎀 \`𝗣𝗿𝗲𝗳𝗶𝘅 :\` [ *${p}* ]
