@@ -255,13 +255,9 @@ export async function handler(sock, raw) {
     if (activityEvent) activityEvent.command = true
 
     if (!m.fromMe && m.sender) {
-      const statsUser = initUser(m.sender)
-      statsUser.commandsUsed = (Number(statsUser.commandsUsed) || 0) + 1
-
-      const day = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Panama' })
-      statsUser.stats ||= {}
-      statsUser.stats[day] ||= { msgs: 0, cmds: 0 }
-      statsUser.stats[day].cmds = (Number(statsUser.stats[day].cmds) || 0) + 1
+      const day = new Date().toISOString().slice(0, 10)
+      const daily = global.db.data.users[m.sender]?.stats?.[day]
+      if (daily) daily.cmds = (Number(daily.cmds) || 0) + 1
     }
 
     user = initUser(m.sender)
