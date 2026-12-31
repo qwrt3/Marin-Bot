@@ -97,4 +97,6 @@ handler.help = ['perfil']
 handler.tags = ['eco']
 handler.registered = true
 
+handler.desc = 'Muestra tu perfil y tus estadísticas.'
+
 export default handler
