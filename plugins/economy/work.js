@@ -56,4 +56,6 @@ handler.cooldown = {
   }
 }
 
+handler.desc = 'Trabaja para ganar yenes.'
+
 export default handler
