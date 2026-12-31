@@ -79,4 +79,6 @@ handler.help = ['ricos']
 handler.tags = ['eco']
 handler.group = true
 
+handler.desc = 'Muestra el ranking de usuarios con más yenes.'
+
 export default handler
