@@ -256,14 +256,15 @@ export async function handler(sock, raw) {
 
     if (activityEvent) activityEvent.command = true
 
-    if (!m.fromMe && m.sender) {
+    user = initUser(m.sender)
+
+    // El contador solo comienza después de completar el registro.
+    if (user.registered && !m.fromMe && m.sender) {
       const day = new Date().toISOString().slice(0, 10)
       const daily = global.db.data.users[m.sender]?.stats?.[day]
       if (daily) daily.cmds = (Number(daily.cmds) || 0) + 1
+      user.commandsUsed = (Number(user.commandsUsed) || 0) + 1
     }
-
-    user = initUser(m.sender)
-    user.commandsUsed = (Number(user.commandsUsed) || 0) + 1
 
     const error = validatePlugin({ plugin, m, user, chat, settings, usedPrefix })
     if (error) return m.reply(error)

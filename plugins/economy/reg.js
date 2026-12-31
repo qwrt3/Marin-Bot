@@ -39,6 +39,7 @@ let handler = async (m, { conn, args, command, usedPrefix }) => {
 
       user.registered = true
       user.registeredAt = Date.now()
+      user.commandsUsed = 0
       user.name = nameRaw
       user.age = age
       user.id = generateID(global.db.data.users)
