@@ -86,4 +86,6 @@ handler.help = ['host']
 handler.tags = ['host']
 handler.registered = true
 
+handler.desc = 'Muestra información del servidor y alojamiento del bot.'
+
 export default handler
