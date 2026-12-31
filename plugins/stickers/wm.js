@@ -20,4 +20,6 @@ handler.help = ['robarsticker']
 handler.tags = ['sticker']
 handler.registered = true
 
+handler.desc = 'Cambia el paquete y autor de un sticker.'
+
 export default handler
