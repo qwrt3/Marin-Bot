@@ -15,4 +15,6 @@ handler.botAdmin = true
 handler.help = ["link"]
 handler.tags = ["group"]
 
+handler.desc = 'Muestra el enlace de invitación del grupo.'
+
 export default handler
