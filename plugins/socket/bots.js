@@ -73,4 +73,6 @@ handler.help = ['bots']
 handler.allowPrivate = true
 handler.exp = 0
 
+handler.desc = 'Muestra los bots y subbots conectados.'
+
 export default handler
