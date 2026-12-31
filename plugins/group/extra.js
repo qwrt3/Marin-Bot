@@ -44,4 +44,6 @@ handler.botAdmin = true
 handler.help = ["del","hidetag <texto>","tagall <texto>","resetlink"]
 handler.tags = ["group"]
 
+handler.desc = 'Elimina mensajes, menciona a todos de forma oculta o restablece el enlace del grupo.'
+
 export default handler
