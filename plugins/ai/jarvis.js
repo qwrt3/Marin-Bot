@@ -65,76 +65,8 @@ function buscarComando(nombre, lista) {
   if (!buscado) return null
   for (const item of lista) {
     try {
-      // El nombre devuelto por Gemini debe coincidir con el comando completo.
-      // Evita que "pin" coincida dentro de palabras como "pinterest".
-      const regex = new RegExp(`^(?:${item.patron})import { validatePlugin } from '../../lib/pluginValidator.js'
-
-const API_URL = 'https://marin-api.cc.cd/api/ai/gemini'
-const API_KEY = 'marin-bot'
-
-function extraerTexto(data) {
-  if (typeof data === 'string') return data
-  if (!data || typeof data !== 'object') return ''
-  const candidatos = [
-    data.text, data.response, data.answer, data.message,
-    data.result?.text, data.result?.response, data.result?.answer,
-    data.result?.message, data.data?.text, data.data?.response,
-    data.data?.answer, data.data?.message,
-    data.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('')
-  ]
-  return candidatos.find(v => typeof v === 'string' && v.trim()) || ''
-}
-
-function interpretar(raw) {
-  const limpio = String(raw || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '')
-  try {
-    const parsed = JSON.parse(limpio)
-    if (parsed && typeof parsed === 'object') return parsed
-  } catch {}
-  const inicio = limpio.indexOf('{')
-  const fin = limpio.lastIndexOf('}')
-  if (inicio >= 0 && fin > inicio) {
-    try { return JSON.parse(limpio.slice(inicio, fin + 1)) } catch {}
-  }
-  return { intent: 'reply', reply: limpio }
-}
-
-function obtenerComandos() {
-  const plugins = global.plugins || {}
-  const lista = []
-  for (const [path, plugin] of Object.entries(plugins)) {
-    if (!plugin || typeof plugin !== 'function' || !plugin.command) continue
-    if (path.includes('/ai/jarvis')) continue
-    const patron = plugin.command instanceof RegExp
-      ? plugin.command.source
-      : Array.isArray(plugin.command) ? plugin.command.join('|') : String(plugin.command)
-    lista.push({
-      path,
-      plugin,
-      patron,
-      descripcion: String(plugin.desc || plugin.help || '').slice(0, 180),
-      permisos: [
-        plugin.owner && 'owner',
-        plugin.admin && 'admin',
-        plugin.groupAdmin && 'admin de grupo',
-        plugin.botAdmin && 'bot admin',
-        plugin.group && 'solo grupos',
-        plugin.private && 'solo privado',
-        plugin.registered && 'registrado',
-        plugin.nsfw && 'NSFW habilitado',
-        plugin.adult && 'mayores de edad'
-      ].filter(Boolean)
-    })
-  }
-  return lista
-}
-
-function buscarComando(nombre, lista) {
-  const buscado = String(nombre || '').trim().replace(/^\./, '')
-  if (!buscado) return null
-  for (const item of lista) {
-    try {
-, 'i')
+      // Exigir coincidencia completa para evitar que "pin" coincida con "pinterest".
+      const regex = new RegExp('^(?:' + item.patron + ')$', 'i')
       if (regex.test(buscado)) return item
     } catch {}
   }
