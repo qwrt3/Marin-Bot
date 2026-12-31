@@ -113,4 +113,6 @@ handler.help = ['pareja @usuario', 'aceptarpareja', 'rechazarpareja', 'divorcio'
 handler.tags = ['eco']
 handler.registered = true
 
+handler.desc = 'Administra solicitudes de pareja, acepta propuestas o termina una relación.'
+
 export default handler
