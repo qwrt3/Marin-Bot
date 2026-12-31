@@ -11,7 +11,12 @@ const categories = {
   eco: 'ECONOMÍA',
   host: 'SERVIDOR',
   socket: 'SUB-BOTS',
-  tool: 'HERRAMIENTAS'
+  tool: 'HERRAMIENTAS',
+  group: 'GRUPOS',
+  info: 'INFORMACIÓN EXTRA',
+  owner: 'PROPIETARIO',
+  search: 'BÚSQUEDA',
+  tools: 'UTILIDADES'
 }
 
 function greeting() {
@@ -30,15 +35,12 @@ function clockString(ms) {
 
 const ownerName = () => [].concat(global.config?.owner || [])?.[0]?.name || global.dev || 'Equipo Marín'
 
-let handler = async (m, { conn, usedPrefix, user, chat, args = [] }) => {
+let handler = async (m, { conn, usedPrefix, user, args = [] }) => {
   try {
     const prefix = usedPrefix
     const name = user?.name || m.pushName || await conn.getName(m.sender)
     const botName = global.config?.bot?.name || global.botName || 'Marín Bot'
     const version = global.config?.bot?.version || global.version || '2.0.0'
-    const totalCommands = Object.values(global.plugins || {}).filter(plugin => !plugin.disabled && plugin.help && plugin.tags).length
-    const allUsers = Object.values(global.db?.data?.users || {})
-    const totalUsers = allUsers.filter(item => item.registered).length
     const uptime = clockString(process.uptime() * 1000)
     const mode = global.opts?.self ? 'Privado' : 'Público'
     const owner = ownerName()
@@ -51,16 +53,47 @@ let handler = async (m, { conn, usedPrefix, user, chat, args = [] }) => {
         customPrefix: 'customPrefix' in plugin,
         premium: plugin.premium
       }))
+      .filter(plugin => plugin.help.length)
+
+    const totalCommands = help.reduce((total, plugin) => total + plugin.help.length, 0)
+    const totalUsers = Object.values(global.db?.data?.users || {}).filter(item => item.registered).length
 
     const available = { ...categories }
     for (const plugin of help) {
       for (const tag of plugin.tags) {
-        if (tag && !(tag in available)) available[tag] = String(tag).toUpperCase()
+        if (tag && !(tag in available)) available[tag] = String(tag).replace(/[-_]/g, ' ').toUpperCase()
       }
     }
 
     const categoryOrder = Object.keys(available)
-    const menuHeader = [
+    const categoryList = categoryOrder.map(tag => {
+      const count = help
+        .filter(plugin => plugin.tags.includes(tag))
+        .reduce((total, plugin) => total + plugin.help.length, 0)
+      return count ? `› ${prefix}menu ${tag}  ·  ${available[tag]} (${count})` : null
+    }).filter(Boolean)
+
+    const requested = String(args.join(' ').trim()).toLowerCase()
+    let body
+    if (requested) {
+      const key = categoryOrder.find(tag => tag.toLowerCase() === requested)
+      if (!key) {
+        return m.reply(`Categoría no encontrada. Usa ${prefix}menu para ver las categorías disponibles.`)
+      }
+      const entries = help
+        .filter(plugin => plugin.tags.includes(key))
+        .flatMap(plugin => plugin.help.map(command => `› ${plugin.customPrefix ? command : prefix + command}${plugin.premium ? '  [PREMIUM]' : ''}`))
+      body = [`「 ${available[key]} 」`, '', ...entries].join('\n')
+    } else {
+      body = [
+        '「 CATEGORÍAS 」',
+        ...categoryList,
+        '',
+        `Usa ${prefix}menu <categoría> para ver sus comandos.`
+      ].join('\n')
+    }
+
+    const caption = [
       `╭─「 ${botName} 」`,
       `│ ${greeting()}, @${m.sender.split('@')[0]}.`,
       '│',
@@ -72,45 +105,18 @@ let handler = async (m, { conn, usedPrefix, user, chat, args = [] }) => {
       `│ Versión: ${version}`,
       `│ Estado: ${mode}`,
       `│ Activo: ${uptime}`,
-      `╰──────────────`,
+      '╰──────────────',
       '',
       '「 CÓMO REGISTRARSE 」',
       `› ${prefix}reg nombre edad`,
-      '› Ejemplo: .reg Luis 20',
+      `› Ejemplo: ${prefix}reg Luis 20`,
       '› El registro guarda tu nombre, edad e ID.',
       '› Después podrás usar tu perfil y los comandos.',
       '',
-      '「 CATEGORÍAS 」'
-    ]
-
-    const categoryList = categoryOrder.map(tag => {
-      const count = help.filter(plugin => plugin.tags.includes(tag) && plugin.help.length).length
-      return count ? `› ${prefix}menu ${tag}  ·  ${available[tag]} (${count})` : null
-    }).filter(Boolean)
-
-    const requested = String(args.join(' ').trim()).toLowerCase()
-    let sections = ''
-    if (requested) {
-      const key = Object.keys(available).find(tag => tag.toLowerCase() === requested)
-      if (!key) {
-        return m.reply(`Esa categoría no existe. Usa ${prefix}menu para ver las categorías disponibles.`)
-      }
-      const entries = help
-        .filter(plugin => plugin.tags.includes(key) && plugin.help.length)
-        .flatMap(plugin => plugin.help.map(command => `› ${plugin.customPrefix ? command : prefix + command}${plugin.premium ? '  [PREMIUM]' : ''}`))
-      sections = `「 ${available[key]} 」\\n\\n${entries.join('\\n')}`
-    } else {
-      sections = categoryList.join('\\n')
-    }
-
-    const caption = [
-      ...menuHeader,
-      categoryList.join('\\n'),
-      '',
-      requested ? sections : 'Usa .menu categoría para ver sus comandos.',
+      ...(requested ? [body] : body.split('\n')),
       '',
       `Desarrollado por ${owner}`
-    ].join('\\n').replace(/\\n{3,}/g, '\\n\\n')
+    ].join('\n').replace(/\n{3,}/g, '\n\n')
 
     const mentions = [m.sender]
     const canal = global.canal || { ch: '120363415145211181@newsletter', name: 'Marin Channel' }
