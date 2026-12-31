@@ -51,4 +51,6 @@ handler.help = ['api']
 handler.tags = ['info']
 handler.registered = true
 
+handler.desc = 'Muestra información y estado de la API configurada.'
+
 export default handler
