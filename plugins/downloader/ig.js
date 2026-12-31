@@ -51,4 +51,6 @@ handler.help = ['ig <url>']
 handler.tags = ['dl']
 handler.registered = true
 
+handler.desc = 'Descarga fotos, reels y videos de Instagram mediante un enlace.'
+
 export default handler
