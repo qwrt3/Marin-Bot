@@ -33,4 +33,6 @@ handler.cooldown = {
   }
 }
 
+handler.desc = 'Reclama tu recompensa de yenes por hora.'
+
 export default handler
