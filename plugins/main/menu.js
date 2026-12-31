@@ -81,14 +81,14 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
       .map(type => dateParts.find(part => part.type === type)?.value || '')
       .join('/')
     const before = `
-🌟ᩙ͚   ⠞  ¡🅷𝗈𝗅α, ${ucapan()} *${name}*!
-Soy *${botName}*, α𝗊uί esƚά mι lιsƚα de comαndos pαɾα ƚι :
+✦ ¡𝗛𝗼𝗹𝗮! ${ucapan()}, *${name}*.
+Te comparto el menú de comandos de *${botName}*:
 
-⃞̨࣪▒ 🎀̨ᩧ 𝗢𝗐𝗇𝖾𝗋 : *${ownerName()}*
+⃞̨࣪▒ 🎀̨ᩧ 𝗖𝗿𝗲𝗮𝗱𝗼𝗿 : *${ownerName()}*
 ⃞̨࣪▒ 🩰̨ᩧ 𝗣𝗋𝖾𝖿𝗶𝗑 𝗔𝖼𝗍𝗂𝗏𝗈:  ﹙ *${p}* ﹚
 ⃞̨࣪▒ 🦢̨ᩧ 𝗖𝗈𝗺𝗮𝗇𝖽𝗈𝘀:  *${totalVisibleCommands}*
 ⃞̨࣪▒ 🪞̨ᩧ 𝗨𝘀𝗎𝖺𝗋𝗂𝗈𝗌:  *${rtotalreg}*
-⃞̨࣪▒ 🍰̨ᩧ 𝗠𝗈𝗇𝖾𝖽𝖺:  *Yen (¥)*
+⃞̨࣪▒ 💴̨ᩧ 𝗠𝗈𝗇𝖾𝖽𝖺:  *Yen (¥)*
 ⃞̨࣪▒ 🌸̨ᩧ 𝗩𝖾𝗋𝗌𝗂𝗈́𝗇:  *${version}*
 ⃞̨࣪▒ 📅̨ᩧ 𝗙𝖾𝖼𝗁𝖺:  *${fecha}*
 `
