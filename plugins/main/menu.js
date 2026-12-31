@@ -82,15 +82,13 @@ ${botName}
 
 🍄 ${ucapan()} @${m.sender.split('@')[0]}
 
-≡ \`Name :\` ${name}
-≡ \`Yen :\` ¥${user?.coins ?? 0}
-≡ \`Bot Name :\` ${botName}
-≡ \`Platform :\` ${platform}
-≡ \`Host :\` BoxMine ⭐️
-≡ \`Api :\` ${apimarin}
-≡ \`Creator :\` ${ownerName()}
-≡ \`Prefix :\` [ *${p}* ]
-≡ \`Version :\` ${version}
+≡ 💖 \`Name :\` ${name}
+≡ 💴 \`Yen :\` ¥${user?.coins ?? 0}
+≡ 🍓 \`Host :\` BoxMine 
+≡ 🫧 \`Api :\` ${apimarin}
+≡ 😻 \`Creator :\` ${ownerName()}
+≡ 🎀 \`Prefix :\` [ *${p}* ]
+≡ 🌸 \`Version :\` ${version}
 `
     
     
