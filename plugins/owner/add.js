@@ -9,10 +9,10 @@ const tipos = {
 }
 
 const operaciones = {
-  addmonedas: ['monedas', true], addcoins: ['monedas', true], darmonedas: ['monedas', true],
+  addmonedas: ['monedas', true], addyenes: ['monedas', true], daryenes: ['monedas', true], addcoins: ['monedas', true], darmonedas: ['monedas', true],
   adddiamantes: ['diamantes', true], adddiamonds: ['diamantes', true], dardiamantes: ['diamantes', true],
   addxp: ['xp', true], addexp: ['xp', true], darxp: ['xp', true],
-  quitarmonedas: ['monedas', false], removecoins: ['monedas', false], delmonedas: ['monedas', false],
+  quitarmonedas: ['monedas', false], quitaryenes: ['monedas', false], removeyenes: ['monedas', false], removecoins: ['monedas', false], delmonedas: ['monedas', false],
   quitardiamantes: ['diamantes', false], removediamonds: ['diamantes', false], deldiamantes: ['diamantes', false],
   quitarxp: ['xp', false], removexp: ['xp', false], delxp: ['xp', false],
   add1: ['monedas', true], add2: ['diamantes', true], add3: ['xp', true],
@@ -127,13 +127,13 @@ let handler = async (m, { args, usedPrefix, command, chat, conn }) => {
 }
 
 handler.command = [...Object.keys(operaciones), 'add', 'remove']
-handler.owner = true
+handler.admin = true
 handler.allowPrivate = true
 handler.exp = 0
 
 handler.help = ["add","remove","addmonedas","adddiamantes","addxp","quitarmonedas","quitardiamantes","quitarxp"]
-handler.tags = ["owner"]
+handler.tags = ["admin"]
 
-handler.desc = 'Administra usuarios y ajusta sus yenes o experiencia.'
+handler.desc = 'Administración para admins y owner: ajusta los yenes o experiencia de usuarios.'
 
 export default handler
