@@ -78,15 +78,15 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
 
 🍄 ${ucapan()} @${m.sender.split('@')[0]}
 
-≡ 💖 \`𝗡𝗮𝗺𝗲 :\` ${name}
-≡ 💴 \`𝗬𝗲𝗻 :\` ¥${user?.dinero ?? 0}
-≡ 🍓 \`𝗛𝗼𝘀𝘁 :\` BoxMine
+≡ 💖 \`𝗡𝗼𝗺𝗯𝗿𝗲 :\` ${name}
+≡ 💴 \`𝗬𝗲𝗻𝗲𝘀 :\` ¥${user?.dinero ?? 0}
+≡ 🍓 \`𝗛𝗼𝘀𝘁𝗶𝗻𝗴
+ :\` BoxMine
 ≡ 🫧 \`𝗔𝗽𝗶 :\` ${apimarin}
-≡ 😻 \`𝗖𝗿𝗲𝗮𝘁𝗼𝗿 :\` ${ownerName()}
+≡ 😻 \`𝗖𝗿𝗲𝗮𝗱𝗼𝗿 :\` ${ownerName()}
 ≡ 🎀 \`𝗣𝗿𝗲𝗳𝗶𝘅 :\` [ *${p}* ]
-≡ 🌸 \`𝗩𝗲𝗿𝘀𝗶𝗼𝗻 :\` ${version}
-≡ 👥 \`𝗨𝘀𝗲𝗿𝘀 :\` ${totalreg}
-≡ 🪞 \`𝗥𝗲𝗴𝗶𝘀𝘁𝗲𝗿𝗲𝗱 :\` ${rtotalreg}
+≡ 🌸 \`𝗩𝗲𝗿𝘀𝗶𝗼𝗻 :\` ${version}}
+≡ 👤 \`𝗨𝘀𝘂𝗮𝗿𝗶𝗼𝘀 :\` ${rtotalreg}
 `
 
     const header = `乂 \`%category\`\n`

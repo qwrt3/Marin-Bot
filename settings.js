@@ -6,9 +6,8 @@ import { fileURLToPath } from 'url'
 global.owner = ['50764866337']
 global.botNumber = ''
 global.botName = 'Marin Bot'
-global.moneda = 'Yen'
 global.version = '2.0.0'
-global.dev = 'lzzin.xyz'
+global.dev = '𝗡𝗼𝘁𝗟𝘂𝗶𝘀'
 
 global.prefixes = ['.', '!', '#', '/', '?', '*']
 global.sessionName = './auth'
