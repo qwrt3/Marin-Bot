@@ -51,4 +51,6 @@ handler.tags = ['eco']
 handler.registered = true
 handler.exp = 0
 
+handler.desc = 'Apuesta yenes al rojo o negro en la ruleta.'
+
 export default handler
