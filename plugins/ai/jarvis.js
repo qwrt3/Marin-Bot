@@ -122,13 +122,15 @@ handler.before = async function (m, { conn, user, chat, settings }) {
 
   try {
     const comandos = obtenerComandos()
+    // Mantener la petición GET por debajo de los límites habituales de proxies.
+    // El catálogo completo puede hacer que la URL sea rechazada con HTTP 431.
     const catalogo = comandos.map(({ patron, descripcion, permisos }) =>
-      `Comando: ${patron}; descripción: ${descripcion || 'Sin descripción'}; permisos: ${permisos.join(', ') || 'los definidos por el plugin'}`
-    ).join('\n')
+      `${patron}: ${(descripcion || 'Sin descripción').slice(0, 65)} [${permisos.join(', ') || 'permisos del plugin'}]`
+    ).join('\n').slice(0, 1400)
 
     const url = new URL(API_URL)
     url.searchParams.set('apiKey', API_KEY)
-    url.searchParams.set('text', solicitud)
+    url.searchParams.set('text', solicitud.slice(0, 1200))
     url.searchParams.set('promptSystem', `${promptSystem}\n\nCATÁLOGO ACTUAL DE COMANDOS:\n${catalogo}`)
 
     const response = await fetch(url, {
