@@ -15,7 +15,7 @@ let handler = async (m, { conn, text }) => {
   let pareja = '_Pareja: *Sin pareja*_'
   const suPareja = parejasDe(m)[targetJid]
   if (suPareja) {
-    pareja = `_Pareja: *${tag(suPareja)}*_` 
+    pareja = `_Pareja: *${tag(suPareja)}*_ 💕`
     mentions.push(suPareja)
   }
 
