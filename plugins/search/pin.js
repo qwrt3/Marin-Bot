@@ -103,4 +103,6 @@ handler.tags = ['bs']
 handler.registered = true
 handler.diamonds = (m, { text }) => text?.includes('https://') ? precios.descarga : 0
 
+handler.desc = 'Busca imágenes y publicaciones de Pinterest.'
+
 export default handler
