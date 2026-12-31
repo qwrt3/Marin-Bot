@@ -97,7 +97,6 @@ Soy *${botName}*, α𝗊uί esƚά mι lιsƚα de comαndos pαɾα ƚι :
 › *${p}reg nombre edad*
 › Ejemplo: *${p}reg Luis 20*
 
-⏜᷼͡︵   𐂯᪲ㅤׅㅤׄ🦇ິ︬ㅤׄㅤ𐂯᪲ㅤׅㅤ︵᷼͡⏜
 `
 
     const header = `乂 ` + '`%category`' + `\n`
