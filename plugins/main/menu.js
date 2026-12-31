@@ -94,11 +94,11 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
     const normalizeCategory = value => String(value || '')
       .toLowerCase()
       .normalize('NFD')
-      .replace(/[\\u0300-\\u036f]/g, '')
+      .replace(/[\u0300-\u036f]/g, '')
       .trim()
 
     const rawCommand = String(m.text || m.body || '').trim()
-    const requestedCategory = normalizeCategory(rawCommand.replace(/^\\S+\\s*/, ''))
+    const requestedCategory = normalizeCategory(rawCommand.replace(/^\S+\s*/, ''))
 
     const categoryKeys = Object.keys(tags).filter(tag =>
       help.some(menu => menu.tags?.includes(tag) && menu.help?.some(Boolean))
@@ -184,7 +184,7 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
   }
 }
 
-handler.command = /^(menu|help|ayuda|comandos|menú|\\?)$/i
+handler.command = /^(menu|help|ayuda|comandos|menú|\?)$/i
 handler.help = ['menu']
 handler.tags = ['main']
 handler.registered = true
