@@ -20,4 +20,6 @@ handler.admin = true
 handler.help = ["setwelcome <mensaje>","setbye <mensaje>"]
 handler.tags = ["group"]
 
+handler.desc = 'Configura los mensajes de bienvenida y despedida del grupo.'
+
 export default handler
