@@ -113,4 +113,6 @@ handler.botAdmin = true
 handler.help = ["open","close","promote @usuario","demote @usuario","kick @usuario","setname","setdesc","setpp"]
 handler.tags = ["group"]
 
+handler.desc = 'Abre o cierra el grupo y administra sus participantes.'
+
 export default handler
