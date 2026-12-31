@@ -217,6 +217,9 @@ export async function handler(sock, raw) {
     // Estadísticas diarias reales: se registran una sola vez por mensaje entrante.
     if (!m.fromMe && m.sender) {
       const statsUser = global.db.data.users[m.sender] ||= {}
+      statsUser.registeredAt ||= Date.now()
+      statsUser.messagesUsed = (Number(statsUser.messagesUsed) || 0) + 1
+      statsUser.commandsUsed = Number(statsUser.commandsUsed) || 0
       statsUser.stats ||= {}
       const day = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Bogota' })
       statsUser.stats[day] ||= { msgs: 0, cmds: 0 }
@@ -261,6 +264,7 @@ export async function handler(sock, raw) {
     }
 
     user = initUser(m.sender)
+    user.commandsUsed = (Number(user.commandsUsed) || 0) + 1
 
     const error = validatePlugin({ plugin, m, user, chat, settings, usedPrefix })
     if (error) return m.reply(error)
