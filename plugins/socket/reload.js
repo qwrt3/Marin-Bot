@@ -39,4 +39,6 @@ handler.help = ['reload']
 handler.allowPrivate = true
 handler.exp = 0
 
+handler.desc = 'Recarga la conexión del subbot.'
+
 export default handler
