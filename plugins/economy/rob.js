@@ -74,4 +74,6 @@ handler.cooldown = {
   }
 }
 
+handler.desc = 'Intenta robar yenes a otro usuario; puedes recibir una multa.'
+
 export default handler
