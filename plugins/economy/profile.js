@@ -20,12 +20,13 @@ let handler = async (m, { conn, text }) => {
   }
 
   const registeredAt = Number(u.registeredAt) > 0
-    ? new Date(Number(u.registeredAt)).toLocaleDateString('es-PA', {
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric',
-        timeZone: 'America/Panama'
-      })
+    ? (() => {
+        const date = new Date(Number(u.registeredAt))
+        const day = new Intl.DateTimeFormat('en-GB', { day: '2-digit', timeZone: 'America/Panama' }).format(date)
+        const month = new Intl.DateTimeFormat('en-GB', { month: '2-digit', timeZone: 'America/Panama' }).format(date)
+        const year = new Intl.DateTimeFormat('en-GB', { year: 'numeric', timeZone: 'America/Panama' }).format(date)
+        return `${day}/${month}/${year}`
+      })()
     : 'No disponible'
 
   const needExp = getNeedExp(u.level)
@@ -40,7 +41,7 @@ let handler = async (m, { conn, text }) => {
     `⃞̨࣪▒ 🩰̨ᩧ 𝗖𝗈𝗺𝗮𝗇𝖽𝗈𝘀 : *${Number(u.commandsUsed) || 0}*`,
     `⃞̨࣪▒ 🫧̨ᩧ 𝗘𝘀𝗍𝖺𝖽𝗈 : *${u.registered ? 'Activo' : 'Inactivo'}*`,
     `⃞̨࣪▒ 📅̨ᩧ 𝗥𝖾𝗀𝗂𝗌𝗍𝗋𝗈 : *${registeredAt}*`
-  ].join('\\n')
+  ].join('\n')
 
   const base = global.api.url.replace(/\/+$/, '')
   const imageUrl = new URL(`${base}/api/generate/profile`)
