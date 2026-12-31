@@ -19,7 +19,7 @@ let handler = async (m, { conn, text }) => {
     mentions.push(suPareja)
   }
 
-  const caption = caja(' ⌗ 👤 ', [
+  const caption = caja(' ⌗ 👤 𝗣𝗘𝗥𝗙𝗜𝗟', [
     ` _Nombre: *${u.name || 'Sin registrar'}*_ 👤`,
     ` _Edad: *${u.age ?? 'N/A'}*_ 🎂`,
     ` ${pareja}`,
