@@ -26,4 +26,6 @@ handler.cooldown = {
   }
 }
 
+handler.desc = 'Mina para conseguir yenes y experiencia.'
+
 export default handler
