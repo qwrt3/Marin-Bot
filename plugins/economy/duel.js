@@ -142,4 +142,6 @@ handler.group = true
 handler.registered = true
 handler.exp = 0
 
+handler.desc = 'Reta a otro usuario a un duelo con una apuesta de yenes.'
+
 export default handler
