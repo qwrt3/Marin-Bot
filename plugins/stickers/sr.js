@@ -85,7 +85,7 @@ const handler = async (m, { conn, user }) => {
       } else {
         const base64 = data?.result?.base64 || data?.data?.base64 || data?.base64
         if (!base64) throw new Error(data?.message || data?.error || 'La API no devolvió la imagen procesada.')
-        output = Buffer.from(base64.replace(/^data:image\\/[^;]+;base64,/i, ''), 'base64')
+        output = Buffer.from(base64.replace(/^data:image\/[^;]+;base64,/i, ''), 'base64')
       }
     } else if (contentType.startsWith('image/')) {
       output = Buffer.from(await response.arrayBuffer())
@@ -102,7 +102,7 @@ const handler = async (m, { conn, user }) => {
     await conn.sendMessage(m.chat, { sticker }, { quoted: m })
   } catch (error) {
     console.error('[sticker-cutout]', error)
-    await m.reply(`_No pude quitar el fondo de la imagen._\\n${error.message || global.messages?.error || ''}`)
+    await m.reply(`_No pude quitar el fondo de la imagen._\n${error.message || global.messages?.error || ''}`)
     return false
   }
 }
