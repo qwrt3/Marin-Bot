@@ -279,7 +279,8 @@ export async function handler(sock, raw) {
       }
     }
 
-    const cobro = { coins: plugin.coins || 0 }
+    const precioCoins = typeof plugin.coins === 'function' ? plugin.coins(m, { text, args, command }) : (plugin.coins || 0)
+    const cobro = { coins: precioCoins }
     const ecoError = processEconomy(user, cobro, usedPrefix)
     if (ecoError) return m.reply(ecoError)
 
