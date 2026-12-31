@@ -26,4 +26,6 @@ handler.owner = true
 handler.help = ["checkplugins"]
 handler.tags = ["owner"]
 
+handler.desc = 'Comprueba el estado y la carga de los plugins.'
+
 export default handler
