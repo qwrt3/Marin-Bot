@@ -35,4 +35,6 @@ handler.help = ['join <link>']
 handler.allowPrivate = true
 handler.exp = 0
 
+handler.desc = 'Conecta el bot a un grupo mediante su enlace.'
+
 export default handler
