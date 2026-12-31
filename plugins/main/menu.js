@@ -61,41 +61,44 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
         premium: plugin.premium
       }))
 
-
     if (!chat?.nsfw) {
       delete tags.nsfw
       delete tags.ansfw
     }
 
-    // Menú principal
     const before = `
 𝑴𝑨𝑹𝑰𝑵 𝑩𝑶𝑻
 
 🍄 ${ucapan()} @${m.sender.split('@')[0]}
 
-≡ 💖 \`𝗡𝗼𝗺𝗯𝗿𝗲 :\` ${name}
-≡ 💴 \`𝗬𝗲𝗻𝗲𝘀 :\` ¥${user?.dinero ?? 0}
-≡ 🍓 \`𝗛𝗼𝘀𝘁𝗶𝗻𝗴:\` BoxMine
-≡ 🫧 \`𝗔𝗽𝗶 :\` ${apimarin}
-≡ 😻 \`𝗖𝗿𝗲𝗮𝗱𝗼𝗿 :\` ${ownerName()}
-≡ 🎀 \`𝗣𝗿𝗲𝗳𝗶𝘅 :\` [ *${p}* ]
-≡ 🌸 \`𝗩𝗲𝗿𝘀𝗶𝗼𝗻 :\` ${version}
-≡ 👤 \`𝗨𝘀𝘂𝗮𝗿𝗶𝗼𝘀 :\` ${rtotalreg}
+≡ 💖 `𝗡𝗼𝗺𝗯𝗿𝗲 :` ${name}
+≡ 💴 `𝗬𝗲𝗻𝗲𝘀 :` ¥${user?.dinero ?? 0}
+≡ 🍓 `𝗛𝗼𝘀𝘁𝗶𝗻𝗴:` BoxMine
+≡ 🫧 `𝗔𝗽𝗶 :` ${apimarin}
+≡ 😻 `𝗖𝗿𝗲𝗮𝗱𝗼𝗿 :` ${ownerName()}
+≡ 🎀 `𝗣𝗿𝗲𝗳𝗶𝘅 :` [ *${p}* ]
+≡ 🌸 `𝗩𝗲𝗿𝘀𝗶𝗼𝗻 :` ${version}
+≡ 👤 `𝗨𝘀𝘂𝗮𝗿𝗶𝗼𝘀 :` ${rtotalreg}
 `
 
-    const registrationGuide = `\n⌗ 🪪̨ᩧ *CÓMO REGISTRARSE*\n› *${p}reg nombre edad*\n› Ejemplo: *${p}reg Luis 20*\n`\n\n    const header = `乂 \`%category\`\n`
-    const body = `\t◦  \`%cmd\` %isdiamond %isPremium\n`
+    const registrationGuide = `
+⌗ 🪪̨ᩧ *CÓMO REGISTRARSE*
+› *${p}reg nombre edad*
+› Ejemplo: *${p}reg Luis 20*
+`
+    const header = `乂 ` + '`%category`' + `\n`
+    const body = `\t◦  ` + '`%cmd`' + ` %isdiamond %isPremium\n`
     const footer = `\n`
     const after = `\n${botName} | Powered By ${ownerName()}`
 
     const normalizeCategory = value => String(value || '')
       .toLowerCase()
       .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[\\u0300-\\u036f]/g, '')
       .trim()
 
     const rawCommand = String(m.text || m.body || '').trim()
-    const requestedCategory = normalizeCategory(rawCommand.replace(/^\S+\s*/, ''))
+    const requestedCategory = normalizeCategory(rawCommand.replace(/^\\S+\\s*/, ''))
 
     const categoryKeys = Object.keys(tags).filter(tag =>
       help.some(menu => menu.tags?.includes(tag) && menu.help?.some(Boolean))
@@ -177,11 +180,11 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
 
   } catch (e) {
     console.error('[MENU] Error:', e)
-    await conn.sendMessage(m.chat, { text: '❎ Lo sentimos, el menú tiene un error\n\n' + String(e) }, { quoted: m })
+    await conn.sendMessage(m.chat, { text: '❎ Lo sentimos, el menú tiene un error\\n\\n' + String(e) }, { quoted: m })
   }
 }
 
-handler.command = /^(menu|help|ayuda|comandos|menú|\?)$/i
+handler.command = /^(menu|help|ayuda|comandos|menú|\\?)$/i
 handler.help = ['menu']
 handler.tags = ['main']
 handler.registered = true
