@@ -74,4 +74,6 @@ handler.owner = true
 handler.help = ["reggrupos","usuariosgrupos"]
 handler.tags = ["main"]
 
+handler.desc = 'Muestra los grupos registrados y la cantidad de usuarios.'
+
 export default handler
