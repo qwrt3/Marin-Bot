@@ -82,4 +82,6 @@ handler.tags = ['sticker']
 handler.registered = true
 handler.xp = 0
 
+handler.desc = 'Convierte contenido multimedia en un sticker con audio.'
+
 export default handler
