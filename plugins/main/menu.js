@@ -106,7 +106,7 @@ const descriptions = {
 
 function descripcionComando(commands, tags) {
   for (const command of commands) {
-    const key = String(command || '').replace(/^\\.+/, '').split(/[ <]/)[0].toLowerCase()
+    const key = String(command || '').replace(/^\.+/, '').split(/[ <]/)[0].toLowerCase()
     if (descriptions[key]) return descriptions[key]
   }
   const category = (Array.isArray(tags) ? tags : [tags]).find(Boolean)
