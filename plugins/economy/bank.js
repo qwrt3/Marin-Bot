@@ -55,4 +55,6 @@ handler.tags = ['eco']
 handler.registered = true
 handler.exp = 0
 
+handler.desc = 'Consulta tus ahorros y administra los yenes guardados en el banco.'
+
 export default handler
