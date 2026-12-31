@@ -33,12 +33,12 @@ const trabajo = [
 const pickRandom = list => list[Math.floor(list.length * Math.random())]
 
 let handler = async (m, { user }) => {
-  const earnedMoney = azar(cfg.yenes)
+  const earnedMoney = azar(cfg.monedas)
 
   user.coins += earnedMoney
   user.exp += azar(cfg.exp)
 
-  return m.reply(`_¡${pickRandom(trabajo)} *${earnedMoney}* yenes!_ 🪙`)
+  return m.reply(`_¡${pickRandom(trabajo)} *${earnedMoney}* yenes!_ ¥`)
 }
 
 handler.command = ['work', 'trabajar']

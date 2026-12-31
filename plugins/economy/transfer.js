@@ -3,11 +3,11 @@ import { cuentaDe } from '../../lib/database.js'
 import { economia } from '../../lib/economia.js'
 import { caja } from '../../lib/helpers/caja.js'
 
-const cfg = economia.transferYenes
+const cfg = economia.transferMonedas
 
 let handler = async (m, { user, args, usedPrefix, command }) => {
   if (args[0] === undefined) {
-    return m.reply(`_Usa *${usedPrefix}${command} <cantidad> @usuario* para transferir yenes._ 🪙\n_Comisión: *${cfg.comision * 100}%*. Mínimo: *${cfg.minimo}* yenes._`)
+    return m.reply(`_Usa *${usedPrefix}${command} <cantidad> @usuario* para transferir yenes._ ¥\n_Comisión: *${cfg.comision * 100}%*. Mínimo: *${cfg.minimo}* yenes._`)
   }
 
   const cantidad = Number(args[0])
@@ -42,7 +42,7 @@ let handler = async (m, { user, args, usedPrefix, command }) => {
   targetUser.coins += cantidad
 
   const texto = caja(' ✅ *「 TRANSFER  」* ✅ ', [
-    ` _Enviaste: *${cantidad}* yenes._ 🪙`,
+    ` _Enviaste: *${cantidad}* yenes._ ¥`,
     ` _Saldo de *${tag(m.sender)}*: *${user.coins}* yenes._ 💰`,
     ` _Saldo de *${tag(target)}*: *${targetUser.coins}* yenes._ 💰`
   ])

@@ -6,7 +6,7 @@ const cfg = economia.banco
 let handler = async (m, { conn, user, args, usedPrefix, command }) => {
   if (command === 'bank' || command === 'banco') {
     const total = user.coins + user.bank
-    return conImagen(conn, m, 'bank.jpg', `- _*Saldo en el banco:* ${user.bank} yenes._ 🏦\n- _*Dinero total:* ${total} yenes._ 🪙\n\n_Usa *${usedPrefix}guardar <cantidad>* para guardar yenes._ 🪙\n_Usa *${usedPrefix}retirar <cantidad>* para retirar yenes._ 💸\n_Lo que está en el banco no te lo pueden robar._ 🔒`)
+    return conImagen(conn, m, 'bank.jpg', `- _*Saldo en el banco:* ¥${user.bank} yenes._ 🏦\n- _*Dinero total:* ¥${total} yenes._ 🪙\n\n_Usa *${usedPrefix}guardar <cantidad>* para guardar yenes._ 🪙\n_Usa *${usedPrefix}retirar <cantidad>* para retirar yenes._ 💸\n_Lo que está en el banco no te lo pueden robar._ 🔒`)
   }
 
   const cantidad = Number(args[0])
