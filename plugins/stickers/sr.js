@@ -2,7 +2,7 @@ import { createSticker, autorSticker } from '../../lib/sticker.js'
 
 const isImage = media => media && (
   media.mtype === 'stickerMessage' ||
-  /^image\\//i.test(media.mimetype || '')
+  /^image\//i.test(media.mimetype || '')
 )
 
 const getResultUrl = data => {
