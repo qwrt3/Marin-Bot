@@ -34,13 +34,13 @@ let handler = async (m, { conn, text }) => {
   const caption = [
     '   ⌗ 👤 *PERFIL*',
     '',
-    `⃞̨࣪▒ 🌸̨ᩧ 𝗡𝗈𝗺𝗯𝗿𝖾 : *${u.name || 'Sin registrar'}*`,
-    `⃞̨࣪▒ 🍰̨ᩧ 𝗬𝖾𝗇 : *${Number(u.coins) || 0}*`,
-    `⃞̨࣪▒ 🦢̨ᩧ 𝗡𝗂𝗏𝖾𝗅 : *${Number(u.level) || 0}*`,
-    `⃞̨࣪▒ ✨̨ᩧ 𝗘𝘅𝗉 : *${currentExp}* (${currentExp}/${needExp})`,
-    `⃞̨࣪▒ 🩰̨ᩧ 𝗖𝗈𝗺𝗮𝗇𝖽𝗈𝘀 : *${Number(u.commandsUsed) || 0}*`,
-    `⃞̨࣪▒ 🫧̨ᩧ 𝗘𝘀𝗍𝖺𝖽𝗈 : *${u.registered ? 'Activo' : 'Inactivo'}*`,
-    `⃞̨࣪▒ 📅̨ᩧ 𝗥𝖾𝗀𝗂𝗌𝗍𝗋𝗈 : *${registeredAt}*`
+    `⃞̨࣪▒ 🎀̨ᩧ 𝗡𝗈𝗺𝗯𝗿𝖾 : *${u.name || 'Sin registrar'}*`,
+    `⃞̨࣪▒ 💗̨ᩧ 𝗬𝖾𝗇 : *${Number(u.coins) || 0}*`,
+    `⃞̨࣪▒ 🌸̨ᩧ 𝗡𝗂𝗏𝖾𝗅 : *${Number(u.level) || 0}*`,
+    `⃞̨࣪▒ ⭐̨ᩧ 𝗘𝘅𝗉 : *${currentExp}* (${currentExp}/${needExp})`,
+    `⃞̨࣪▒ 💅̨ᩧ 𝗖𝗈𝗺𝗮𝗇𝖽𝗈𝘀 : *${Number(u.commandsUsed) || 0}*`,
+    `⃞̨࣪▒ 💕̨ᩧ 𝗘𝘀𝗍𝖺𝖽𝗈 : *${u.registered ? 'Activo' : 'Inactivo'}*`,
+    `⃞̨࣪▒ 📸̨ᩧ 𝗥𝖾𝗀𝗂𝗌𝗍𝗋𝗈 : *${registeredAt}*`
   ].join('\n')
 
   const base = global.api.url.replace(/\/+$/, '')
