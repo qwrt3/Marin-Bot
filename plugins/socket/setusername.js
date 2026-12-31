@@ -22,4 +22,6 @@ handler.help = ['setusername <nombre>']
 handler.allowPrivate = true
 handler.exp = 0
 
+handler.desc = 'Cambia el nombre de usuario del subbot.'
+
 export default handler
