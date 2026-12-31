@@ -133,7 +133,7 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
 
     const _text = selectedCategory
       ? [before, categoryContent(selectedCategory), after].join('\n')
-      : [before, registrationGuide, '*MENÚ POR CATEGORÍAS*\n' + categoryList, after].join('\n')
+      : [before, '*MENÚ POR CATEGORÍAS*\n' + categoryList, after].join('\n')
     const text = _text.trim()
     const mentions = [m.sender]
 
