@@ -16,8 +16,8 @@ const logger = pino({ level: 'silent' })
 const sessions = new Map()
 const creationAttempts = new Map()
 const sessionsDir = path.resolve(process.cwd(), 'sessions')
-const PORT = 3000
-const API_KEY = 'marin-sockets-change-this-key-2026'
+const PORT = 3030
+const API_KEY = 'eed0515463fbfe38273021ec9944d3c4edb88c16035231da48360c300d927012'
 
 function jsonError(res, status, error) {
   return res.status(status).json({ error })
