@@ -13,10 +13,11 @@ import path from 'path'
 import crypto from 'crypto'
 
 const logger = pino({ level: 'silent' })
-const sessions = new Map()\nconst creationAttempts = new Map()
+const sessions = new Map()
+const creationAttempts = new Map()
 const sessionsDir = path.resolve(process.cwd(), 'sessions')
-const PORT = Number(process.env.SERVER_PORT || process.env.PORT || 3000)
-const API_KEY = process.env.PAIR_API_KEY || ''
+const PORT = 3000
+const API_KEY = 'marin-sockets-change-this-key-2026'
 
 function jsonError(res, status, error) {
   return res.status(status).json({ error })
