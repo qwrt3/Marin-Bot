@@ -95,14 +95,19 @@ export function createPairServer() {
           entry.status = 'pairing_ready'
         },
         onPairingCode: rawCode => {
-          const digits = String(rawCode ?? '').replace(/\D/g, '').slice(0, 8)
-          if (digits.length !== 8) {
-            const error = new Error('Baileys no devolvió un código de 8 dígitos.')
+          const pairingCode = String(rawCode ?? '')
+            .replace(/[^a-z0-9]/gi, '')
+            .toUpperCase()
+            .slice(0, 8)
+
+          if (pairingCode.length !== 8) {
+            const error = new Error(`Baileys devolvió un código de longitud inesperada (${pairingCode.length}/8).`)
             entry.status = 'error'
             rejectCode(error)
             return
           }
-          entry.code = digits.match(/.{4}/g).join('-')
+
+          entry.code = pairingCode.match(/.{4}/g).join('-')
           entry.status = 'code_generated'
           resolveCode(entry.code)
         },
