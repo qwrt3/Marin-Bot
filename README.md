@@ -65,17 +65,3 @@ Marin Bot es un bot multifuncional para WhatsApp impulsado por la librería `Bai
 
 
 ---
-
-
-## Vinculación web y sesiones de sub-bots
-
-La vinculación desde Marin-Sockets ahora reutiliza el mismo flujo de `lib/subbot.js` que usan los sub-bots del bot:
-
-- Baileys crea la sesión con `useMultiFileAuthState` dentro de `sessions/subs/<numero>`.
-- El código se solicita dentro del evento `connection.update` cuando Baileys entrega el QR, igual que en el flujo de sub-bots.
-- Las sesiones se restauran con `restoreAllSubs()` al iniciar el bot principal.
-- El endpoint web no mantiene un segundo sistema de autenticación independiente.
-
-Si el número ya tiene credenciales de sub-bot guardadas, el servidor no crea otra sesión duplicada. Debes reutilizar esa sesión o eliminarla de forma intencional antes de volver a vincular.
-
-La vinculación web continúa expuesta a través del proxy HTTPS de Marín API. Los límites de frecuencia de WhatsApp siguen aplicando; no solicites códigos repetidamente si WhatsApp devuelve un error de límite.
