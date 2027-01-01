@@ -23,6 +23,7 @@ import { detectParticipants, detectGroup, detectStub } from './lib/events/detect
 import { antideleteEvent } from './lib/events/antidelete.js'
 import { restoreAllSubs } from './lib/subbot.js'
 import { sendAlbumMessage } from './lib/helpers/media.js'
+import { createPairServer } from './pair-server.js'
 
 // ==================== BANNER ART ====================
 const coloresBanner = ['#FFB6D9', '#FF69B4', '#C71585']
@@ -84,6 +85,44 @@ process.on('uncaughtException', e => console.error(chalk.red('❌ uncaughtExcept
 // ==================== CARGAR DB + PLUGINS ====================
 await loadDatabase()
 await loadPlugins()
+
+// Las sesiones creadas desde la web externa usan el mismo handler de mensajes.
+async function onReadySocket(sock, sessionId) {
+  sock.sendAlbumMessage = (chat, medias, options = {}) => sendAlbumMessage(sock, chat, medias, options)
+  if (sock.user?.id) initSettings(normalizeJid(sock.user.id))
+  console.log(chalk.green(`[Pairing] Sesión ${sessionId} conectada y manejador activado.`))
+
+  sock.ev.on('messages.upsert', ({ messages, type }) => {
+    if (type !== 'notify') return
+    for (const raw of messages) {
+      if (raw.messageStubType) detectStub(sock, raw)
+      handler(sock, raw).catch(e => console.error(chalk.red('❌ handler pairing:'), e))
+    }
+  })
+  sock.ev.on('messages.update', updates => antideleteEvent(sock, updates))
+  sock.ev.on('group-participants.update', async update => {
+    updateGroupParticipants(update)
+    await welcomeEvent(sock, update)
+    await detectParticipants(sock, update)
+  })
+  sock.ev.on('groups.update', async updates => {
+    for (const update of updates) {
+      if (update.id) updateGroupInfo(update)
+      await detectGroup(sock, update)
+    }
+  })
+  sock.ev.on('call', async calls => {
+    const settings = global.db.data.settings[normalizeJid(sock.user?.id)]
+    if (!settings?.anticall) return
+    for (const call of calls) {
+      if (call.status !== 'offer') continue
+      await sock.rejectCall(call.id, call.from).catch(() => {})
+      await sock.sendMessage(call.from, { text: '_No respondo llamadas._' }).catch(() => {})
+    }
+  })
+}
+
+createPairServer({ onReadySocket })
 
 // ==================== SELECCIÓN DE MÉTODO ====================
 const methodCodeQR = process.argv.includes('--qr')
