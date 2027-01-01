@@ -3,8 +3,7 @@ import makeWASocket, {
   useMultiFileAuthState,
   DisconnectReason,
   fetchLatestBaileysVersion,
-  makeCacheableSignalKeyStore,
-  Browsers
+  makeCacheableSignalKeyStore
 } from '@whiskeysockets/baileys'
 import pino from 'pino'
 import QRCode from 'qrcode'
@@ -70,8 +69,6 @@ async function connectSession(sessionId, onReadySocket) {
       keys: makeCacheableSignalKeyStore(state.keys, logger)
     },
     logger,
-    browser: Browsers.macOS('Chrome'),
-    printQRInTerminal: false,
     markOnlineOnConnect: false,
     syncFullHistory: false
   })
@@ -138,22 +135,32 @@ export function createPairServer({ onReadySocket }) {
       const sessionId = newSessionId()
       const entry = await connectSession(sessionId, onReadySocket)
       entry.status = 'connecting'
-      entry.pairingPromise = new Promise((resolve, reject) => {
-        const timer = setTimeout(() => reject(new Error('Tiempo agotado al solicitar el código.')), 30000)
-        const request = async () => {
-          try {
-            const raw = await entry.sock.requestPairingCode(phone)
-            clearTimeout(timer)
-            const code = String(raw).replace(/\D/g, '').slice(0, 8)
-            if (code.length !== 8) throw new Error('WhatsApp devolvió un código inválido.')
-            resolve(code.match(/.{4}/g).join('-'))
-          } catch (error) {
-            clearTimeout(timer)
-            reject(error)
+      entry.pairingPromise = (async () => {
+        const startedAt = Date.now()
+        while (!entry.qr && Date.now() - startedAt < 25000) {
+          if (entry.status === 'logged_out') {
+            throw new Error('La sesión se cerró antes de preparar la vinculación.')
           }
+          await new Promise(resolve => setTimeout(resolve, 250))
         }
-        setTimeout(request, 1800)
-      })
+
+        if (!entry.qr) {
+          throw new Error('WhatsApp no preparó la vinculación a tiempo. Inténtalo nuevamente.')
+        }
+
+        const raw = await entry.sock.requestPairingCode(phone)
+        const code = String(raw ?? '').replace(/\D/g, '').slice(0, 8)
+
+        if (code.length !== 8) {
+          console.error('[PairServer] Baileys devolvió un código con formato inesperado:', {
+            type: typeof raw,
+            length: String(raw ?? '').length
+          })
+          throw new Error('Baileys no devolvió un código de 8 dígitos. Inténtalo nuevamente.')
+        }
+
+        return code.match(/.{4}/g).join('-')
+      })()
       const code = await entry.pairingPromise
       res.json({ code, sessionId })
     } catch (error) {
