@@ -13,7 +13,7 @@ import path from 'path'
 import crypto from 'crypto'
 
 const logger = pino({ level: 'silent' })
-const sessions = new Map()
+const sessions = new Map()\nconst creationAttempts = new Map()
 const sessionsDir = path.resolve(process.cwd(), 'sessions')
 const PORT = Number(process.env.SERVER_PORT || process.env.PORT || 3000)
 const API_KEY = process.env.PAIR_API_KEY || ''
@@ -28,6 +28,16 @@ function authorized(req, res, next) {
       !crypto.timingSafeEqual(Buffer.from(supplied), Buffer.from(API_KEY))) {
     return jsonError(res, 401, 'Unauthorized')
   }
+  next()
+}
+
+function rateLimit(req, res, next) {
+  const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'unknown').split(',')[0].trim()
+  const now = Date.now()
+  const recent = (creationAttempts.get(ip) || []).filter(time => now - time < 60_000)
+  if (recent.length >= 5) return jsonError(res, 429, 'Demasiadas solicitudes. Espera un minuto e inténtalo de nuevo.')
+  recent.push(now)
+  creationAttempts.set(ip, recent)
   next()
 }
 
@@ -120,7 +130,7 @@ export function createPairServer({ onReadySocket }) {
   app.use(express.json({ limit: '16kb' }))
   app.use('/api', authorized)
 
-  app.post('/api/pair-code', async (req, res) => {
+  app.post('/api/pair-code', rateLimit, async (req, res) => {
     try {
       const phone = String(req.body?.phone || '').replace(/\D/g, '')
       if (!/^\d{8,15}$/.test(phone)) return jsonError(res, 400, 'Número inválido: usa de 8 a 15 dígitos con código de país.')
@@ -151,7 +161,7 @@ export function createPairServer({ onReadySocket }) {
     }
   })
 
-  app.get('/api/qr', async (req, res) => {
+  app.get('/api/qr', (req, res, next) => req.query.session ? next() : rateLimit(req, res, next), async (req, res) => {
     try {
       let sessionId = String(req.query.session || '')
       let entry = sessionId ? getSession(sessionId) : null
